@@ -1,13 +1,14 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   ASH — SeabedAI's login graphic in its band: the seabed floor
+   ASH — SeabedAI's login graphic in the header of its page: the seabed floor
 
    Copied from the floor() function in seabedAI/platform/assets/js/login.js. It
-   draws everything on the two canvases in login.html; the colours are the
+   draws everything on the two canvases in seabedai.html; the colours are the
    --floor-* values in src/styles.css.
-   Changes for the gateway: the floor starts just under the band's wavy edge
-   (floorEdge); the view and the size of a shape follow the band; shapes rise only
+   Changes for the header: the floor starts just under its top edge
+   (floorEdge); the view and the size of a shape follow the header; shapes rise only
    left of the fade before the logo, or above the words on small screens
-   (measureRoom); there is no colour mode to follow.
+   (measureRoom); there is no colour mode to follow; it waits while the header is off
+   screen (bands.js).
    When the login page changes, build/sync-logins.py says so.
 
    Angular mapping
@@ -20,7 +21,7 @@
    crosses a ripple crest, the crest glints. A few flakes of marine snow sink through the water.
    Now and then the sand lifts over something hidden beneath it: the ripples rise and drape over its shape, softly
    lit, and settle back while another rises somewhere else (see "What lies below").
-   Everything moves slowly and stays faint, so the band stays calm beside the logo.
+   Everything moves slowly and stays faint, so the header stays calm beside the logo.
    Two canvases: .floor-lines (the ripples, drawn once for each size and colour mode, then only where
    they lift) and .floor-light (the caustics, the light on what rises and the snow, drawn every frame at low cost). Colours come from the --floor-* values in
    src/styles.css. With reduced motion the floor is drawn once, with one shape risen, and stays still. */
@@ -76,11 +77,11 @@
   const ground = (x, z) => 1.6 * (noise(x * 0.09 + 3.1, z * 0.09) - 0.5) + 0.3 * Math.sin(x * 0.21 + z * 0.13);   // the floor's gentle rise and fall
   const screen = (x, z, y) => [W / 2 + (f * x) / z, hz + (f * (CAM - y)) / z];
 
-  const floorEdge = () => clamp(H * 0.24, 50, 100);   // gateway: how far down the last ripples lie, just under the wavy edge
+  const floorEdge = () => clamp(H * 0.24, 50, 100);   // how far down the last ripples lie
   function layout() {
     W = panel.clientWidth; H = panel.clientHeight;
     dpr = Math.min(2, devicePixelRatio || 1);
-    f = Math.max(H * 0.9, W * 0.55);           // gateway: a band can be wide and low, so the view follows its width
+    f = Math.max(H * 0.9, W * 0.55);           // the header can be wide and low, so the view follows its width
     zFar = Math.sqrt((f * CAM * LAM) / 3);     // past here two ripples are under 3px apart: deep water takes over
     hz = floorEdge() - (f * CAM) / zFar;       // the horizon itself lies above the last ripple, out of sight
     zNear = (f * CAM) / (H - hz) * 0.85;
@@ -229,7 +230,7 @@
   const formCv = document.createElement('canvas');
   const fadeAt = (z) => 1 - smooth(zFar * 0.45, zFar * 1.1, z);   // deep water swallows the far floor
   const rgba = (a) => `rgba(${C.rgb[0]},${C.rgb[1]},${C.rgb[2]},${a})`;
-  let right = 0, foot = 0;                                 // gateway: how far across and down shapes may rise
+  let right = 0, foot = 0;                                 // how far across and down shapes may rise
   let places = null;
   const up = new Set();                                    // the places where the ripples are lifted now
   function measureRoom() {                                 // left of the fade before the logo (--clear), or above the words
@@ -379,7 +380,7 @@
   }
 
   /* Run */
-  let raf = 0, t0 = performance.now();
+  let raf = 0, t0 = performance.now(), prev = t0;
   function build() {
     readColours();
     layout();
@@ -392,7 +393,10 @@
     draw(still ? stillTime() : (performance.now() - t0) / 1000);
   }
   function draw(t) { const now = active(t); moveFloor(now); drawLight(t); drawForms(now); drawSnow(t); }
-  function frame(now) { draw((now - t0) / 1000); raf = requestAnimationFrame(frame); }
+  function frame(now) {
+    if (ASH.bands.away(panel)) t0 += now - prev; else draw((now - t0) / 1000);   // off screen its clock stops
+    prev = now; raf = requestAnimationFrame(frame);
+  }
 
   build();
   if (!still) raf = requestAnimationFrame(frame);

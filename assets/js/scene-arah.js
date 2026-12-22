@@ -1,10 +1,10 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   ASH — ARAH's login graphic in its band: the city
+   ASH — ARAH's login graphic in the header of its page: the city
 
    Copied from the city() function in arah/platform/assets/js/login.js. The
-   drawing it moves is in login.html, its styles are in src/styles.css.
-   One change for the gateway: only the routes that lie in the visible strip are
-   driven (inView).
+   drawing it moves is in arah.html, its styles are in src/styles.css.
+   Changes for the header: only the routes that lie in the part you see are driven
+   (inView), and it waits while the header is off screen (bands.js).
    When the login page changes, build/sync-logins.py says so.
 
    Angular mapping
@@ -88,6 +88,77 @@
     }
   }
 
+  /* ── The harbour ─────────────────────────────────────────────────────── */
+  // Vessels are boxes in map space, [centre forward, centre right, length, width, base height, height], drawn far to near.
+  // Two ships lie at the quay, others come in and go out, and two ferries (the same at both ends) shuttle from the pier.
+  const port = data.port, portLayer = svg.querySelector('.port-layer');
+  const CARGO = { L: 190, B: 27, h: 11, blunt: true, blocks: [[-74, 0, 15, 23, 11, 27], ...[-48, -25, -2, 21, 44].map((f, i) => [f, 0, 20, 23, 11, [12, 18, 15, 18, 9][i]])] };
+  const FERRY = { L: 92, B: 27, h: 8, blocks: [[0, 0, 58, 23, 8, 9], [0, 0, 34, 16, 17, 8], [0, 0, 7, 7, 25, 7]] };
+  const LIFT = 0.9, EYE = -Z0;                   // how tall things look, as on the static map, and where you stand
+  function vessel(kind, cls) {
+    const g = portLayer.appendChild(el('g', { class: cls }));
+    const wakes = [1, -1].map(() => g.appendChild(el('path', { class: 'wake' })));
+    const parts = [{ ring: kind.blunt
+      ? [[-0.5, -0.42], [-0.46, -0.5], [0.3, -0.5], [0.5, 0], [0.3, 0.5], [-0.46, 0.5], [-0.5, 0.42]]
+      : [[-0.5, 0], [-0.32, -0.5], [0.32, -0.5], [0.5, 0], [0.32, 0.5], [-0.32, 0.5]], hull: true },
+    ...kind.blocks.map((b) => ({ b }))].map((p) => ({ ...p,
+      side: g.appendChild(el('path', { class: p.hull ? 'hull' : 'deck-side' })), top: g.appendChild(el('path', { class: 'deck-top' })) }));
+    return (x, z, ux, uz, speed = 0) => {
+      const at3 = (f, r, h) => { const p = project(x + f * ux + r * uz, z + f * uz - r * ux); return [p.X, p.Y - h * p.s * LIFT]; };
+      const pt = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+      // blocks at the same height go far to near, so nearer ones cover those behind
+      const order = parts.slice(1).sort((a, b) => a.b[4] - b.b[4] || b.b[0] * uz - a.b[0] * uz);
+      order.forEach((p) => g.append(p.side, p.top));
+      for (const p of parts) {
+        const [cf, cr, len, wid, base, high] = p.hull ? [0, 0, kind.L, kind.B, 0, kind.h] : p.b;
+        const ring = p.hull ? p.ring.map(([f, r]) => [f * len, r * wid]) : [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].map(([f, r]) => [cf + f * len, cr + r * wid]);
+        let side = '';
+        ring.forEach((a, i) => {                 // only the sides that face you
+          const b = ring[(i + 1) % ring.length], mf = (a[0] + b[0]) / 2 - cf, mr = (a[1] + b[1]) / 2 - cr;
+          let nf = b[1] - a[1], nr = a[0] - b[0];
+          if (nf * mf + nr * mr < 0) { nf = -nf; nr = -nr; }
+          if ((nf * ux + nr * uz) * -x + (nf * uz - nr * ux) * (EYE - z) <= 0) return;
+          side += `M${pt(at3(a[0], a[1], base))}L${pt(at3(b[0], b[1], base))}L${pt(at3(b[0], b[1], base + high))}L${pt(at3(a[0], a[1], base + high))}Z`;
+        });
+        p.side.setAttribute('d', side || 'M0 0');
+        p.top.setAttribute('d', `M${ring.map((q) => pt(at3(q[0], q[1], base + high))).join('L')}Z`);
+      }
+      wakes.forEach((w, i) => {
+        const sg = i ? -1 : 1, dir = speed < 0 ? -1 : 1, stern = -kind.L * 0.4 * dir;
+        w.setAttribute('d', `M${pt(at3(stern, sg * kind.B * 0.42, 0))}L${pt(at3(stern - 95 * dir, sg * kind.B * 1.5, 0))}`);
+        w.style.opacity = (0.35 * Math.min(1, Math.abs(speed) / 12)).toFixed(2);
+      });
+      g.style.opacity = (0.35 + 0.65 * fog(project(x, z).Y)).toFixed(2);
+    };
+  }
+  const fleet = [];
+  if (port) {
+    port.moored.forEach(([x, z, ux, uz]) => vessel(CARGO, 'ship')(x, z, ux, uz));
+    const sail = (pts, kind, cls, from, v) => fleet.push({ l: line(pts), draw: vessel(kind, cls), d: from, v, wait: 0, ferry: kind === FERRY, dir: 1, now: 0 });
+    const half = (pts) => line(pts).total / 2;       // two on each lane, half a lane apart, so the bay is never empty
+    [260, 260 + half(port.out)].forEach((d) => sail(port.out, CARGO, 'ship', d, 17));
+    [480, 480 + half(port.in)].forEach((d) => sail(port.in, CARGO, 'ship', d % (2 * half(port.in)), 15));
+    sail(port.ferry, FERRY, 'ferry', 330, 26);
+    sail(port.ferry, FERRY, 'ferry', 2 * half(port.ferry) - 330, 26); fleet[fleet.length - 1].dir = -1;
+  }
+  function placeFleet(dt) {
+    for (const f of fleet) {
+      const { l } = f;
+      if (f.wait > 0) f.wait -= dt;
+      // ease up to speed and into the pier; ships sail through and start again after a while, out of sight
+      const left = f.ferry ? (f.dir > 0 ? Infinity : f.d) : Infinity;
+      const target = f.wait > 0 ? 0 : f.dir * f.v * Math.min(1, left / 90 + 0.08);
+      f.now += Math.max(-9 * dt, Math.min(9 * dt, target - f.now));
+      f.d += f.now * dt;
+      if (f.ferry && f.dir < 0 && f.d <= 1) { f.d = 1; f.now = 0; f.dir = 1; f.wait = 6; }
+      if (f.d >= l.total) { if (f.ferry) { f.d = l.total; f.now = 0; f.dir = -1; f.wait = 6; } else { f.d = 0; f.wait = 3; f.now = 0; } }
+      const p = at(l, f.d), a = at(l, f.d - 45), b = at(l, f.d + 45), n = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+      const ux = (b.x - a.x) / n, uz = (b.z - a.z) / n;
+      const keep = f.ferry ? -f.dir * 24 * Math.sin((Math.PI * f.d) / l.total) : 0;   // the ferries pass port to port
+      f.draw(p.x + uz * keep, p.z - ux * keep, ux, uz, f.now);
+    }
+  }
+
   /* ── The train ───────────────────────────────────────────────────────── */
   // Four cars on the railway, back and forth, with a pause out of sight at each end
   const rail = data.rail ? line(data.rail) : null, CARS = 4, CAR = 24, GAP = 5;
@@ -110,7 +181,7 @@
 
   /* ── Routes ──────────────────────────────────────────────────────────── */
   const routes = (data.routes || []).map((pts, i) => ({ i, l: line(pts), busy: false }));
-  // Gateway: the band shows a strip of the city, so only the routes that lie in it are driven: below the header,
+  // The header shows a part of the city, so only the routes that lie in it are driven: below the site header,
   // inside the edges, and left of the fade before the logo (--clear)
   function inView(r) {
     const b = svg.getBoundingClientRect(), f = scene.getBoundingClientRect(), band = scene.closest('.band').getBoundingClientRect();
@@ -229,17 +300,18 @@
     return a;
   }
   function launch(first) {
-    if (!document.hidden && measure()) {
+    const away = ASH.bands.away(scene);
+    if (!document.hidden && !away && measure()) {
       const seen = routes.filter(inView), pool = seen.filter((r) => !r.busy && (seen.length < 2 || r.i !== last));
       const r = first ? seen[0] : pool[Math.floor(Math.random() * pool.length)];
       if (r && active.size < 2) start(r);
     }
-    setTimeout(launch, 5200 + Math.random() * 1400);
+    setTimeout(launch, away ? 600 : 5200 + Math.random() * 1400);
   }
 
   // Reduced motion: a still map with the traffic in place and one route, half driven
   if (still) {
-    placeTraffic(0); placeTrain(0);
+    placeTraffic(0); placeTrain(0); placeFleet(0);
     const r = routes.find(inView);
     if (!r) return;
     const a = start(r);
@@ -249,11 +321,14 @@
 
   let prev = performance.now();
   function frame(now) {
-    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
-    placeTraffic(dt); placeTrain(dt);
+    const gap = now - prev, dt = Math.min(0.05, gap / 1000); prev = now;
+    if (ASH.bands.away(scene)) { active.forEach((a) => { a.t0 += gap; }); requestAnimationFrame(frame); return; }   // a route goes on where it stopped
+    placeTraffic(dt); placeTrain(dt); placeFleet(dt);
     active.forEach((a) => { if (draw(a, now - a.t0)) active.delete(a); });
     requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
-  setTimeout(() => launch(true), 1300);      // the first route, after the map has drawn in
+  ASH.bands.start(scene, () => {
+    prev = performance.now(); requestAnimationFrame(frame);
+    setTimeout(() => launch(true), 1300);    // the first route, after the map has drawn in
+  });
 })();

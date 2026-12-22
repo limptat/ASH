@@ -6,12 +6,11 @@
    Watch:  npm run dev
 
    ASH is the parent brand of ARAH, AIROV, SeabedAI and Smart GeoRisk. Its
-   website is the home page (index.html) and the page to choose a product and sign
-   in (login.html, the gateway). It is built the same way as the products: the same
-   component classes and token roles, with ASH's own surfaces. Both pages go down
-   through the same four depths, from the road to below the seabed: the home page
-   with one block of ground (block.js), the gateway with the graphics of the four
-   product login pages.
+   website is a home page (index.html) and a page for each product (arah.html,
+   airov.html, seabedai.html, sgr.html), reached from the Products menu. A product
+   page opens with the graphic of that product's own login page. It is built the
+   same way as the products: the same component classes and token roles, with ASH's
+   own surfaces.
    Signature Blue, Sea Blue, Electric Cyan and Aqua Teal are the colours every
    product shares.
 
@@ -146,6 +145,8 @@
     --color-on-mark: #0B1220;
     --color-mist: #9DB0C4;
     --color-shade: #000;
+    --color-road: #10253A;
+    --color-water: #0C3350;
     color: var(--color-ice);
   }
 
@@ -372,7 +373,7 @@
 }
 
 /* ── More pages ─────────────────────────────────────
-   Ready for the pages after the gateway: the same page heading, tables, callouts, counts, summary cards and notes
+   Ready for ASH's next pages: the same page heading, tables, callouts, counts, summary cards and notes
    as the products, so any new ASH page starts from the family's parts. */
 @layer components {
   /* Page heading: eyebrow, title, one sentence on what the page is for, actions on the right */
@@ -516,133 +517,80 @@
 :is(.pill-live, .text-ok) .live-dot:not(.text-abyss):where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)),
 .live-dot.text-ok:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)) { color: var(--color-ok-mark); }
 
-/* ── The gateway: four bands, from the road to below the seabed ─────────────
-   The page to choose a product and sign in (login.html). One band per product, in order of depth:
-   the first two in daylight (or at night, in dark mode), the last two always dark. Behind each logo is the graphic of that product's login page.
-   From lg up the bands are full-width rows, the graphic on the left and the words on the right. Below lg they are tiles,
-   two rows of two: the graphic fills the tile and fades out above the words. */
-@property --now { syntax: "<color>"; inherits: true; initial-value: #F4F8FA; }   /* a real colour, so hover can fade it */
+/* ── The header of a product page ───────────────────────────────────────────
+   A band across the page, on the ground of the product's own depth: the first two in daylight (or at night, in dark
+   mode), the last two always dark. From lg up the graphic of the product's login page is on the left and the words are on
+   the right. Below lg the graphic fills the band and fades out above the words. */
 @layer components {
-  /* One band = one product = one link. The colour is a variable, so the ground, its top edge and the parts of the
-     graphic that are filled with the ground change together. */
-  .band {
-    @apply relative flex min-h-[15rem] items-end text-(--ink) no-underline outline-none lg:min-h-[8.75rem] lg:items-center lg:justify-end;
-    /* The product line grows with the window: 13px to 14px on a phone, 17px on a tablet, then 16px to 18px beside the
-       logo. On a phone it is held to what lets the longest row (just under 12em) fit across a tile */
-    --about: min(clamp(0.875rem, 0.71rem + 0.7vw, 1.0625rem), max(0.78rem, (50vw - 1.75rem) / 12));
-    --foot: 2.75rem;                             /* a tile's space under the words */
-    --words: calc(var(--foot) + 6.25rem);        /* how high the words reach in it */
-    --melt: 5rem;                                /* and over what height the graphic fades out above them */
-    padding-bottom: var(--foot);
-    --now: var(--ground); transition: --now 0.35s;
-    --focus: var(--color-electric);
-    --go: var(--color-sea); --on-go: #FFFFFF;   /* the arrow: the ASH logo's colours by day... */
-  }
-  /* --logo is each logo's height. The files have different shapes, so the heights differ to make the logos look the same size. */
-  .band-road       { --logo: 2.4rem;   --ground: var(--color-road);       --ground-hover: #FFFFFF; --ink: #0A1A25; --soft: #40525F; }
-  .band-water      { --logo: 1.36rem;  --ground: var(--color-water);      --ground-hover: #DBF1FB; --ink: #0A1A25; --soft: #29414F; }
+  /* The four depths: a ground, its text colours and its button. Used by the product headers and by the Products menu.
+     --logo is each logo's height. The files have different shapes, so the heights differ to make the logos look the same size. */
+  .band-road       { --logo: 2.4rem;   --ground: var(--color-road);       --ink: #0A1A25; --soft: #40525F; --go: var(--color-sea); --on-go: #FFFFFF; }
+  .band-water      { --logo: 1.36rem;  --ground: var(--color-water);      --ink: #0A1A25; --soft: #29414F; --go: var(--color-sea); --on-go: #FFFFFF; }
+  .band-seabed     { --logo: 1.54rem;  --ground: var(--color-seabed);     --ink: #FFFFFF; --soft: #D3E3F5; --go: var(--color-electric); --on-go: var(--color-signature); }
+  .band-subsurface { --logo: 2.72rem;  --ground: var(--color-subsurface); --ink: #FFFFFF; --soft: #CFC8C3; --go: var(--color-electric); --on-go: var(--color-signature); }
   [data-color-mode="dark"] :is(.band-road, .band-water) { --ink: #EDF3F8; --soft: #C3D2DF; --go: var(--color-electric); --on-go: var(--color-signature); }
-  [data-color-mode="dark"] .band-road  { --ground-hover: #16304A; }
-  [data-color-mode="dark"] .band-water { --ground-hover: #113F61; }
-  .band-seabed     { --logo: 1.54rem;  --ground: var(--color-seabed);     --ground-hover: #053152; --ink: #FFFFFF; --soft: #D3E3F5; }
-  .band-subsurface { --logo: 2.72rem;  --ground: var(--color-subsurface); --ground-hover: #1C130E; --ink: #FFFFFF; --soft: #CFC8C3; }
-  :is(.band-seabed, .band-subsurface) { --go: var(--color-electric); --on-go: var(--color-signature); }   /* ...and at night */
-  .band:is(:hover, :focus-visible) { --now: var(--ground-hover); }
-  :is(.band-seabed, .band-subsurface) { --foot: 1.75rem; }   /* nothing laps over the second row */
-  @media (min-width: 40rem) { .band { --foot: 3.5rem; } :is(.band-seabed, .band-subsurface) { --foot: 2.5rem; } }
-  @media (max-height: 30rem) and (max-width: 63.98rem) {   /* a phone on its side */
-    .band { min-height: 13.5rem; --foot: 2.75rem; --words: calc(var(--foot) + 5.5rem); --melt: 2.25rem; } :is(.band-seabed, .band-subsurface) { --foot: 1.5rem; }
-  }
-  @media (min-width: 64rem) {
-    .band { --about: clamp(1rem, 0.86rem + 0.225vw, 1.125rem); --body: calc(14.5rem + 12.5 * var(--about)); --foot: 0px; --words: 0px; }
-  }
 
-  /* What is behind the words: the ground and the login graphic. It starts 39px above the band and is cut to a gentle
-     wave there, so each depth laps over the one above (the points are sampled from a curve). ARAH's has no wave: it
-     runs up behind the header instead. */
-  .band-view { @apply absolute inset-0 block; top: -39px; background: var(--now); clip-path: var(--wave); }
-  /* The seabed is lighter at the top, where the light comes down through the water, all the way across */
-  .band-seabed .band-view { background: linear-gradient(to bottom, #0B4F79 0%, #073B60 38%, var(--now) 78%); }
-  .band-road .band-view { --head: 0px; top: 0; }
-  /* Tiles: the second row is cut by one curve, half of it on each tile */
-  .band-water { --wave: polygon(0% 22.0px, 5% 17.6px, 10% 14.4px, 15% 12.3px, 20% 11.6px, 25% 12.2px, 30% 14.1px, 35% 17.2px, 40% 20.9px, 45% 24.1px, 50% 26.4px, 55% 27.6px, 60% 27.6px, 65% 26.3px, 70% 23.7px, 75% 20.0px, 80% 17.0px, 85% 14.9px, 90% 14.2px, 95% 15.1px, 100% 18.0px, 100% 100%, 0% 100%); }
-  .band-seabed { --wave: polygon(0% 18.0px, 5% 20.4px, 10% 22.0px, 15% 22.7px, 20% 22.6px, 25% 21.9px, 30% 20.4px, 35% 18.7px, 40% 16.8px, 45% 14.9px, 50% 13.4px, 55% 12.3px, 60% 11.9px, 65% 12.2px, 70% 13.3px, 75% 15.0px, 80% 16.8px, 85% 18.6px, 90% 20.4px, 95% 22.2px, 100% 23.8px, 100% 100%, 0% 100%); }
-  .band-subsurface { --wave: polygon(0% 23.8px, 5% 25.3px, 10% 26.5px, 15% 27.3px, 20% 27.8px, 25% 27.8px, 30% 27.3px, 35% 26.2px, 40% 24.6px, 45% 22.5px, 50% 19.7px, 55% 16.7px, 60% 14.4px, 65% 12.7px, 70% 12.0px, 75% 12.0px, 80% 12.8px, 85% 14.4px, 90% 16.6px, 95% 19.2px, 100% 22.0px, 100% 100%, 0% 100%); }
-  @media (min-width: 64rem) {
-    .band-road .band-view { --head: 6rem; top: calc(var(--head) * -1); pointer-events: none; }   /* the header is not part of the link */
-    .band-water { --wave: polygon(0% 22.0px, 2.5% 19.8px, 5% 17.7px, 7.5% 15.9px, 10% 14.4px, 12.5% 13.2px, 15% 12.3px, 17.5% 11.8px, 20% 11.6px, 22.5% 11.7px, 25% 12.2px, 27.5% 13.0px, 30% 14.1px, 32.5% 15.5px, 35% 17.1px, 37.5% 19.0px, 40% 20.9px, 42.5% 22.7px, 45% 24.2px, 47.5% 25.3px, 50% 26.4px, 52.5% 27.2px, 55% 27.6px, 57.5% 27.8px, 60% 27.6px, 62.5% 27.1px, 65% 26.3px, 67.5% 25.2px, 70% 23.7px, 72.5% 21.7px, 75% 20.0px, 77.5% 18.4px, 80% 17.0px, 82.5% 15.8px, 85% 14.9px, 87.5% 14.4px, 90% 14.2px, 92.5% 14.4px, 95% 15.1px, 97.5% 16.3px, 100% 18.0px, 100% 100%, 0% 100%); }
-    .band-seabed { --wave: polygon(0% 18.0px, 2.5% 20.4px, 5% 22.0px, 7.5% 22.8px, 10% 22.6px, 12.5% 21.8px, 15% 20.4px, 17.5% 18.6px, 20% 16.7px, 22.5% 14.9px, 25% 13.4px, 27.5% 12.3px, 30% 11.9px, 32.5% 12.2px, 35% 13.3px, 37.5% 15.1px, 40% 16.8px, 42.5% 18.7px, 45% 20.4px, 47.5% 22.2px, 50% 23.8px, 52.5% 25.3px, 55% 26.5px, 57.5% 27.3px, 60% 27.8px, 62.5% 27.8px, 65% 27.2px, 67.5% 26.2px, 70% 24.6px, 72.5% 22.4px, 75% 19.8px, 77.5% 16.7px, 80% 14.3px, 82.5% 12.7px, 85% 12.0px, 87.5% 12.0px, 90% 12.9px, 92.5% 14.4px, 95% 16.5px, 97.5% 19.2px, 100% 22.0px, 100% 100%, 0% 100%); }
-    .band-subsurface { --wave: polygon(0% 30.0px, 2.5% 28.0px, 5% 26.4px, 7.5% 25.2px, 10% 24.2px, 12.5% 23.5px, 15% 22.9px, 17.5% 22.2px, 20% 21.4px, 22.5% 20.5px, 25% 19.2px, 27.5% 17.7px, 30% 15.8px, 32.5% 13.5px, 35% 11.8px, 37.5% 11.0px, 40% 11.0px, 42.5% 11.6px, 45% 12.7px, 47.5% 14.0px, 50% 15.6px, 52.5% 17.3px, 55% 18.9px, 57.5% 20.3px, 60% 21.4px, 62.5% 22.0px, 65% 22.2px, 67.5% 21.7px, 70% 20.6px, 72.5% 18.9px, 75% 17.7px, 77.5% 16.9px, 80% 16.6px, 82.5% 16.6px, 85% 16.9px, 87.5% 17.2px, 90% 17.4px, 92.5% 17.3px, 95% 16.6px, 97.5% 14.9px, 100% 12.0px, 100% 100%, 0% 100%); }
+  .band {
+    @apply relative flex items-end overflow-clip px-5 text-(--ink) sm:px-10 lg:items-center lg:justify-end lg:px-14 xl:px-20;
+    margin-top: calc(var(--header) * -1); padding-top: var(--header);   /* the graphic runs up behind the site header */
+    min-height: max(28rem, min(41rem, 100svh - 2.5rem));   /* never under 28rem, so the graphic still shows on a phone on its side */
+    --about: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+    --foot: 4.25rem;                             /* the space under the words; the next section laps over 39px of it */
+    --words: calc(var(--foot) + 11rem);          /* how high the words reach */
+    --melt: 6rem;                                /* and over what height the graphic fades out above them */
+    padding-bottom: var(--foot);
   }
+  @media (min-width: 64rem) { .band { --body: calc(15.5 * var(--about)); --words: 0px; --foot: 3.5rem; min-height: calc(var(--header) + clamp(24rem, 57svh, 37rem)); } }
 
-  /* What a band says: the product's logo and one line about it. From lg up it is on the right, and every band's column has
-     the same width, so the logos line up on their left edge. In a tile it is at the bottom. Every line is two rows, so
-     the two logos in a row of tiles line up. The arrow in its ring shows only on hover, keyboard focus or a
-     tap; its place is kept, so nothing moves when it appears: at the end of the line, or beside the logo in a tile. */
-  .band-body {
-    @apply relative z-10 flex w-full flex-col items-start gap-x-10 gap-y-3 rounded-lg outline-offset-8 lg:w-(--body) lg:flex-row lg:items-center;
-  }
-  .band:focus-visible .band-body { outline: 2px solid var(--focus); }
-  .band-logo { @apply flex shrink-0 items-center lg:w-[8.75rem]; }
-  .band-logo img { width: auto; height: calc(var(--logo) * var(--size)); --size: 0.8; }
-  @media (min-width: 40rem) { .band-logo img { --size: 1; } }
-  .band-about { @apply -mr-3 leading-snug text-(--soft) lg:mr-0; font-size: var(--about); }
+  /* What is behind the words: the ground and the login graphic */
+  .band-view { @apply absolute inset-0 block; background: var(--ground); }
+  /* The seabed is lighter at the top, where the light comes down through the water */
+  .band-seabed .band-view { background: linear-gradient(to bottom, #0B4F79 0%, #073B60 38%, var(--ground) 78%); }
+
+  .band-body { @apply relative z-10 flex w-full flex-col items-start lg:w-(--body); }
+  .band-logo img { width: auto; height: calc(var(--logo) * var(--size)); --size: 1.25; }
+  @media (min-width: 64rem) { .band-logo img { --size: 1.7; } }
+  .band-about { @apply mt-4 leading-snug text-(--soft) lg:mt-6; font-size: var(--about); }
   .band-about > span { @apply block; }   /* always two rows, broken where the sentence pauses */
-  @media (max-width: 22.49rem) { .band-about { min-height: 4.125em; } }   /* under 360px the longest one needs three */
-  @media (min-width: 64rem) { .band-about { width: 12.5em; } }
-  .band-go {
-    @apply absolute right-0 grid size-9 place-items-center rounded-full;
-    top: calc(var(--logo) * 0.4 - 1.125rem);
-    background-color: var(--go); color: var(--on-go);
-    opacity: 0; translate: -0.5rem 0; transition: opacity 0.25s, translate 0.25s;
-  }
-  @media (min-width: 40rem) { .band-go { top: calc(var(--logo) * 0.5 - 1.125rem); } }
-  @media (min-width: 64rem) { .band-go { top: calc(50% - 1.125rem); } }
-  .band-go svg { @apply size-[1.125rem]; }
-  .band:is(:hover, :focus-visible, :active) .band-go { opacity: 1; translate: 0 0; }
+  /* The button on a depth: the ASH logo's colours by day and at night */
+  .btn-depth { @apply mt-6 focus-visible:outline-(--ink) lg:mt-8; background: var(--go); color: var(--on-go); }
+  .btn-depth:hover { background: color-mix(in srgb, var(--go) 86%, #fff); }
 
-  /* The box a login graphic lives in. In a tile it is the whole tile, and it fades out above the words. From lg up it runs
+  /* The box a login graphic lives in. Below lg it is the whole band, and it fades out above the words. From lg up it runs
      from the left edge of the page to the logo and fades out before it: --clear is how far it is at full strength, in
      percent of the box. The scene-*.js files read --clear and where the words are, so nothing important happens in the
      fade. A drawing is wider than its box, and never under 640px. --pan-x and --pan-y say which point of it sits in the
-     top left corner of the band, in percent of the drawing; --over is how far the box runs up past the band. */
+     top left corner of the band, in percent of the drawing; --over moves it down, clear of the site header. */
   .scene {
     @apply pointer-events-none absolute inset-0 block overflow-hidden;
-    --clear: 100; --pan-x: 0; --pan-y: 0; --over: 39px;
-    --color-abyss: var(--now);
+    --clear: 100; --pan-x: 0; --pan-y: 0; --over: 0px;
+    --color-abyss: var(--ground);
     --fade: linear-gradient(to top, transparent var(--words), rgb(0 0 0 / 0.15) calc(var(--words) + var(--melt) * 0.2), rgb(0 0 0 / 0.6) calc(var(--words) + var(--melt) * 0.6), #000 calc(var(--words) + var(--melt)));
     mask-image: var(--fade);
   }
   @media (min-width: 64rem) {
     .scene {
-      --clear: 78;
-      --fade: linear-gradient(90deg, #000 calc(var(--clear) * 1%), rgb(0 0 0 / 0.4) 89%, rgb(0 0 0 / 0.1) 95.6%, transparent);
-      right: calc(var(--body) + 3.5rem);
+      --clear: 80;
+      --fade: linear-gradient(90deg, #000 calc(var(--clear) * 1%), rgb(0 0 0 / 0.4) 90%, rgb(0 0 0 / 0.1) 96%, transparent);
+      right: calc(var(--body) + 2.5rem);
     }
   }
-  @media (min-width: 80rem) { .scene { right: calc(var(--body) + 5rem); } }
+  @media (min-width: 80rem) { .scene { right: calc(var(--body) + 4rem); } }
   .scene > svg {
     @apply absolute top-0 left-0 block h-auto max-w-none;
-    width: max(150%, 40rem);
+    width: max(130%, 44rem);
     transform: translate(calc(var(--pan-x) * -1%), calc(var(--pan-y) * -1% + var(--over)));
   }
-  @media (min-width: 64rem) { .scene > svg { width: max(100%, 40rem); } }
+  @media (min-width: 64rem) { .scene > svg { width: max(100%, 54rem); } }
 }
 
 /* ── ARAH's login graphic: the city ─────────────────────────────────────────
    Copied from arah/platform/src/styles.css ("Login: the city"), daylight and night values. The map is drawn in a navigation tilt;
    over it, a train runs, traffic glides and one route after another is drawn and driven (scene-arah.js). */
-.scene-arah { --pan-x: 33.5; --pan-y: 32; --over: var(--head); }
-@media (min-width: 40rem) { .scene-arah { --pan-x: 22; } }
-@media (min-width: 64rem) { .scene-arah { --pan-x: 18; --pan-y: 45; } .scene-arah > svg { width: max(122%, 40rem); } }
-@media (min-width: 80rem) { .scene-arah { --pan-x: 0; } .scene-arah > svg { width: 100%; } }
-@media (min-width: 130rem) { .scene-arah { --pan-y: 46; } }
-/* Under the header it fades in, as the map does towards its horizon; from lg up it runs up behind the header, and stays
-   faint there so the ASH logo is clear */
-.scene-arah { mask-image: var(--fade), linear-gradient(to bottom, transparent, #000 calc(var(--melt) * 0.6)); mask-composite: intersect; }
-@media (min-width: 64rem) {
-  .scene-arah { mask-image: var(--fade), linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.25) calc(var(--head) * 0.8), #000 calc(var(--head) + 0.75rem)); }
-}
+.scene-arah { --pan-x: 22; --pan-y: 2; --over: 4rem; }
+@media (min-width: 64rem) { .scene-arah { --pan-x: 0; --pan-y: 0; --over: 5rem; } }   /* the harbour, at its top right, is just under the site header */
+/* It fades in at the top, as the map does towards its horizon */
+.scene-arah { mask-image: var(--fade), linear-gradient(to bottom, transparent var(--over), #000 calc(var(--over) + 3.5rem)); mask-composite: intersect; }
 .roads-glow {
   background:
     radial-gradient(80% 26% at 55% 0%, rgb(2 107 227 / 0.08), transparent 75%),
@@ -687,6 +635,8 @@
 .roads .road { fill: var(--color-abyss); stroke-opacity: 0.28; stroke-width: 0.9; }
 .roads .deck { fill: var(--color-abyss); stroke-opacity: 0.62; stroke-width: 1.1; }
 .roads .lane { stroke-opacity: 0.16; stroke-width: 0.7; stroke-dasharray: 3 4; }
+/* The harbour's quay cranes (its bay is .river, its stacks and sheds are .wall and .roof) */
+.roads .crane { stroke-opacity: 0.42; stroke-width: 0.8; }
 .roads .zebra { stroke-opacity: 0.28; stroke-width: 3; stroke-linecap: butt; stroke-dasharray: 1.2 1.3; }
 .roads .rail { stroke-opacity: 0.3; stroke-width: 0.8; }
 .roads .rail-ties { stroke-opacity: 0.22; stroke-width: 3; stroke-linecap: butt; stroke-dasharray: 0.8 3; }
@@ -701,6 +651,14 @@
 /* Over the map: the train, the traffic, and one route at a time (the line, the start dot and its ring, the pin, the time and
    distance, the fading trail, the arrow and its halo, and the ping at the end) */
 .roads-live .train { fill: none; stroke: var(--roads-line); stroke-linejoin: round; stroke-linecap: round; }
+/* The harbour: ships and the ferries, built from boxes in map space (scene-arah.js), each with a wake */
+.roads-live :is(.hull, .deck-side, .deck-top) { stroke: var(--roads-line); stroke-opacity: 0.4; stroke-width: 0.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.roads-live .hull { fill: color-mix(in srgb, var(--roads-line) 16%, var(--color-abyss)); }
+.roads-live .deck-side { fill: color-mix(in srgb, var(--roads-line) 10%, var(--color-abyss)); }
+.roads-live .deck-top { fill: #FBFDFF; }
+[data-color-mode="dark"] .roads-live .deck-top { fill: color-mix(in srgb, var(--roads-line) 24%, var(--color-abyss)); }
+.roads-live .ferry .hull { fill: #026BE3; }
+.roads-live .wake { fill: none; stroke: var(--roads-line); stroke-width: 0.8; vector-effect: non-scaling-stroke; stroke-linecap: round; }
 .roads-live .traffic { fill: var(--roads-line); }
 .roads-live .route { fill: none; stroke: var(--roads-accent); stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
 .roads-live .here { fill: var(--roads-accent); stroke: var(--color-abyss); opacity: 0; }
@@ -724,8 +682,8 @@
    the contours on load (--reveal); then scene-airov.js pings one contact at a time, and its ship draws itself in beside it. */
 .scene-airov { --pan-x: 20; --pan-y: 26; --ping-x: 52%; --ping-y: 40%; }
 @media (min-width: 64rem) { .scene-airov { --pan-x: 0; --ping-x: 45%; --ping-y: 43%; } }
-/* Where the contacts are: clear of the wavy edge, of the next band and of the words */
-.sonar-field { position: absolute; inset: 39px 0 max(26px, var(--words)); }
+/* Where the contacts are: clear of the edges and of the words */
+.sonar-field { position: absolute; inset: var(--header) 0 max(var(--foot), var(--words)); }
 .brand-depth {
   background:
     radial-gradient(90% 70% at 10% 110%, rgb(0 51 143 / 0.26), transparent 70%),
@@ -812,8 +770,8 @@
 /* ── Smart GeoRisk's login graphic: the seabed relief ───────────────────────
    Copied from SmartGeoRisk/platform/src/styles.css ("Login: the seabed relief"), night values. Each profile is filled with
    the ground, so nearer ones hide the ones behind; scene-sgr.js runs the lights along them. */
-.scene-sgr { --pan-x: 12; --pan-y: 25; }
-@media (min-width: 64rem) { .scene-sgr { --pan-x: 0; --pan-y: 27; } }
+.scene-sgr { --pan-x: 12; --pan-y: 8; }
+@media (min-width: 64rem) { .scene-sgr { --pan-x: 0; --pan-y: 6; } }
 .relief-sky {
   background:
     radial-gradient(70% 45% at 60% 28%, rgb(2 107 227 / 0.22), transparent 70%),
@@ -837,33 +795,87 @@
 @layer components {
   .skip-link { @apply fixed top-3 left-3 z-50 -translate-y-20 rounded-lg bg-sea px-4 py-2.5 text-sm font-semibold text-white focus:translate-y-0; }
 
-  /* The header stays in view at the top of the home page. On the gateway (.site-header-over) it lies over the ARAH band and
-     scrolls away; only its links and buttons take clicks there, because the band under it is a link too. */
-  .site-header {
-    @apply sticky top-0 z-30 flex h-(--header) items-center gap-2 bg-abyss px-5 text-ice sm:gap-3 sm:px-10 lg:px-14 xl:px-20;
+  /* The header is one pill, as wide as the content of the page: the logo on the left, the nav in the middle, the colour
+     mode on the right. It moves out of the way when you scroll down and comes back when you scroll up (app.js sets
+     data-away), when a menu opens, and when the keyboard reaches it.
+     .site-header is only the strip it stands in, with the page's own margins: it has no colour, and clicks go through it.
+     .site-pill is the shape: see-through, with what passes behind it blurred, so the words on it can always be read.
+     Over a dark ground app.js gives it data-color-mode="dark", so by day it turns dark there, logo and all. */
+  .site-header { @apply pointer-events-none sticky top-0 z-30 h-(--header) px-5 pt-3 transition-[translate] duration-300 ease-out motion-reduce:transition-none sm:px-10 lg:px-14 lg:pt-4 xl:px-20; }
+  .site-header[data-away] { translate: 0 calc(-100% - 1.5rem); }
+  .site-pill {
+    @apply pointer-events-auto relative flex h-14 items-center gap-1 rounded-full border border-ice/12 px-2 shadow-lg shadow-shade/20
+           md:grid md:grid-cols-[1fr_auto_1fr] md:px-2.5 lg:h-[4.4375rem] lg:px-4 light:shadow-shade/15;
+    --pill: 55%; color: var(--color-ice);
+    &:where([data-color-mode="light"] *):not([data-color-mode="dark"]) { --pill: 70%; }
+    background: color-mix(in srgb, var(--color-hull) var(--pill), transparent);
+    backdrop-filter: blur(18px) saturate(1.5);
+    transition: background-color 0.25s;
   }
-  :root { --header: 4rem; }
-  @media (min-width: 64rem) { :root { --header: 5rem; } }
-  .site-header-over { @apply pointer-events-none relative mb-7 bg-transparent lg:mb-4; }
-  .site-header-over > * { @apply pointer-events-auto; }
-  .site-logo { @apply mr-auto shrink-0 rounded outline-offset-8 focus-visible:outline-2 focus-visible:outline-electric; }
-  .site-logo img { @apply h-7 w-auto sm:h-8 lg:h-10; }
-  .site-nav { @apply mr-2 hidden h-full items-stretch gap-1 md:flex; }
-  .site-header .mode-switch > button { @apply size-8; }
-  .site-menu-button { @apply -mr-2 md:hidden; }
+  @supports not (backdrop-filter: blur(1px)) { .site-pill { background: var(--color-hull); } }
+  @media (prefers-reduced-transparency: reduce) { .site-pill { background: var(--color-hull); } }
+  :root { --header: 4.75rem; }
+  @media (min-width: 64rem) { :root { --header: 6rem; } }
+  .site-logo { @apply mr-auto ml-3 shrink-0 md:ml-3.5 lg:ml-4 justify-self-start rounded py-3 outline-offset-2 focus-visible:outline-2 focus-visible:outline-electric; }
+  .site-logo img { @apply h-[1.2rem] w-auto sm:h-[1.4rem] lg:h-[1.7rem]; }
+  .site-nav { @apply hidden items-center gap-0.5 md:flex; }
+  .site-nav .nav-link { @apply h-10 rounded-full px-3 outline-offset-0 lg:px-3.5 after:hidden aria-expanded:bg-ice/[0.08] aria-[current=page]:bg-ice/[0.08] aria-[current=true]:bg-ice/[0.08]; }
+  .site-header .mode-switch { @apply justify-self-end border-0 bg-transparent p-0; }   /* no outline: the mode you are in is the filled one */
+  .site-header .mode-switch > button { @apply size-9; }
+  .site-menu-button { @apply rounded-full md:hidden; }
   .site-menu-button[aria-expanded="false"] .menu-close, .site-menu-button[aria-expanded="true"] .menu-open { display: none; }
   /* On phones the switch shows one button, for the other mode, to leave room */
   @media (max-width: 39.98rem) {
-    .site-header .mode-switch { @apply border-transparent bg-transparent p-0; }
     .site-header .mode-switch > button { @apply size-11 aria-pressed:hidden; }
     .site-header .mode-switch > [data-tip]::after { display: none; }
   }
-  @media (max-width: 22.4rem) { .site-header { @apply gap-1 px-4; } .site-logo img { @apply h-6; } .site-header > .btn:not(.btn-icon) { @apply px-3; } }
-  .site-menu { @apply absolute inset-x-3 top-full rounded-xl border border-ice/10 bg-hull p-2 shadow-2xl shadow-shade/40 sm:inset-x-8 light:border-ice/12 light:shadow-shade/25; }
-  .menu-link { @apply flex min-h-12 items-center rounded-lg px-4 text-base font-medium text-ice hover:bg-ice/[0.06] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-electric; }
-  .menu-link[aria-current="page"] { @apply bg-ice/[0.06]; }
+  /* An open menu drops in. .nav-link is a button when it opens one: Products */
+  .site-menu, .mega { @apply shadow-2xl shadow-shade/40 transition-[opacity,translate] duration-200 ease-out starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none light:shadow-shade/25; }
+  button.nav-link { @apply cursor-pointer gap-1; }
+  .nav-chevron { @apply size-4 transition-transform motion-reduce:transition-none; }
+  .nav-link[aria-expanded="true"] { @apply text-ice; }
+  .nav-link[aria-expanded="true"] .nav-chevron { @apply rotate-180; }
+  .nav-link[aria-current="true"] { @apply text-ice; }   /* you are in this part of the site */
 
-  /* The footer is a sitemap: every page and section of the site, every product login, and AFED Digital. It is the deepest
+  /* The Products menu: a panel under the pill, as wide as it, with the four grounds side by side, from the road to below
+     the seabed. Each is one link, with a still of the product's login graphic, its logo and its line. */
+  .mega { @apply absolute top-full mt-3 grid grid-cols-4 overflow-hidden rounded-[1.75rem] ring-1 ring-ice/12 inset-x-0; }
+  .mega-item {
+    @apply relative flex min-w-0 flex-col justify-end overflow-hidden pt-48 pr-3 pb-8 pl-5 no-underline outline-none lg:pl-7 xl:pl-8;
+    background: var(--ground); color: var(--ink);
+  }
+  .mega-pic { @apply absolute inset-x-0 top-0 h-48 overflow-hidden; mask-image: linear-gradient(to bottom, #000 55%, transparent); }
+  .mega-pic img { @apply size-full object-cover object-left-top transition-[scale] duration-500 ease-out motion-reduce:transition-none; }
+  .mega-item:is(:hover, :focus-visible) .mega-pic img { scale: 1.05; }
+  .mega-logo { @apply relative flex h-11 items-end; }
+  .mega-logo img { width: auto; height: calc(var(--logo) * 0.95); }
+  .mega-about { @apply relative mt-3 text-[13px] min-[52rem]:text-sm lg:text-[15px] leading-snug text-(--soft); }
+  .mega-about > span { @apply block; }
+  .mega-go { @apply absolute right-4 bottom-8 grid size-9 -translate-x-2 place-items-center rounded-full opacity-0 transition-[opacity,translate] duration-200 max-lg:hidden; background: var(--go); color: var(--on-go); }
+  .mega-go svg { @apply size-[1.125rem]; }
+  .mega-item:is(:hover, :focus-visible) .mega-go { @apply translate-x-0 opacity-100; }
+  .mega-item:focus-visible::after { content: ""; @apply absolute inset-2 rounded-[1.375rem]; outline: 2px solid var(--ink); }
+
+  @media (max-height: 30rem) { .mega-item { @apply pt-36 pb-6; } .mega-pic { @apply h-36; } .mega-go { @apply bottom-6; } }   /* a phone on its side */
+
+  /* The menu on small screens */
+  .site-menu { @apply absolute inset-x-0 top-full mt-2 max-h-[calc(100dvh-var(--header)-1rem)] overflow-y-auto overscroll-contain rounded-[1.75rem] border border-ice/10 bg-hull p-2 light:border-ice/12; }
+  .menu-logo img { width: auto; height: var(--h); }
+  .menu-arah { --h: 1.9rem; } .menu-airov { --h: 1.08rem; } .menu-seabedai { --h: 1.22rem; } .menu-sgr { --h: 2.15rem; }
+  .menu-title { @apply mx-3 mt-2 border-t border-ice/10 px-2 pt-4 pb-1 text-sm text-ice/70; }
+  .menu-product { @apply grid min-h-15 grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-x-4 rounded-2xl px-5 py-2 outline-none hover:bg-ice/[0.06] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-electric; }
+  .menu-product[aria-current="page"] { @apply bg-ice/[0.06]; }
+  .menu-about { @apply text-sm leading-snug text-ice/75; }
+  .menu-product + .menu-link { @apply mt-4 before:absolute before:inset-x-3 before:-top-2 before:border-t before:border-ice/10; }
+  .menu-link { @apply relative flex min-h-12 items-center rounded-full px-5 text-base font-medium text-ice hover:bg-ice/[0.06] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-electric; }
+  .menu-link[aria-current="page"] { @apply bg-ice/[0.06]; }
+  /* A page that isn't made yet: the word is there, the link is not. No hover, no hand, no keyboard stop. */
+  :is(.nav-link, .menu-link, .map-group a)[aria-disabled="true"] { @apply cursor-default; }
+  .nav-link[aria-disabled="true"] { @apply hover:text-ice/60 hover:after:bg-transparent light:hover:text-ice/72; }
+  .menu-link[aria-disabled="true"] { @apply text-ice/60 hover:bg-transparent light:text-ice/72; }
+  .map-group a[aria-disabled="true"] { @apply hover:text-[#CFC8C3] hover:no-underline; }
+
+  /* The footer is a sitemap: every page of the site, every product login, and AFED Digital. It is the deepest
      ground, the same as Smart GeoRisk's, in both modes. */
   .site-footer { @apply bg-subsurface px-5 pt-16 pb-8 text-white sm:px-10 lg:px-14 lg:pt-20 xl:px-20; }
   .site-map { @apply grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,3.4fr)] lg:gap-16; }
@@ -873,86 +885,79 @@
   .map-group h2 { @apply mb-3 text-base font-semibold text-white; }
   .map-group a { @apply inline-block rounded py-1.5 leading-snug text-[#CFC8C3] outline-offset-2 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-electric; }
   .map-group a > span { @apply block text-sm text-[#A39A94]; }
+  .map-group:last-child a { @apply whitespace-nowrap; }
   .map-group svg, .site-legal svg { @apply inline align-[-0.1em]; }
   @media (max-width: 47.98rem) { .map-group:first-child { @apply col-span-2; } .map-group:first-child ul { @apply grid grid-cols-2 gap-x-6; } }
   .site-legal { @apply mt-14 flex flex-wrap justify-between gap-x-10 gap-y-2 border-t border-white/15 pt-6 text-sm text-[#CFC8C3]; }
-  .site-legal a, .gateway-legal a { @apply font-medium text-white underline underline-offset-4 outline-offset-2 hover:text-electric focus-visible:outline-2 focus-visible:outline-electric; }
+  .site-legal a { @apply font-medium text-white underline underline-offset-4 outline-offset-2 hover:text-electric focus-visible:outline-2 focus-visible:outline-electric; }
   .site-legal a { @apply no-underline hover:underline; }
-  .gateway-legal { @apply flex flex-wrap justify-between gap-x-10 gap-y-1 bg-subsurface px-5 py-4 text-sm text-[#CFC8C3] sm:px-10 lg:px-14 xl:px-20; }
 }
 
-/* ── The home page: down through the four products ──────────────────────────
-   One section per depth, each on its own ground (the same --ground, --ink and --soft as the bands), cut to a gentle wave
-   at the top so it laps over the one above. From lg up the block (block.js) stays in view on the right, over the grounds,
-   while the words go past on the left. Below lg every section has its own view of the block under the words.
-   Without WebGL the .block-shot pictures show at every size. */
+/* ── The hero: the words, and one block of ground ───────────────────────────
+   From lg up the block (block.js) fills the hero, with the words on its left. Below lg it has its own place under the
+   words. Without WebGL the picture in .block-shot shows at every size. */
 @layer components {
-  .descent { @apply relative; }
-  .block-track { @apply pointer-events-none absolute inset-0 z-[1]; }   /* how far the stage may travel: from the top of the home view to the end of the last depth */
-  .block-stage { display: none; }
-  .depth {
-    @apply relative grid scroll-mt-(--header) content-center gap-y-8 px-5 pt-16 text-(--ink) sm:px-10 md:pt-20 lg:min-h-[108dvh] lg:grid-cols-[minmax(27rem,36%)_minmax(0,1fr)] lg:items-center lg:gap-x-8 lg:px-14 lg:py-24 xl:px-20;
+  .hero {
+    @apply relative isolate grid content-center gap-y-8 bg-abyss px-5 pt-10 pb-12 text-ice sm:px-10 md:pt-14 lg:min-h-[calc(100dvh-var(--header))] lg:grid-cols-[minmax(27rem,36%)_minmax(0,1fr)] lg:items-center lg:gap-x-8 lg:px-14 lg:pt-4 lg:pb-20 xl:px-20;
   }
-  .depth::before { content: ""; position: absolute; inset: -39px 0 0; background: var(--ground); clip-path: var(--wave); }
-  .depth.band-seabed::before { background: linear-gradient(to bottom, #0B4F79 0%, #073B60 30%, var(--ground) 70%); }   /* lighter where the light comes down, like the band */
-  .depth.band-road { --wave: polygon(0% 26.0px, 3.571% 27.3px, 7.143% 27.5px, 10.71% 26.8px, 14.29% 25.4px, 17.86% 23.8px, 21.43% 22.3px, 25% 21.3px, 28.57% 20.8px, 32.14% 20.7px, 35.71% 20.7px, 39.29% 20.6px, 42.86% 20.0px, 46.43% 18.7px, 50% 16.8px, 53.57% 14.5px, 57.14% 12.1px, 60.71% 10.2px, 64.29% 9.2px, 67.86% 9.3px, 71.43% 10.5px, 75% 12.8px, 78.57% 15.8px, 82.14% 18.9px, 85.71% 21.6px, 89.29% 23.6px, 92.86% 24.7px, 96.43% 25.0px, 100% 24.5px, 100% 100%, 0% 100%); }
-  .depth.band-water { --wave: polygon(0% 20.7px, 3.571% 20.3px, 7.143% 20.2px, 10.71% 20.2px, 14.29% 19.9px, 17.86% 19.2px, 21.43% 17.7px, 25% 15.7px, 28.57% 13.4px, 32.14% 11.3px, 35.71% 9.8px, 39.29% 9.2px, 42.86% 9.8px, 46.43% 11.5px, 50% 14.2px, 53.57% 17.3px, 57.14% 20.3px, 60.71% 22.9px, 64.29% 24.6px, 67.86% 25.3px, 71.43% 25.3px, 75% 24.6px, 78.57% 23.7px, 82.14% 23.0px, 85.71% 22.7px, 89.29% 22.8px, 92.86% 23.3px, 96.43% 23.7px, 100% 23.8px, 100% 100%, 0% 100%); }
-  .depth.band-seabed { --wave: polygon(0% 15.6px, 3.571% 13.4px, 7.143% 11.4px, 10.71% 9.9px, 14.29% 9.3px, 17.86% 9.9px, 21.43% 11.7px, 25% 14.3px, 28.57% 17.5px, 32.14% 20.6px, 35.71% 23.2px, 39.29% 24.9px, 42.86% 25.7px, 46.43% 25.6px, 50% 24.9px, 53.57% 23.9px, 57.14% 23.1px, 60.71% 22.6px, 64.29% 22.6px, 67.86% 22.9px, 71.43% 23.3px, 75% 23.4px, 78.57% 22.9px, 82.14% 21.6px, 85.71% 19.4px, 89.29% 16.8px, 92.86% 13.9px, 96.43% 11.3px, 100% 9.5px, 100% 100%, 0% 100%); }
-  .depth.band-subsurface { --wave: polygon(0% 11.3px, 3.571% 13.8px, 7.143% 16.9px, 10.71% 20.1px, 14.29% 22.9px, 17.86% 24.9px, 21.43% 25.9px, 25% 26.0px, 28.57% 25.3px, 32.14% 24.3px, 35.71% 23.3px, 39.29% 22.6px, 42.86% 22.4px, 46.43% 22.5px, 50% 22.9px, 53.57% 23.0px, 57.14% 22.7px, 60.71% 21.6px, 64.29% 19.8px, 67.86% 17.3px, 71.43% 14.4px, 75% 11.8px, 78.57% 9.8px, 82.14% 8.9px, 85.71% 9.1px, 89.29% 10.5px, 92.86% 12.8px, 96.43% 15.5px, 100% 18.2px, 100% 100%, 0% 100%); }
-  .depth.band-subsurface { @apply pb-10 lg:pb-24; }
-  .depth-home { @apply pt-10 md:pt-14 lg:min-h-[calc(100dvh-var(--header))] lg:pt-4 lg:pb-20; --ground: var(--color-abyss); --ink: var(--color-ice); --soft: color-mix(in oklab, var(--color-ice) 80%, var(--color-abyss)); }
-  .depth-home::before { inset: 0; clip-path: none; }
-  .depth-words { @apply relative z-[2]; }
-  .depth :is(h1, h2), .sheet h2 { @apply font-semibold tracking-[-0.022em] text-balance [font-stretch:112%]; }
-  .depth h1 { font-size: clamp(2.5rem, 1.55rem + 3.1vw, 4.5rem); line-height: 1; }
-  .depth h2 { font-size: clamp(2.125rem, 1.6rem + 1.8vw, 3.25rem); line-height: 1.04; }
-  .depth-logo { @apply mb-6; }
-  .depth-logo img { width: auto; height: calc(var(--logo) * 1.15); }
-  .depth-lead { @apply mt-5 max-w-[34rem] text-lg leading-[1.55] text-pretty text-(--soft); }
-  .depth-home .depth-lead { @apply mt-6 max-w-[27rem] text-lg; }
-  .depth-actions { @apply mt-8 flex flex-wrap gap-3; }
-  .depth-list { @apply mt-7 max-w-[34rem] border-t; border-color: color-mix(in srgb, var(--ink) 18%, transparent); }
-  .depth-list > div { @apply grid gap-x-5 border-b py-3 sm:grid-cols-[11rem_minmax(0,1fr)]; border-color: color-mix(in srgb, var(--ink) 18%, transparent); }
-  .depth-list dt { @apply font-semibold; }
-  .depth-list dd { @apply text-(--soft); }
-  /* The button on a depth: the ASH logo's colours by day and at night, like the arrow on the gateway */
-  .btn-depth { @apply mt-8 focus-visible:outline-(--ink); background: var(--go, var(--color-sea)); color: var(--on-go, #fff); }
-  .depth.band-road, .depth.band-water { --go: var(--color-sea); --on-go: #fff; }
-  .btn-depth:hover { background: color-mix(in srgb, var(--go) 86%, #fff); }
+  .hero-words { @apply relative z-[2]; }
+  .hero h1, .sheet h2 { @apply font-semibold tracking-[-0.022em] text-balance [font-stretch:112%]; }
+  .hero h1 { font-size: clamp(2.5rem, 1.55rem + 3.1vw, 4.5rem); line-height: 1; }
+  .hero-lead { @apply mt-6 max-w-[27rem] text-lg leading-[1.55] text-pretty; color: color-mix(in oklab, var(--color-ice) 80%, var(--color-abyss)); }
+  .hero-actions { @apply mt-8 flex flex-wrap gap-3; }
 
-  /* One view of the block, for small screens; the next depth's wave laps over it. Its picture is the stand-in while there
-     is no WebGL. */
   .block-shot { @apply relative z-0 -mx-5 aspect-[5/4] max-h-[70dvh] sm:-mx-10 lg:mx-0 lg:aspect-auto lg:h-[70dvh]; }
+  @media (max-width: 63.98rem) and (max-height: 32rem) { .block-shot { aspect-ratio: auto; height: 85dvh; max-height: none; } } /* a phone on its side: the full width, so the block stays centred */
   .block-shot > :is(img, canvas) { @apply absolute inset-0 h-full w-full object-contain; }
-  .has-block .block-shot > img { display: none; }
+  .has-block .block-shot > img { display: none !important; }
+  .block-stage { display: none; }
   @media (min-width: 64rem) {
     .has-block .block-shot { visibility: hidden; }
-    .has-block .block-stage {
-      @apply sticky block;
-      top: var(--header); height: calc(100dvh - var(--header));
-    }
-    /* Up close the block is wider than its side, so it fades out before the words (--veil: 0 on the home view, 1 below) */
-    .block-stage > canvas {
-      @apply absolute inset-0 h-full w-full; --edge: max(35%, 30rem);
-      mask-image: linear-gradient(90deg, rgb(0 0 0 / calc(1 - var(--veil, 0))) var(--edge), #000 calc(var(--edge) + 15%));
-    }
+    .has-block .block-stage { @apply pointer-events-none absolute inset-0 z-[1] block; }
+    .block-stage > canvas { @apply absolute inset-0 h-full w-full; }
   }
 
-  /* Labels on the block: a dot on the thing, a thin line, and its name on the colour of the ground */
-  .block-labels { @apply pointer-events-none absolute inset-0 overflow-hidden; --tag: var(--color-abyss); }
-  .block-label { @apply absolute top-0 left-0 block text-ice no-underline outline-none; }
-  .block-label > i { @apply absolute top-0 left-0 block h-px origin-left bg-current; }
-  .block-label > i::before { content: ""; @apply absolute top-1/2 left-0 size-2 -translate-1/2 rounded-full bg-current; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tag) 75%, transparent); }
-  .block-label > b { @apply absolute top-0 left-0 rounded-md px-2.5 py-1 text-sm leading-tight font-semibold whitespace-nowrap; background: var(--tag); }
-  a.block-label > b { @apply pointer-events-auto text-[15px] transition-colors; }
-  a.block-label:is(:hover, :focus-visible) > b { background: var(--color-sea); color: #fff; }
-  a.block-label:focus-visible > b { outline: 2px solid var(--color-electric); outline-offset: 2px; }
-  .block-labels[data-color-mode="dark"] { --tag: #0B1826; }
+  /* The products on the block: the symbol of each brand on a disc, standing on the part of the block it covers.
+     --at-x and --at-y are that spot and --stem is the length of the pole, both set by block.js; --x and --y place it on the still picture. */
+  .block-marks { @apply absolute inset-0; }
+  .block-mark {
+    --size: 3.75rem; --disc: #FFFFFF; --pole: var(--color-signature);
+    @apply absolute grid place-items-center rounded-full outline-none;
+    top: calc(var(--size) * -1); left: calc(var(--size) / -2); width: var(--size); height: var(--size);
+    translate: var(--at-x) calc(var(--at-y) - var(--stem, 3rem)); transform-origin: 50% calc(100% + var(--stem, 3rem));   /* it grows from its foot */
+    pointer-events: auto; background: var(--disc);
+    box-shadow: 0 0 0 1px rgb(0 51 143 / 0.1), 0 1px 2px rgb(10 26 37 / 0.14), 0 10px 24px -6px rgb(10 38 70 / 0.38);
+    transition: scale 0.25s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.25s;
+  }
+  .block-mark > img { @apply pointer-events-none; height: var(--mark, 1.75rem); width: auto; max-width: none; }
+  .block-mark::before {   /* the pole and its foot */
+    content: ""; @apply pointer-events-none absolute top-full left-1/2 -z-10 -translate-x-1/2; width: 13px; height: calc(var(--stem, 3rem) + 6px);
+    background: radial-gradient(circle closest-side at 50% calc(100% - 6.5px), var(--pole) 0 3.5px, rgb(255 255 255 / 0.9) 4px 5.5px, transparent 6.5px) bottom / 13px 13px no-repeat,
+      linear-gradient(var(--pole), var(--pole)) top / 1.5px calc(100% - 8px) no-repeat;
+  }
+  .mark-arah { --mark: 1.8rem; --x: 40%; --y: 27.4%; } .mark-airov { --mark: 1.5rem; --x: 65%; --y: 36.6%; }
+  .mark-seabedai { --mark: 2.15rem; --x: 64.9%; --y: 64%; } .mark-sgr { --mark: 2.15rem; --x: 19.9%; --y: 60.8%; }
+  :is(.mark-seabedai, .mark-sgr) { --pole: #9BE7FF; }
+  :root:not(.has-block) .block-shot { container-type: size; }
+  :root:not(.has-block) .block-marks { inset: auto; top: 50%; left: 50%; translate: -50% -50%; width: min(100cqw, 125cqh); aspect-ratio: 5 / 4; }   /* the box of the still picture */
+  :root:not(.has-block) .block-mark { --stem: 7cqh; left: calc(var(--x) - var(--size) / 2); top: calc(var(--y) - var(--size)); translate: 0 calc(var(--stem, 3rem) * -1); }
+  [data-color-mode="dark"] .block-mark { --disc: #0B1B2C; --pole: #9BE7FF; box-shadow: 0 0 0 1px rgb(0 204 255 / 0.38), 0 10px 26px -6px rgb(0 0 0 / 0.65); }
+  .block-mark:is(:hover, :focus-visible) { scale: 1.1; z-index: 2; box-shadow: 0 0 0 3px var(--color-sea), 0 14px 30px -6px rgb(2 60 130 / 0.5); }
+  [data-color-mode="dark"] .block-mark:is(:hover, :focus-visible) { box-shadow: 0 0 0 2.5px var(--color-electric), 0 0 34px rgb(0 204 255 / 0.35); }
+  .block-mark[data-tip]::after { @apply mb-2.5; }
+  @media (min-width: 110rem) { .block-mark { --size: 4.5rem; } .block-mark > img { scale: 1.2; } }
+  @media (max-width: 63.98rem) { .block-mark { --size: 3.25rem; } .block-mark > img { scale: 0.88; } }
+  @media (max-width: 39.98rem) { .block-mark { --size: 2.75rem; } .block-mark > img { scale: 0.74; } }
+  @media (prefers-reduced-motion: reduce) { .block-mark { transition: none; } }
+
+  /* What Smart GeoRisk's lights build at the edge of the seabed */
+  .block-builds { @apply pointer-events-none absolute inset-0 h-full w-full overflow-visible; }
+  .block-builds > path { fill: none; stroke: #00CCFF; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; vector-effect: none; filter: drop-shadow(0 0 3px #026BE3); }
 }
 
-/* ── The home page: how it works, about, contact ──────────────────────────── */
+/* ── How it works ─────────────────────────────────────────────────────────── */
 @layer components {
-  .sheet { @apply relative scroll-mt-(--header) px-5 py-20 sm:px-10 lg:px-14 lg:py-28 xl:px-20; }
+  .sheet { @apply relative px-5 py-20 sm:px-10 lg:px-14 lg:py-28 xl:px-20; }
   .sheet h2 { font-size: clamp(2rem, 1.5rem + 1.7vw, 3rem); line-height: 1.06; }
   .sheet h3 { @apply text-xl leading-snug font-semibold; }
   .sheet-how { @apply bg-trench; }
@@ -988,32 +993,86 @@
   .step-line { fill: none; stroke: #00338F; stroke-width: 1.6; } [data-color-mode="dark"] .step-line { stroke: #EDF3F8; }
   .step-anchor { fill: #00338F; } [data-color-mode="dark"] .step-anchor { fill: #EDF3F8; }
   .step-rig { fill: #026BE3; } [data-color-mode="dark"] .step-rig { fill: #00CCFF; }
+}
 
-  .sheet-about { @apply grid gap-x-20 gap-y-14 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]; background: var(--color-water); --ink: var(--color-ice); }
-  .about-lead { @apply mt-6 max-w-[40rem] text-pretty; font-size: clamp(1.375rem, 1.15rem + 0.75vw, 1.75rem); line-height: 1.32; }
-  .about-pillars { @apply mt-12 grid gap-8 sm:grid-cols-2 sm:gap-10; }
-  .about-pillars p { @apply mt-2 text-ice/85; }
-  .about-parent { @apply mt-12 text-lg; }
-  .sheet-about .link { @apply underline light:text-signature; }
-  .about-who dl { @apply mt-4 border-t border-ice/20; }
-  .about-who dl > div { @apply border-b border-ice/20 py-4; }
-  .about-who dt { @apply text-lg font-semibold; }
-  .about-who dd { @apply text-ice/85; }
+/* ── The rest of a product page ───────────────────────────────────────────── */
+@layer components {
+  /* What it does: laps over the header with a gentle wave */
+  .sheet-intro { @apply z-[1] grid gap-x-20 gap-y-12 bg-abyss pt-14 lg:grid-cols-2 lg:pt-20 lg:pb-24; }
+  .sheet-intro::before { content: ""; @apply absolute inset-x-0 -top-[39px] h-10 bg-abyss; clip-path: polygon(0% 26.0px, 3.571% 27.3px, 7.143% 27.5px, 10.71% 26.8px, 14.29% 25.4px, 17.86% 23.8px, 21.43% 22.3px, 25% 21.3px, 28.57% 20.8px, 32.14% 20.7px, 35.71% 20.7px, 39.29% 20.6px, 42.86% 20.0px, 46.43% 18.7px, 50% 16.8px, 53.57% 14.5px, 57.14% 12.1px, 60.71% 10.2px, 64.29% 9.2px, 67.86% 9.3px, 71.43% 10.5px, 75% 12.8px, 78.57% 15.8px, 82.14% 18.9px, 85.71% 21.6px, 89.29% 23.6px, 92.86% 24.7px, 96.43% 25.0px, 100% 24.5px, 100% 100%, 0% 100%); }
+  .sheet-intro h2 { font-size: clamp(2.25rem, 1.6rem + 2.2vw, 3.5rem); line-height: 1.03; }
+  .intro-lead { @apply mt-6 max-w-[34rem] text-lg leading-[1.55] text-pretty text-ice/80; }
+  .intro-who { @apply mt-8 max-w-[34rem] text-pretty text-ice/80; }
+  .intro-who b { @apply block font-semibold text-ice; }
+  .features { @apply self-start border-t border-ice/15; }
+  .features > div { @apply border-b border-ice/15 py-5; }
+  .features dt { @apply text-xl font-semibold; }
+  .features dd { @apply mt-1 text-pretty text-ice/80; }
 
-  .sheet-contact { @apply grid items-end gap-x-20 gap-y-10 bg-signature text-white lg:grid-cols-2; }
-  .sheet-contact > div > p { @apply mt-4 max-w-[30rem] text-lg text-[#D3E3F5]; }
-  .sheet-contact address { @apply not-italic; }
-  .contact-mail { @apply rounded font-semibold tracking-[-0.015em] underline decoration-electric decoration-2 underline-offset-[0.22em] outline-offset-4 hover:text-electric focus-visible:outline-2 focus-visible:outline-electric [font-stretch:108%]; font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.5rem); }
-  .sheet-contact address p { @apply mt-5 max-w-[26rem] text-[#D3E3F5]; }
+  .sheet-more { @apply bg-trench; }
+  .sheet-more .sheet-head h2 { @apply max-w-[16ch]; }
+
+  /* Steps along a line. The line is Sea Blue by day, Electric Cyan at night. On phones it runs down the side */
+  .flow { @apply mt-12 grid md:mt-14 md:grid-cols-[repeat(var(--n),minmax(0,1fr))]; --line: var(--color-sea); }
+  [data-color-mode="dark"] .flow { --line: var(--color-electric); }
+  .flow > li { @apply relative pb-9 pl-9 last:pb-0 md:pt-9 md:pr-6 md:pb-0 md:pl-0 md:last:pr-0; }
+  .flow > li::before { content: ""; @apply absolute top-2 bottom-[-0.5rem] left-[7px] w-0.5 md:top-[7px] md:right-0 md:bottom-auto md:left-0 md:h-0.5 md:w-auto; background: var(--line); }
+  .flow > li:last-child::before { display: none; }
+  .flow > li::after { content: ""; @apply absolute top-1.5 left-0 size-4 rounded-full border-[3px] bg-trench md:top-0; border-color: var(--line); }
+  .flow h3 { @apply text-lg lg:text-xl; }
+  .flow p { @apply mt-1.5 text-pretty text-ice/80; }
+  /* The last step is the approval: a tick in the system green */
+  .flow-ok > li:last-child::after { @apply -top-0 -left-0.5 size-5 border-0 md:-top-0.5; background: var(--color-ok-mark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-8'/%3E%3C/svg%3E") center / 100% no-repeat; }
+
+  /* AIROV: the picture over the four steps; each thing stands over its own step */
+  .path-pic { @apply -mx-5 mt-12 hidden h-auto max-w-none md:mx-0 md:block md:w-full; overflow: visible; }
+  .path-pic + .flow { @apply md:mt-8; }
+  .pic-sea { fill: #CDEAF7; } .pic-bed { fill: #DDBC8E; }
+  [data-color-mode="dark"] .pic-sea { fill: #0B4C80; } [data-color-mode="dark"] .pic-bed { fill: #A87B52; }
+  .path-pic { --line: var(--color-sea); --thing: #00338F; } [data-color-mode="dark"] .path-pic { --line: var(--color-electric); --thing: #EDF3F8; }
+  .pic-path path { fill: none; stroke: var(--line); stroke-width: 2; stroke-opacity: 0.35; }
+  .pic-move path { fill: none; stroke: var(--line); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0.1 34; animation: pic-move 1.6s linear infinite; }
+  @keyframes pic-move { to { stroke-dashoffset: -34.1; } }
+  :is(.pic-rov, .pic-ship, .pic-sat, .pic-hq) :is(path, rect, circle) { fill: var(--thing); stroke: var(--thing); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .pic-rov path, .pic-sat path, .pic-ship .pic-thin, .pic-hq .pic-thin { fill: none; }
+  .pic-hq .pic-win { fill: none; stroke: var(--color-trench); }
+  .pic-beam { fill: #FFB627; fill-opacity: 0.35; }
+
+  /* SeabedAI: the same line, raw and read, side by side as one seabed */
+  .pair { @apply -mx-5 mt-12 grid overflow-hidden sm:mx-0 sm:grid-cols-2 sm:rounded-2xl; }
+  .pair > svg, .ground-pic > svg { @apply block h-auto w-full bg-abyss light:bg-[#E6F1F8]; }
+
+  /* Modules: a plain list in columns */
+  .modules { @apply grid gap-x-10 gap-y-8 sm:grid-cols-2; }
+  .modules h3 { @apply text-lg lg:text-xl; }
+  .modules p { @apply mt-1 text-pretty text-ice/80; }
+  .ground { @apply mt-12 grid items-center gap-x-16 gap-y-10 lg:mt-16 lg:grid-cols-2; }
+  .ground-pic { @apply overflow-hidden rounded-2xl; }
+  .sheet-modules { @apply grid gap-x-20 gap-y-14 bg-abyss lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]; }
+  .modules-main .modules { @apply mt-10; }
+  .reads dl { @apply mt-5 border-t border-ice/15; }
+  .reads dl > div { @apply flex justify-between gap-x-6 border-b border-ice/15 py-3.5; }
+  .reads dt { @apply font-semibold; }
+  .reads dd { @apply text-right text-ice/80; }
 }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
+/* A product header that is off screen waits: its graphic rests while you read further down (bands.js) */
+.is-away :is(.roads .city, .bathymetry, .sonar-sweep > span, .sonar-dot > *, .profile) { animation-play-state: paused; }
+
 /* Reduced motion: every graphic holds still, as on the login pages */
 @media (prefers-reduced-motion: reduce) {
-  .band, .band * { transition: none !important; }
-  .roads .city, .scene-airov > .bathymetry, .sonar-sweep > span, .relief .profile { animation: none; }
+  .pic-move path, .roads .city, .scene-airov > .bathymetry, .sonar-sweep > span, .relief .profile { animation: none; }
   .sonar-sweep, .relief :is(.glint, .glint-glow, .glint-wake, .glint-dot, .glint-build) { display: none; }
   .sonar-dot > .sonar-dot-core { opacity: 1; }
   .sonar-dot > .sonar-dot-vehicle { opacity: 1; stroke-dashoffset: 0; }
+}
+
+/* Touch screens (phones, tablets, touch laptops). Text fields are 16px, or Safari on iPhone and iPad zooms the page in
+   when one is tapped. Small text links, switches and anything marked .tap keep their look but take a finger-sized tap. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea { font-size: 1rem; }
+  .link, .toggle, .switch, .tap { position: relative; }
+  .link::before, .toggle::before, .switch::before, .tap::before { content: ""; position: absolute; inset: -0.5rem -0.375rem; }
 }

@@ -1,10 +1,10 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   ASH — Smart GeoRisk's login graphic in its band: the seabed relief
+   ASH — Smart GeoRisk's login graphic in the header of its page: the seabed relief
 
    Copied from the glints() function in SmartGeoRisk/platform/assets/js/login.js.
-   The relief is in login.html, its styles are in src/styles.css.
-   Changes for the gateway: the lights use the strip of terrain that shows in the
-   band, and stop left of the fade before the logo (--clear), clear of each other.
+   The relief is in sgr.html, its styles are in src/styles.css.
+   Changes for the header: the lights use the part of the terrain that shows, and stop left of the fade before the logo (--clear), clear of each other.
+   They wait while the header is off screen (bands.js).
    When the login page changes, build/sync-logins.py says so.
 
    Angular mapping
@@ -177,8 +177,8 @@
 
   function run(light) {
     const r = svg.getBoundingClientRect(), f = scene.getBoundingClientRect();
-    if (!r.width || !r.height || document.hidden) return false;
-    // Gateway: the part of the viewBox that shows in the band
+    if (!r.width || !r.height || document.hidden || ASH.bands.away(scene)) return false;
+    // The part of the viewBox that shows in the band
     const s = r.width / 1000, clear = parseFloat(getComputedStyle(scene).getPropertyValue('--clear')) / 100;
     const x0 = (f.left - r.left) / s, x1 = (f.right - r.left) / s, xc = x0 + (x1 - x0) * clear;
     const y0 = (f.top - r.top) / s, h = f.height / s;
@@ -237,5 +237,5 @@
     return true;
   }
 
-  setTimeout(launch, 1400);                          // the first one, after the profiles have appeared
+  ASH.bands.start(scene, () => setTimeout(launch, 1400));   // the first one, after the profiles have appeared
 })();

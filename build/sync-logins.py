@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the graphic behind each product's login page into the ASH gateway.
+"""Copy the graphic behind each product's login page into the header of its page on the ASH website.
 
 Run it after a login graphic changes, from anywhere:
 
@@ -7,14 +7,15 @@ Run it after a login graphic changes, from anywhere:
     python3 website/build/sync-logins.py <folder>   they are somewhere else
 
 It copies the drawings of ARAH (the city and its routes), AIROV (the contours and the ship) and Smart GeoRisk (the
-relief) from <product>/platform/login.html into the "login graphic" blocks of login.html, the page to choose a product. SeabedAI's floor has no
-drawing to copy: code draws all of it.
+relief) from <product>/platform/login.html into the "login graphic" blocks of arah.html,
+airov.html and sgr.html. SeabedAI's floor has no drawing to copy: code draws all of it.
 
-The code and the styles that move the graphics are not copied, because the bands need small changes to them (see the top
+The code and the styles that move the graphics are not copied, because the headers need small changes to them (see the top
 of each assets/js/scene-*.js). When they change on a login page, this script says so. Bring the change over by hand,
 then run the script with --accept to record it as done.
 
-It only reads the product folders. It changes login.html and build/logins.json, nothing else.
+It only reads the product folders. It changes those three pages and build/logins.json, nothing else.
+Afterwards run block-data.py, so the block on the home page matches, and shoot-menu.py for the stills in the Products menu.
 """
 import hashlib
 import json
@@ -71,7 +72,6 @@ def part(text, start, end, what):
     return text[i:j if j > 0 else None]
 
 
-index = (SITE / "login.html").read_text()
 known = json.loads(RECORD.read_text()) if RECORD.exists() else {}
 now, notes = {}, []
 for key, (folder, start, end, styles) in PRODUCTS.items():
@@ -80,9 +80,11 @@ for key, (folder, start, end, styles) in PRODUCTS.items():
     if key != "seabedai":
         block = re.compile(rf"(<!-- ▼ login graphic: {key} -->).*?(\n\s*<!-- ▲ login graphic: {key} -->)", re.S)
         new = "".join("\n          " + g for g in graphic(key, page))
-        fresh = block.sub(lambda m: m.group(1) + new + m.group(2), index)
-        notes.append(f"{folder}: drawing {'updated' if fresh != index else 'already the same'}")
-        index = fresh
+        file = SITE / f"{key}.html"
+        old = file.read_text()
+        fresh = block.sub(lambda m: m.group(1) + new + m.group(2), old)
+        notes.append(f"{folder}: drawing {'updated' if fresh != old else 'already the same'}")
+        file.write_text(fresh)
     now[key] = {
         "code": hashlib.sha256(part(code, start, end, f"{folder}'s animation").encode()).hexdigest()[:16],
         "styles": hashlib.sha256(part(css, styles, None, f"{folder}'s styles").encode()).hexdigest()[:16],
@@ -91,7 +93,6 @@ for key, (folder, start, end, styles) in PRODUCTS.items():
         if key in known and known[key][what] != now[key][what]:
             notes.append(f"{folder}: the animation {what} changed in {where}. Bring it over by hand, then run with --accept.")
 
-(SITE / "login.html").write_text(index)
 if not known or "--accept" in sys.argv:
     RECORD.write_text(json.dumps(now, indent=2) + "\n")
 print("\n".join(notes))
