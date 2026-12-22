@@ -2,7 +2,7 @@
    ASH — ARAH's login graphic in its band: the city
 
    Copied from the city() function in arah/platform/assets/js/login.js. The
-   drawing it moves is in index.html, its styles are in src/styles.css.
+   drawing it moves is in login.html, its styles are in src/styles.css.
    One change for the gateway: only the routes that lie in the visible strip are
    driven (inView).
    When the login page changes, build/sync-logins.py says so.

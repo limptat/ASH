@@ -1,8 +1,8 @@
 # ASH prototype
 
-This is a clickable prototype of the **ASH gateway**: one page that leads to the login page of each ASH product. It is built with HTML and Tailwind CSS v4, the same way as ARAH, SeabedAI, Smart GeoRisk and AIROV, and is set up so the page can be moved to Angular later.
+This is a clickable prototype of the **ASH website**: the home page, and the page where you choose a product and sign in to it. It is built with HTML and Tailwind CSS v4, the same way as ARAH, SeabedAI, Smart GeoRisk and AIROV, and is set up so the pages can be moved to Angular later.
 
-ASH, the Advanced Surveillance Hub, is the parent brand. The gateway is a website, not a platform of its own, so it lives in `website/` rather than `platform/`: it has no login and no workspace. You choose a product, and you sign in there.
+ASH, the Advanced Surveillance Hub, is the parent brand. This is a website, not a platform of its own, so it lives in `website/` rather than `platform/`: it has no login form and no workspace. You choose a product, and you sign in there.
 
 ## Open it
 
@@ -12,19 +12,33 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 
 | Page | What it covers |
 | --- | --- |
-| `index.html` | **The gateway.** Four bands, one per product, in order of depth: **ARAH** on the road, **AIROV** in the water, **SeabedAI** on the seabed and **Smart GeoRisk** below it. Each band shows the moving graphic of that product's login page on the left and its logo on the right with one line about it, always on two rows, and the whole band is the link. An arrow in ASH's own blue (Sea Blue by day, Electric Cyan on the dark bands) appears beside the line on hover or keyboard focus. The ASH logo is top left. |
+| `index.html` | **Home.** One block of ground, modelled in 3D, from a town by the sea to the layers under the seabed. As you scroll, the view goes down through the four products: **ARAH** on the road, **AIROV** in the water, **SeabedAI** on the seabed (the sea drains and the raw sonar is read) and **Smart GeoRisk** below it (the gas, the faults and an anchor line that crosses them). Then how the work goes from survey to decision, *About us*, *Contact* and the sitemap footer. |
+| `login.html` | **Choose your product.** The gateway: four bands, one per product, in the same order of depth. Each band shows the moving graphic of that product's login page on the left and its logo on the right with one line about it, always on two rows, and the whole band is the link. An arrow in ASH's own blue (Sea Blue by day, Electric Cyan on dark) appears beside the line on hover or keyboard focus. |
 
-The page has one look, with no light and dark switch: daylight at the top, dark at the bottom.
+**About us** and **Contact** have no pages yet. Their links go to the short versions on the home page (`index.html#about`, `index.html#contact`). When you add `about.html` and `contact.html`, change the links in the header, the menu and the footer.
+
+Both pages have a light and dark switch. Light is the default; the choice is remembered on every page and in every open tab. The two deep grounds and the footer are dark in both modes.
 
 **Things to try**
-- Choose a band. It opens that product's login page.
-- Watch the bands. ARAH draws a route through its city and drives it, AIROV pings one ship at a time on its contours, the sand on SeabedAI's floor lifts over shapes hidden beneath it, and Smart GeoRisk runs lights along its terrain and draws an offshore structure where each one stops.
-- Use only the keyboard: Tab moves through the four products, Enter opens one.
-- Make the window narrow: below 1024px the four bands become two rows of two, with the logo and the line under the graphic, and the line of text scales with the window.
+- Scroll the home page slowly. The camera follows the scroll, up and down. Move the mouse from side to side at the top: the block turns a little.
+- Choose a name on the block. It goes to that product.
+- Switch to dark. The town's windows light up.
+- On `login.html`, watch the bands. ARAH draws a route through its city and drives it, AIROV pings one ship at a time on its contours, the sand on SeabedAI's floor lifts over shapes hidden beneath it, and Smart GeoRisk runs lights along its terrain and draws an offshore structure where each one stops.
+- Use only the keyboard: Tab moves through the links, Enter opens one, Escape closes the menu on a phone.
+- Make the window narrow. Below 1024px each product on the home page gets its own view of the block, and the four bands become two rows of two.
+
+**The buttons**
+
+| Button | Where | Goes to |
+| --- | --- | --- |
+| Sign in | header, every page | `login.html` |
+| Choose your product | top of the home page, footer | `login.html` |
+| See what each one does | top of the home page | the first product on the home page |
+| Sign in to ARAH (AIROV, SeabedAI, Smart GeoRisk) | each product on the home page | that product's own login page |
 
 ## Where the links go
 
-Each product link in `index.html` has two addresses. `assets/js/app.js` picks one.
+Each product link, on both pages, has two addresses. `assets/js/app.js` picks one.
 
 | Product | Opened from this folder (`data-local`) | Online (`href`) |
 | --- | --- | --- |
@@ -36,7 +50,8 @@ Each product link in `index.html` has two addresses. `assets/js/app.js` picks on
 The local links need the five folders side by side, as they are on the Desktop. If you rename or move one, change its `data-local`. For production, replace each `href` with the product's real address.
 
 **Assumptions to confirm**
-- The line for each product is a placeholder for ASH's own words.
+- The home page uses the words of the portfolio deck and of the four login pages. ARAH is not in the deck, so its lines come from its login page only.
+- The email and address under *Contact* are AFED Digital's public ones, until ASH has its own.
 - The product platforms keep their own light and dark switch, and start in dark.
 
 ## Folder structure
@@ -44,18 +59,23 @@ The local links need the five folders side by side, as they are on the Desktop. 
 ```
 ASH/
 ├─ website/                 this folder
-│  ├─ index.html            the gateway
+│  ├─ index.html            home
+│  ├─ login.html            choose your product (the gateway)
 │  ├─ src/styles.css        ← the single source of styles (design tokens + shared components)
 │  ├─ build/
-│  │  ├─ sync-logins.py     copies the drawings from the four login pages into index.html
+│  │  ├─ sync-logins.py     copies the drawings from the four login pages into login.html
+│  │  ├─ draw-steps.py      draws the three pictures under "From raw survey data…" on the home page
 │  │  └─ logins.json        which version of each login graphic is in the page
 │  ├─ assets/
 │  │  ├─ css/ash.css        ← compiled from src/styles.css (don't edit by hand)
 │  │  ├─ fonts/             Archivo (UI), JetBrains Mono (IDs, references, measurements)
 │  │  ├─ img/               ash-logo.svg (light), ash-logo-reversed.svg (dark), favicon.svg,
-│  │  │                     and each product's logo: arah-, airov-, seabedai-, sgr- (light and reversed)
+│  │  │                     each product's logo: arah-, airov-, seabedai-, sgr- (light and reversed), and
+│  │  │                     block-*.webp, stills of the block for browsers without WebGL 2
 │  │  └─ js/
-│  │     ├─ app.js             where the product links go
+│  │     ├─ theme.js           light and dark mode; load it in <head>
+│  │     ├─ app.js             where the product links go, and the menu on phones
+│  │     ├─ block.js           the home page picture: the 3D block and its views
 │  │     ├─ scene-arah.js      ARAH's city: the train, traffic and routes
 │  │     ├─ scene-airov.js     AIROV's sonar contacts
 │  │     ├─ scene-seabedai.js  SeabedAI's floor, light, snow and the shapes that rise
@@ -66,11 +86,10 @@ ASH/
 └─ resources/               source files: the ASH logos
 ```
 
-There is no `login.html`: `index.html` is the page itself, not a redirect.
 
 ## Changing styles
 
-The page uses the compiled `assets/css/ash.css`. If you add or change Tailwind classes in the HTML or JS, rebuild it:
+Both pages use the compiled `assets/css/ash.css`. If you add or change Tailwind classes in the HTML or JS, rebuild it:
 
 ```bash
 npm install
@@ -80,7 +99,7 @@ npm run build   # one-off, minified
 
 ## Design tokens (`src/styles.css`)
 
-ASH uses the same token roles and component classes as ARAH, AIROV, SeabedAI and Smart GeoRisk, so the family looks like one. Signature Blue, Sea Blue, Electric Cyan and Aqua Teal are shared by all five. ASH has its own surfaces, and one ground colour per depth, darker from top to bottom. The page uses the light values, and the two deep bands the dark ones (`data-color-mode="dark"`); both sets stay in the file, like the products', for ASH's next pages.
+ASH uses the same token roles and component classes as ARAH, AIROV, SeabedAI and Smart GeoRisk, so the family looks like one. Signature Blue, Sea Blue, Electric Cyan and Aqua Teal are shared by all five. ASH has its own surfaces, and one ground colour per depth, darker from top to bottom. The two deep grounds always use the dark values (`data-color-mode="dark"`).
 
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
@@ -92,8 +111,8 @@ ASH uses the same token roles and component classes as ARAH, AIROV, SeabedAI and
 | `abyss` | `#10253A` | `#F4F8FA` | Page background |
 | `trench` | `#142C44` | `#FFFFFF` | Panels |
 | `hull` | `#1A3650` | `#FFFFFF` | Raised controls, menus |
-| `road` | `#F4F8FA` | `#F4F8FA` | First depth: the ARAH band |
-| `water` | `#CDEAF7` | `#CDEAF7` | Second depth: the AIROV band |
+| `road` | `#10253A` | `#F4F8FA` | First depth: ARAH |
+| `water` | `#0C3350` | `#CDEAF7` | Second depth: AIROV |
 | `seabed` | `#03253F` | `#03253F` | Third depth: the SeabedAI band, in the deep ocean blue of its login page |
 | `subsurface` | `#100A07` | `#100A07` | Fourth depth: the Smart GeoRisk band, in the dark chocolate of its login page |
 
@@ -105,14 +124,14 @@ The stylesheet also holds the family's shared component classes (buttons, fields
 
 ## The login graphics
 
-Each band carries the graphic behind the headline of that product's login page: the same drawing, colours and movement, cropped to the band. ARAH and AIROV use its daylight colours, SeabedAI and Smart GeoRisk its night colours.
+Each band carries the graphic behind the headline of that product's login page: the same drawing, colours and movement, cropped to the band. ARAH and AIROV follow the light and dark switch; SeabedAI and Smart GeoRisk always use its night colours.
 
 | Band | Drawing | Movement | Styles |
 | --- | --- | --- | --- |
-| ARAH | copied into `index.html` | `scene-arah.js` | `src/styles.css`, "ARAH's login graphic" |
-| AIROV | copied into `index.html` | `scene-airov.js` | "AIROV's login graphic" |
+| ARAH | copied into `login.html` | `scene-arah.js` | `src/styles.css`, "ARAH's login graphic" |
+| AIROV | copied into `login.html` | `scene-airov.js` | "AIROV's login graphic" |
 | SeabedAI | none, code draws it | `scene-seabedai.js` | "SeabedAI's login graphic" |
-| Smart GeoRisk | copied into `index.html` | `scene-sgr.js` | "Smart GeoRisk's login graphic" |
+| Smart GeoRisk | copied into `login.html` | `scene-sgr.js` | "Smart GeoRisk's login graphic" |
 
 **When a login graphic changes**, run this from anywhere. It only reads the product folders:
 
@@ -126,6 +145,17 @@ It copies the new drawings in. If the code or the styles of a graphic changed to
 - With reduced motion turned on, every graphic holds still.
 - From 1024px wide the page is never shorter than 720px, like the product login pages; in a shorter window it scrolls.
 
+## The block on the home page
+
+`assets/js/block.js` models and draws the block with WebGL 2. There is no image, 3D file or library behind it, so it works offline.
+
+- **Views.** `VIEWS` holds one camera per section: where it stands, what it looks at, how full the sea is and what stands out. The `data-view` of a section picks its view.
+- **Labels.** `LABELS` holds the words on the block and the points they belong to.
+- **Wide windows (1024px and up).** One canvas stays in view while the page scrolls behind it. It fades out before the words. **Narrow windows:** each section has its own view.
+- **Without WebGL 2**, or without scripts, the stills in `assets/img/block-*.webp` show instead. **With reduced motion** nothing moves by itself.
+
+The three pictures under *From raw survey data to a human-approved decision* are drawings made by `python3 website/build/draw-steps.py`. Change the script and run it again; don't edit the drawings in `index.html`.
+
 ## Moving to Angular
 
 1. Copy `src/styles.css` into the app's `src/styles.css`. Point `@source` at your templates and update the font URL.
@@ -134,8 +164,13 @@ It copies the new drawings in. If the code or the styles of a graphic changed to
 
 | Prototype | Angular |
 | --- | --- |
-| `index.html` | `GatewayPage` |
-| `index.html` → one band | `<app-product-band [product]>`, repeated over a `PRODUCTS` array (key, name, about, url) |
+| `index.html` | `HomePage` |
+| `index.html` → one product | `<app-product-section [product]>`, over the same `PRODUCTS` array |
+| `block.js` | `<app-block-stage [view]>` and `<app-block-shot view="…">` |
+| header, footer | `<app-site-header>`, `<app-site-footer>` |
+| `theme.js` | `ThemeService` and `<app-mode-switch>` |
+| `login.html` | `GatewayPage` |
+| `login.html` → one band | `<app-product-band [product]>`, repeated over a `PRODUCTS` array (key, name, about, url) |
 | `scene-*.js` | the directive of each product's own graphic component, shared with its login page |
 
 ## Keeping everything in step
@@ -144,5 +179,5 @@ Every change to the website reaches four places, the same as the products. The l
 
 1. **Local folder:** `~/Desktop/ASH/website/`, next to `arah`, `airov`, `seabedAI` and `SmartGeoRisk`.
 2. **Design Docs:** rebuilt from this folder with `python3 designDocs/build/build.py`.
-3. **Artifacts on claude.ai:** *ASH Gateway* and the ASH `designDocs`, republished.
+3. **Artifacts on claude.ai:** the ASH website and the ASH `designDocs`, republished.
 4. **Git:** `limptat/ASH` (this folder) and `limptat/ASH-DesignDocs` on GitHub, pushed.

@@ -4,8 +4,8 @@
    Copied from "Sonar contacts on the map" in airov/platform/assets/js/login.js.
    One contact at a time, a new one every 1.5 s, picked at random and never the
    same one twice in a row; the first goes with the map sweep. The contours and
-   the ship are in index.html, the styles in src/styles.css.
-   Changes for the gateway: the parts of a contact are added here, so index.html
+   the ship are in login.html, the styles in src/styles.css.
+   Changes for the gateway: the parts of a contact are added here, so login.html
    only holds the positions, and the contours are revealed from the first contact.
    When the login page changes, build/sync-logins.py says so.
 

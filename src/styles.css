@@ -6,18 +6,20 @@
    Watch:  npm run dev
 
    ASH is the parent brand of ARAH, AIROV, SeabedAI and Smart GeoRisk. Its
-   website is the gateway: one page that leads to the login page of each product.
-   It is built the same way as the products: the same component classes and token
-   roles, with ASH's own surfaces. Its brand moment is theirs, side by side: the
-   graphics of the four login pages, from the road down to below the seabed.
+   website is the home page (index.html) and the page to choose a product and sign
+   in (login.html, the gateway). It is built the same way as the products: the same
+   component classes and token roles, with ASH's own surfaces. Both pages go down
+   through the same four depths, from the road to below the seabed: the home page
+   with one block of ground (block.js), the gateway with the graphics of the four
+   product login pages.
    Signature Blue, Sea Blue, Electric Cyan and Aqua Teal are the colours every
    product shares.
 
-   Colour modes: the gateway has one look and no switch. <html> is set to
-   data-color-mode="light", and the two deep bands to data-color-mode="dark";
-   the colour tokens below are swapped under that attribute, so every bg-*,
-   text-*, border-* utility follows it without extra classes. Both sets of tokens
-   stay in the file, like the products', for ASH's next pages.
+   Colour modes: theme.js sets data-color-mode="light" (the default) or "dark" on
+   <html>; the colour tokens below are swapped under that attribute, so every bg-*,
+   text-*, border-* utility follows it without extra classes. The two deep grounds
+   (seabed, subsurface) and the footer are dark in both modes: they carry
+   data-color-mode="dark" themselves.
    Use the light: variant for the rare one-off tweak (e.g. light:bg-sea/10).
 
    Angular: copy this file to src/styles.css. Change the @source lines to
@@ -63,9 +65,10 @@
   --color-trench: #142C44;     /* panels */
   --color-hull: #1A3650;       /* raised controls, menus */
 
-  /* The four depths, one per product, from daylight down into the dark. The same in both modes: the gateway has one look. */
-  --color-road: #F4F8FA;       /* ARAH: daylight, the same as the page */
-  --color-water: #CDEAF7;      /* AIROV: the water */
+  /* The four depths, one per product, from daylight down into the dark. The two upper ones have a night value (these) and a
+     daylight one (below); the two deep ones are the same in both modes. */
+  --color-road: #10253A;       /* ARAH: evening, the same as the page */
+  --color-water: #0C3350;      /* AIROV: the water at night */
   --color-seabed: #03253F;     /* SeabedAI: the seabed, in the deep ocean blue of its login page */
   --color-subsurface: #100A07; /* Smart GeoRisk: below the seabed, in the dark chocolate of its login page */
 
@@ -120,6 +123,8 @@
     --color-on-mark: #FFFFFF;
     --color-mist: #566A7A;       /* neutral metadata */
     --color-shade: rgb(10 26 37 / 0.4);
+    --color-road: #F4F8FA;       /* ARAH: daylight, the same as the page */
+    --color-water: #CDEAF7;      /* AIROV: the water */
   }
 
   /* Forced dark: restores the dark tokens inside a light page. */
@@ -512,8 +517,8 @@
 .live-dot.text-ok:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)) { color: var(--color-ok-mark); }
 
 /* ── The gateway: four bands, from the road to below the seabed ─────────────
-   ASH's brand moment, and the whole of the website for now (index.html). One band per product, in order of depth:
-   the first two in daylight, the last two in the dark. Behind each logo is the graphic of that product's login page.
+   The page to choose a product and sign in (login.html). One band per product, in order of depth:
+   the first two in daylight (or at night, in dark mode), the last two always dark. Behind each logo is the graphic of that product's login page.
    From lg up the bands are full-width rows, the graphic on the left and the words on the right. Below lg they are tiles,
    two rows of two: the graphic fills the tile and fades out above the words. */
 @property --now { syntax: "<color>"; inherits: true; initial-value: #F4F8FA; }   /* a real colour, so hover can fade it */
@@ -536,6 +541,9 @@
   /* --logo is each logo's height. The files have different shapes, so the heights differ to make the logos look the same size. */
   .band-road       { --logo: 2.4rem;   --ground: var(--color-road);       --ground-hover: #FFFFFF; --ink: #0A1A25; --soft: #40525F; }
   .band-water      { --logo: 1.36rem;  --ground: var(--color-water);      --ground-hover: #DBF1FB; --ink: #0A1A25; --soft: #29414F; }
+  [data-color-mode="dark"] :is(.band-road, .band-water) { --ink: #EDF3F8; --soft: #C3D2DF; --go: var(--color-electric); --on-go: var(--color-signature); }
+  [data-color-mode="dark"] .band-road  { --ground-hover: #16304A; }
+  [data-color-mode="dark"] .band-water { --ground-hover: #113F61; }
   .band-seabed     { --logo: 1.54rem;  --ground: var(--color-seabed);     --ground-hover: #053152; --ink: #FFFFFF; --soft: #D3E3F5; }
   .band-subsurface { --logo: 2.72rem;  --ground: var(--color-subsurface); --ground-hover: #1C130E; --ink: #FFFFFF; --soft: #CFC8C3; }
   :is(.band-seabed, .band-subsurface) { --go: var(--color-electric); --on-go: var(--color-signature); }   /* ...and at night */
@@ -622,7 +630,7 @@
 }
 
 /* ── ARAH's login graphic: the city ─────────────────────────────────────────
-   Copied from arah/platform/src/styles.css ("Login: the city"), daylight values. The map is drawn in a navigation tilt;
+   Copied from arah/platform/src/styles.css ("Login: the city"), daylight and night values. The map is drawn in a navigation tilt;
    over it, a train runs, traffic glides and one route after another is drawn and driven (scene-arah.js). */
 .scene-arah { --pan-x: 33.5; --pan-y: 32; --over: var(--head); }
 @media (min-width: 40rem) { .scene-arah { --pan-x: 22; } }
@@ -641,6 +649,19 @@
     radial-gradient(90% 50% at 0% 110%, rgb(0 51 143 / 0.06), transparent 70%);
 }
 .roads, .roads-live { --roads-line: #00338F; --roads-accent: #026BE3; --roads-glow: rgb(2 107 227 / 0.45); font-family: var(--font-mono); }
+[data-color-mode="dark"] :is(.roads, .roads-live) { --roads-line: var(--color-ice); --roads-accent: var(--color-electric); --roads-glow: #026BE3; }
+[data-color-mode="dark"] .roads-glow {
+  background:
+    radial-gradient(80% 26% at 55% 0%, rgb(2 107 227 / 0.22), transparent 75%),
+    radial-gradient(90% 50% at 0% 110%, rgb(0 51 143 / 0.3), transparent 70%);
+}
+[data-color-mode="dark"] .roads .river { fill-opacity: 0.2; }
+[data-color-mode="dark"] .roads .pond { fill-opacity: 0.2; }
+[data-color-mode="dark"] .roads .wall { fill: color-mix(in srgb, var(--roads-line) 5%, var(--color-abyss)); }
+[data-color-mode="dark"] .roads .roof { fill: color-mix(in srgb, var(--roads-line) 11%, var(--color-abyss)); }
+[data-color-mode="dark"] .roads .lit { stroke: var(--roads-accent); stroke-opacity: 0.4; }
+[data-color-mode="dark"] .roads .road { stroke-opacity: 0.34; }
+[data-color-mode="dark"] .roads .express { stroke-opacity: 0.5; }
 .roads :where(.city path) { vector-effect: non-scaling-stroke; fill: none; stroke: var(--roads-line); stroke-linejoin: round; stroke-linecap: round; stroke-width: 0; }
 .roads .river { fill: #026BE3; fill-opacity: 0.1; }
 .roads .bank { stroke: #026BE3; stroke-opacity: 0.5; stroke-width: 0.8; }
@@ -692,14 +713,14 @@
   paint-order: stroke; stroke: var(--color-abyss); stroke-width: 3px; stroke-linejoin: round; }
 @media (max-width: 63.98rem) { .roads-live .eta { display: none; } }   /* as on the login page: labels only on wide screens */
 .roads-live .trail { fill: none; stroke-linecap: round; opacity: 0; }
-.roads-live .trail-grad stop { stop-color: #026BE3; }
+.roads-live .trail-grad stop { stop-color: var(--roads-accent); }
 .roads-live .arrow { fill: var(--roads-accent); stroke: #fff; stroke-linejoin: round; opacity: 0;
   filter: drop-shadow(0 0 5px var(--roads-glow)) drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.55)); }
 .roads-live .arrow-halo { fill: var(--roads-accent); fill-opacity: 0.14; stroke: var(--roads-accent); stroke-opacity: 0.45; opacity: 0; }
 .roads-live .ping { fill: none; stroke: var(--roads-accent); opacity: 0; }
 
 /* ── AIROV's login graphic: the contours and the sonar contacts ─────────────
-   Copied from airov/platform/src/styles.css ("Login: …"), daylight values. One sonar sweep from the first contact reveals
+   Copied from airov/platform/src/styles.css ("Login: …"), daylight and night values. One sonar sweep from the first contact reveals
    the contours on load (--reveal); then scene-airov.js pings one contact at a time, and its ship draws itself in beside it. */
 .scene-airov { --pan-x: 20; --pan-y: 26; --ping-x: 52%; --ping-y: 40%; }
 @media (min-width: 64rem) { .scene-airov { --pan-x: 0; --ping-x: 45%; --ping-y: 43%; } }
@@ -712,6 +733,16 @@
 }
 .bathymetry .contour-minor { stroke: #026BE3; stroke-opacity: 0.26; }
 .bathymetry .contour-major { stroke: #00338F; stroke-opacity: 0.32; }
+[data-color-mode="dark"] .bathymetry .contour-minor { stroke: #4FA3FF; stroke-opacity: 0.3; }
+[data-color-mode="dark"] .bathymetry .contour-major { stroke: #00CCFF; stroke-opacity: 0.42; }
+[data-color-mode="dark"] .brand-depth {
+  background:
+    radial-gradient(90% 70% at 10% 110%, rgb(0 51 143 / 0.65), transparent 70%),
+    radial-gradient(50% 40% at var(--ping-x) var(--ping-y), rgb(2 107 227 / 0.18), transparent 70%);
+}
+[data-color-mode="dark"] :is(.sonar-dot-pulse, .sonar-dot-core) { background: var(--color-aqua); }
+[data-color-mode="dark"] .sonar-dot-core { box-shadow: 0 0 0 6px rgb(69 214 197 / 0.16), 0 0 28px 6px rgb(69 214 197 / 0.45); }
+[data-color-mode="dark"] .sonar-dot-vehicle { stroke: var(--color-electric); filter: drop-shadow(0 0 3px #026BE3); }
 @property --reveal { syntax: "<length>"; inherits: false; initial-value: 400vmax; }
 .scene-airov > .bathymetry {
   mask-image: radial-gradient(circle at var(--sweep-x, 45%) var(--sweep-y, 35%), #000 calc(var(--reveal) - 160px), transparent var(--reveal));
@@ -801,6 +832,182 @@
   stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; filter: drop-shadow(0 0 3px #026BE3);
 }
 @keyframes relief-in { from { opacity: 0; } }
+
+/* ── The site: header, menu and footer, on every page ─────────────────────── */
+@layer components {
+  .skip-link { @apply fixed top-3 left-3 z-50 -translate-y-20 rounded-lg bg-sea px-4 py-2.5 text-sm font-semibold text-white focus:translate-y-0; }
+
+  /* The header stays in view at the top of the home page. On the gateway (.site-header-over) it lies over the ARAH band and
+     scrolls away; only its links and buttons take clicks there, because the band under it is a link too. */
+  .site-header {
+    @apply sticky top-0 z-30 flex h-(--header) items-center gap-2 bg-abyss px-5 text-ice sm:gap-3 sm:px-10 lg:px-14 xl:px-20;
+  }
+  :root { --header: 4rem; }
+  @media (min-width: 64rem) { :root { --header: 5rem; } }
+  .site-header-over { @apply pointer-events-none relative mb-7 bg-transparent lg:mb-4; }
+  .site-header-over > * { @apply pointer-events-auto; }
+  .site-logo { @apply mr-auto shrink-0 rounded outline-offset-8 focus-visible:outline-2 focus-visible:outline-electric; }
+  .site-logo img { @apply h-7 w-auto sm:h-8 lg:h-10; }
+  .site-nav { @apply mr-2 hidden h-full items-stretch gap-1 md:flex; }
+  .site-header .mode-switch > button { @apply size-8; }
+  .site-menu-button { @apply -mr-2 md:hidden; }
+  .site-menu-button[aria-expanded="false"] .menu-close, .site-menu-button[aria-expanded="true"] .menu-open { display: none; }
+  /* On phones the switch shows one button, for the other mode, to leave room */
+  @media (max-width: 39.98rem) {
+    .site-header .mode-switch { @apply border-transparent bg-transparent p-0; }
+    .site-header .mode-switch > button { @apply size-11 aria-pressed:hidden; }
+    .site-header .mode-switch > [data-tip]::after { display: none; }
+  }
+  @media (max-width: 22.4rem) { .site-header { @apply gap-1 px-4; } .site-logo img { @apply h-6; } .site-header > .btn:not(.btn-icon) { @apply px-3; } }
+  .site-menu { @apply absolute inset-x-3 top-full rounded-xl border border-ice/10 bg-hull p-2 shadow-2xl shadow-shade/40 sm:inset-x-8 light:border-ice/12 light:shadow-shade/25; }
+  .menu-link { @apply flex min-h-12 items-center rounded-lg px-4 text-base font-medium text-ice hover:bg-ice/[0.06] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-electric; }
+  .menu-link[aria-current="page"] { @apply bg-ice/[0.06]; }
+
+  /* The footer is a sitemap: every page and section of the site, every product login, and AFED Digital. It is the deepest
+     ground, the same as Smart GeoRisk's, in both modes. */
+  .site-footer { @apply bg-subsurface px-5 pt-16 pb-8 text-white sm:px-10 lg:px-14 lg:pt-20 xl:px-20; }
+  .site-map { @apply grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,3.4fr)] lg:gap-16; }
+  .map-brand img { @apply h-10 w-auto; }
+  .map-brand p { @apply mt-5 max-w-[16rem] leading-snug text-[#CFC8C3]; }
+  .map-groups { @apply grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.7fr_1.2fr_1fr_1.2fr]; }
+  .map-group h2 { @apply mb-3 text-base font-semibold text-white; }
+  .map-group a { @apply inline-block rounded py-1.5 leading-snug text-[#CFC8C3] outline-offset-2 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-electric; }
+  .map-group a > span { @apply block text-sm text-[#A39A94]; }
+  .map-group svg, .site-legal svg { @apply inline align-[-0.1em]; }
+  @media (max-width: 47.98rem) { .map-group:first-child { @apply col-span-2; } .map-group:first-child ul { @apply grid grid-cols-2 gap-x-6; } }
+  .site-legal { @apply mt-14 flex flex-wrap justify-between gap-x-10 gap-y-2 border-t border-white/15 pt-6 text-sm text-[#CFC8C3]; }
+  .site-legal a, .gateway-legal a { @apply font-medium text-white underline underline-offset-4 outline-offset-2 hover:text-electric focus-visible:outline-2 focus-visible:outline-electric; }
+  .site-legal a { @apply no-underline hover:underline; }
+  .gateway-legal { @apply flex flex-wrap justify-between gap-x-10 gap-y-1 bg-subsurface px-5 py-4 text-sm text-[#CFC8C3] sm:px-10 lg:px-14 xl:px-20; }
+}
+
+/* ── The home page: down through the four products ──────────────────────────
+   One section per depth, each on its own ground (the same --ground, --ink and --soft as the bands), cut to a gentle wave
+   at the top so it laps over the one above. From lg up the block (block.js) stays in view on the right, over the grounds,
+   while the words go past on the left. Below lg every section has its own view of the block under the words.
+   Without WebGL the .block-shot pictures show at every size. */
+@layer components {
+  .descent { @apply relative; }
+  .block-track { @apply pointer-events-none absolute inset-0 z-[1]; }   /* how far the stage may travel: from the top of the home view to the end of the last depth */
+  .block-stage { display: none; }
+  .depth {
+    @apply relative grid scroll-mt-(--header) content-center gap-y-8 px-5 pt-16 text-(--ink) sm:px-10 md:pt-20 lg:min-h-[108dvh] lg:grid-cols-[minmax(27rem,36%)_minmax(0,1fr)] lg:items-center lg:gap-x-8 lg:px-14 lg:py-24 xl:px-20;
+  }
+  .depth::before { content: ""; position: absolute; inset: -39px 0 0; background: var(--ground); clip-path: var(--wave); }
+  .depth.band-seabed::before { background: linear-gradient(to bottom, #0B4F79 0%, #073B60 30%, var(--ground) 70%); }   /* lighter where the light comes down, like the band */
+  .depth.band-road { --wave: polygon(0% 26.0px, 3.571% 27.3px, 7.143% 27.5px, 10.71% 26.8px, 14.29% 25.4px, 17.86% 23.8px, 21.43% 22.3px, 25% 21.3px, 28.57% 20.8px, 32.14% 20.7px, 35.71% 20.7px, 39.29% 20.6px, 42.86% 20.0px, 46.43% 18.7px, 50% 16.8px, 53.57% 14.5px, 57.14% 12.1px, 60.71% 10.2px, 64.29% 9.2px, 67.86% 9.3px, 71.43% 10.5px, 75% 12.8px, 78.57% 15.8px, 82.14% 18.9px, 85.71% 21.6px, 89.29% 23.6px, 92.86% 24.7px, 96.43% 25.0px, 100% 24.5px, 100% 100%, 0% 100%); }
+  .depth.band-water { --wave: polygon(0% 20.7px, 3.571% 20.3px, 7.143% 20.2px, 10.71% 20.2px, 14.29% 19.9px, 17.86% 19.2px, 21.43% 17.7px, 25% 15.7px, 28.57% 13.4px, 32.14% 11.3px, 35.71% 9.8px, 39.29% 9.2px, 42.86% 9.8px, 46.43% 11.5px, 50% 14.2px, 53.57% 17.3px, 57.14% 20.3px, 60.71% 22.9px, 64.29% 24.6px, 67.86% 25.3px, 71.43% 25.3px, 75% 24.6px, 78.57% 23.7px, 82.14% 23.0px, 85.71% 22.7px, 89.29% 22.8px, 92.86% 23.3px, 96.43% 23.7px, 100% 23.8px, 100% 100%, 0% 100%); }
+  .depth.band-seabed { --wave: polygon(0% 15.6px, 3.571% 13.4px, 7.143% 11.4px, 10.71% 9.9px, 14.29% 9.3px, 17.86% 9.9px, 21.43% 11.7px, 25% 14.3px, 28.57% 17.5px, 32.14% 20.6px, 35.71% 23.2px, 39.29% 24.9px, 42.86% 25.7px, 46.43% 25.6px, 50% 24.9px, 53.57% 23.9px, 57.14% 23.1px, 60.71% 22.6px, 64.29% 22.6px, 67.86% 22.9px, 71.43% 23.3px, 75% 23.4px, 78.57% 22.9px, 82.14% 21.6px, 85.71% 19.4px, 89.29% 16.8px, 92.86% 13.9px, 96.43% 11.3px, 100% 9.5px, 100% 100%, 0% 100%); }
+  .depth.band-subsurface { --wave: polygon(0% 11.3px, 3.571% 13.8px, 7.143% 16.9px, 10.71% 20.1px, 14.29% 22.9px, 17.86% 24.9px, 21.43% 25.9px, 25% 26.0px, 28.57% 25.3px, 32.14% 24.3px, 35.71% 23.3px, 39.29% 22.6px, 42.86% 22.4px, 46.43% 22.5px, 50% 22.9px, 53.57% 23.0px, 57.14% 22.7px, 60.71% 21.6px, 64.29% 19.8px, 67.86% 17.3px, 71.43% 14.4px, 75% 11.8px, 78.57% 9.8px, 82.14% 8.9px, 85.71% 9.1px, 89.29% 10.5px, 92.86% 12.8px, 96.43% 15.5px, 100% 18.2px, 100% 100%, 0% 100%); }
+  .depth.band-subsurface { @apply pb-10 lg:pb-24; }
+  .depth-home { @apply pt-10 md:pt-14 lg:min-h-[calc(100dvh-var(--header))] lg:pt-4 lg:pb-20; --ground: var(--color-abyss); --ink: var(--color-ice); --soft: color-mix(in oklab, var(--color-ice) 80%, var(--color-abyss)); }
+  .depth-home::before { inset: 0; clip-path: none; }
+  .depth-words { @apply relative z-[2]; }
+  .depth :is(h1, h2), .sheet h2 { @apply font-semibold tracking-[-0.022em] text-balance [font-stretch:112%]; }
+  .depth h1 { font-size: clamp(2.5rem, 1.55rem + 3.1vw, 4.5rem); line-height: 1; }
+  .depth h2 { font-size: clamp(2.125rem, 1.6rem + 1.8vw, 3.25rem); line-height: 1.04; }
+  .depth-logo { @apply mb-6; }
+  .depth-logo img { width: auto; height: calc(var(--logo) * 1.15); }
+  .depth-lead { @apply mt-5 max-w-[34rem] text-lg leading-[1.55] text-pretty text-(--soft); }
+  .depth-home .depth-lead { @apply mt-6 max-w-[27rem] text-lg; }
+  .depth-actions { @apply mt-8 flex flex-wrap gap-3; }
+  .depth-list { @apply mt-7 max-w-[34rem] border-t; border-color: color-mix(in srgb, var(--ink) 18%, transparent); }
+  .depth-list > div { @apply grid gap-x-5 border-b py-3 sm:grid-cols-[11rem_minmax(0,1fr)]; border-color: color-mix(in srgb, var(--ink) 18%, transparent); }
+  .depth-list dt { @apply font-semibold; }
+  .depth-list dd { @apply text-(--soft); }
+  /* The button on a depth: the ASH logo's colours by day and at night, like the arrow on the gateway */
+  .btn-depth { @apply mt-8 focus-visible:outline-(--ink); background: var(--go, var(--color-sea)); color: var(--on-go, #fff); }
+  .depth.band-road, .depth.band-water { --go: var(--color-sea); --on-go: #fff; }
+  .btn-depth:hover { background: color-mix(in srgb, var(--go) 86%, #fff); }
+
+  /* One view of the block, for small screens; the next depth's wave laps over it. Its picture is the stand-in while there
+     is no WebGL. */
+  .block-shot { @apply relative z-0 -mx-5 aspect-[5/4] max-h-[70dvh] sm:-mx-10 lg:mx-0 lg:aspect-auto lg:h-[70dvh]; }
+  .block-shot > :is(img, canvas) { @apply absolute inset-0 h-full w-full object-contain; }
+  .has-block .block-shot > img { display: none; }
+  @media (min-width: 64rem) {
+    .has-block .block-shot { visibility: hidden; }
+    .has-block .block-stage {
+      @apply sticky block;
+      top: var(--header); height: calc(100dvh - var(--header));
+    }
+    /* Up close the block is wider than its side, so it fades out before the words (--veil: 0 on the home view, 1 below) */
+    .block-stage > canvas {
+      @apply absolute inset-0 h-full w-full; --edge: max(35%, 30rem);
+      mask-image: linear-gradient(90deg, rgb(0 0 0 / calc(1 - var(--veil, 0))) var(--edge), #000 calc(var(--edge) + 15%));
+    }
+  }
+
+  /* Labels on the block: a dot on the thing, a thin line, and its name on the colour of the ground */
+  .block-labels { @apply pointer-events-none absolute inset-0 overflow-hidden; --tag: var(--color-abyss); }
+  .block-label { @apply absolute top-0 left-0 block text-ice no-underline outline-none; }
+  .block-label > i { @apply absolute top-0 left-0 block h-px origin-left bg-current; }
+  .block-label > i::before { content: ""; @apply absolute top-1/2 left-0 size-2 -translate-1/2 rounded-full bg-current; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tag) 75%, transparent); }
+  .block-label > b { @apply absolute top-0 left-0 rounded-md px-2.5 py-1 text-sm leading-tight font-semibold whitespace-nowrap; background: var(--tag); }
+  a.block-label > b { @apply pointer-events-auto text-[15px] transition-colors; }
+  a.block-label:is(:hover, :focus-visible) > b { background: var(--color-sea); color: #fff; }
+  a.block-label:focus-visible > b { outline: 2px solid var(--color-electric); outline-offset: 2px; }
+  .block-labels[data-color-mode="dark"] { --tag: #0B1826; }
+}
+
+/* ── The home page: how it works, about, contact ──────────────────────────── */
+@layer components {
+  .sheet { @apply relative scroll-mt-(--header) px-5 py-20 sm:px-10 lg:px-14 lg:py-28 xl:px-20; }
+  .sheet h2 { font-size: clamp(2rem, 1.5rem + 1.7vw, 3rem); line-height: 1.06; }
+  .sheet h3 { @apply text-xl leading-snug font-semibold; }
+  .sheet-how { @apply bg-trench; }
+  .sheet-head { @apply grid gap-x-16 gap-y-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end; }
+  .sheet-head h2 { @apply max-w-[20ch]; }
+  .sheet-head p { @apply max-w-[34rem] text-lg text-ice/80; }
+
+  /* Three steps on one seabed: the drawings join up from md, and stand alone on phones */
+  .steps { @apply -mx-5 mt-12 grid sm:-mx-10 md:grid-cols-3 lg:-mx-14 lg:mt-16 xl:-mx-20; }
+  .step { @apply flex flex-col; }
+  .step > svg { @apply block h-auto w-full bg-abyss light:bg-[#E6F1F8]; }
+  .step-words { @apply flex flex-1 flex-col items-start px-5 pt-6 pb-12 sm:px-10 md:px-6 md:pb-0 lg:px-8; }
+  .step:first-child .step-words { @apply sm:pl-10 lg:pl-14 xl:pl-20; }
+  .step:last-child .step-words { @apply md:pr-10 lg:pr-14 xl:pr-20; }
+  .step-words h3 { @apply text-2xl; }
+  .step-words p { @apply mt-2 mb-5 max-w-[30rem] text-ice/80; }
+  .step-logo { @apply mt-auto inline-flex min-h-11 items-center rounded outline-offset-4 focus-visible:outline-2 focus-visible:outline-electric; }
+  .step-logo img { @apply w-auto; height: var(--h); }
+  .step-logo-airov { --h: 1.1rem; } .step-logo-seabedai { --h: 1.3rem; } .step-logo-sgr { --h: 2.2rem; }
+
+  .step-trace { fill: none; stroke: var(--color-ice); stroke-width: 1; stroke-opacity: 0.6; stroke-linejoin: round; }
+  .step-trace-read { stroke-opacity: 0.2; }
+  .step-pick { fill: none; stroke: var(--color-electric); stroke-width: 2.4; }
+  .step-dot { fill: var(--color-electric); }
+  .step-find { fill: color-mix(in srgb, var(--color-warn-mark) 16%, transparent); stroke: var(--color-warn-mark); stroke-width: 1.8; }
+  .step-ok circle { fill: var(--color-ok-mark); } .step-ok path { fill: none; stroke: var(--color-on-mark); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .step-text { fill: var(--color-ice); font-size: 14px; font-weight: 600; paint-order: stroke; stroke: #E6F1F8; stroke-width: 4px; stroke-linejoin: round; }
+  [data-color-mode="dark"] .step-text { stroke: var(--color-abyss); }
+  .step-text.step-on { fill: #2A1A10; stroke: none; }
+  .step-water { fill: #9FD8F2; } [data-color-mode="dark"] .step-water { fill: #0B4C80; }
+  .step-sand { fill: #DDBC8E; } .step-clay { fill: #A87B52; } .step-rock { fill: #5E4029; } .step-gas { fill: #FFB627; }
+  .step-risk { fill: none; stroke-width: 6; } .step-risk-high { stroke: #DC2626; } .step-risk-mid { stroke: #F59E0B; } .step-risk-low { stroke: #16A34A; }
+  .step-line { fill: none; stroke: #00338F; stroke-width: 1.6; } [data-color-mode="dark"] .step-line { stroke: #EDF3F8; }
+  .step-anchor { fill: #00338F; } [data-color-mode="dark"] .step-anchor { fill: #EDF3F8; }
+  .step-rig { fill: #026BE3; } [data-color-mode="dark"] .step-rig { fill: #00CCFF; }
+
+  .sheet-about { @apply grid gap-x-20 gap-y-14 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]; background: var(--color-water); --ink: var(--color-ice); }
+  .about-lead { @apply mt-6 max-w-[40rem] text-pretty; font-size: clamp(1.375rem, 1.15rem + 0.75vw, 1.75rem); line-height: 1.32; }
+  .about-pillars { @apply mt-12 grid gap-8 sm:grid-cols-2 sm:gap-10; }
+  .about-pillars p { @apply mt-2 text-ice/85; }
+  .about-parent { @apply mt-12 text-lg; }
+  .sheet-about .link { @apply underline light:text-signature; }
+  .about-who dl { @apply mt-4 border-t border-ice/20; }
+  .about-who dl > div { @apply border-b border-ice/20 py-4; }
+  .about-who dt { @apply text-lg font-semibold; }
+  .about-who dd { @apply text-ice/85; }
+
+  .sheet-contact { @apply grid items-end gap-x-20 gap-y-10 bg-signature text-white lg:grid-cols-2; }
+  .sheet-contact > div > p { @apply mt-4 max-w-[30rem] text-lg text-[#D3E3F5]; }
+  .sheet-contact address { @apply not-italic; }
+  .contact-mail { @apply rounded font-semibold tracking-[-0.015em] underline decoration-electric decoration-2 underline-offset-[0.22em] outline-offset-4 hover:text-electric focus-visible:outline-2 focus-visible:outline-electric [font-stretch:108%]; font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.5rem); }
+  .sheet-contact address p { @apply mt-5 max-w-[26rem] text-[#D3E3F5]; }
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* Reduced motion: every graphic holds still, as on the login pages */
 @media (prefers-reduced-motion: reduce) {

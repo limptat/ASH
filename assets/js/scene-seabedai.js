@@ -2,7 +2,7 @@
    ASH — SeabedAI's login graphic in its band: the seabed floor
 
    Copied from the floor() function in seabedAI/platform/assets/js/login.js. It
-   draws everything on the two canvases in index.html; the colours are the
+   draws everything on the two canvases in login.html; the colours are the
    --floor-* values in src/styles.css.
    Changes for the gateway: the floor starts just under the band's wavy edge
    (floorEdge); the view and the size of a shape follow the band; shapes rise only

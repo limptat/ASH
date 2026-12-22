@@ -2,7 +2,7 @@
    ASH — Smart GeoRisk's login graphic in its band: the seabed relief
 
    Copied from the glints() function in SmartGeoRisk/platform/assets/js/login.js.
-   The relief is in index.html, its styles are in src/styles.css.
+   The relief is in login.html, its styles are in src/styles.css.
    Changes for the gateway: the lights use the strip of terrain that shows in the
    band, and stop left of the fade before the logo (--clear), clear of each other.
    When the login page changes, build/sync-logins.py says so.
