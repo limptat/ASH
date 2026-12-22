@@ -12,7 +12,7 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 
 | Page | What it covers |
 | --- | --- |
-| `index.html` | **The gateway.** Four bands, one per product, in order of depth: **ARAH** on the road, **AIROV** in the water, **SeabedAI** on the seabed and **Smart GeoRisk** below it. Each band shows the moving graphic of that product's login page on the left and its logo on the right, and the whole band is the link. The ASH logo is top left. |
+| `index.html` | **The gateway.** Four bands, one per product, in order of depth: **ARAH** on the road, **AIROV** in the water, **SeabedAI** on the seabed and **Smart GeoRisk** below it. Each band shows the moving graphic of that product's login page on the left and its logo on the right, and the whole band is the link. An arrow appears beside the line on hover or keyboard focus. The ASH logo is top left. |
 
 The page has one look, with no light and dark switch: daylight at the top, dark at the bottom.
 
@@ -99,7 +99,7 @@ ASH uses the same token roles and component classes as ARAH, AIROV, SeabedAI and
 
 The status colours (`ok`, `warn`, `alert`, `info`, the `-mark` values), `mist` and `shade` are the family's. Each band also has a hover colour, an `--ink` (text) and a `--soft` (secondary text) in `src/styles.css`. All text on the bands keeps at least 7:1 contrast.
 
-**Logo sizes.** The product logos have different shapes, so each band sets its own height in `--logo` (ARAH 48px, AIROV 27px, SeabedAI 31px, Smart GeoRisk 54px; 80% of that below 1024px). The ASH logo is 40px, or 32px below 1024px. The four product logos look the same size, and line up on their left edge.
+**Logo sizes.** The product logos have different shapes, so each band sets its own height in `--logo` (ARAH 38px, AIROV 22px, SeabedAI 25px, Smart GeoRisk 44px; 80% of that below 1024px). The ASH logo is 40px, or 32px below 1024px. The four product logos look the same size, and line up on their left edge.
 
 The stylesheet also holds the family's shared component classes (buttons, fields, panels, pills, tables and so on), ready for ASH's next pages. The Design Docs show them all.
 
