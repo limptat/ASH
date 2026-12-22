@@ -182,9 +182,11 @@
     const s = r.width / 1000, clear = parseFloat(getComputedStyle(scene).getPropertyValue('--clear')) / 100;
     const x0 = (f.left - r.left) / s, x1 = (f.right - r.left) / s, xc = x0 + (x1 - x0) * clear;
     const y0 = (f.top - r.top) / s, h = f.height / s;
+    const words = scene.closest('.band').querySelector('.band-body').getBoundingClientRect();
+    const y1 = words.left < f.left + f.width / 2 ? (words.top - 8 - r.top) / s : y0 + h * 0.94;   // small screens: the words are under the graphic
     // A free profile with room above it for the structure (44 px, under the 25 px of the wavy edge), spread evenly over the height of the terrain,
     // not over the profiles (the far ones are close together)
-    const pool = lines.filter((l) => !l.busy && l.mid > y0 + 69 / s && l.mid < y0 + h * 0.94);
+    const pool = lines.filter((l) => !l.busy && l.mid > y0 + 69 / s && l.mid < y1);
     if (!pool.length) return false;
     const lo = Math.min(...pool.map((p) => p.mid)), hi = Math.max(...pool.map((p) => p.mid));
     const want = lo + Math.random() * (hi - lo);

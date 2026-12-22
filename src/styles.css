@@ -513,88 +513,123 @@
 
 /* ── The gateway: four bands, from the road to below the seabed ─────────────
    ASH's brand moment, and the whole of the website for now (index.html). One band per product, in order of depth:
-   the first two in daylight, the last two in the dark. Behind each logo is the graphic of that product's login page. */
+   the first two in daylight, the last two in the dark. Behind each logo is the graphic of that product's login page.
+   From lg up the bands are full-width rows, the graphic on the left and the words on the right. Below lg they are tiles,
+   two rows of two: the graphic fills the tile and fades out above the words. */
 @layer components {
   /* One band = one product = one link. The colour is a variable, so the ground, its top edge and the parts of the
      graphic that are filled with the ground change together. */
   .band {
-    @apply relative flex min-h-[10.5rem] items-center justify-end text-(--ink) no-underline outline-none lg:min-h-[8.75rem];
+    @apply relative flex min-h-[15rem] items-end text-(--ink) no-underline outline-none lg:min-h-[8.75rem] lg:items-center lg:justify-end;
+    /* The product line grows with the window: 14px on a phone to 17px on a tablet, then 16px to 18px beside the logo */
+    --about: clamp(0.875rem, 0.71rem + 0.7vw, 1.0625rem);
+    --foot: 2.75rem;                             /* a tile's space under the words */
+    --words: calc(var(--foot) + 6.75rem);        /* how high the words reach in it */
+    --melt: 5rem;                                /* and over what height the graphic fades out above them */
+    padding-bottom: var(--foot);
     --now: var(--ground);
     --focus: var(--color-electric);
+    --go: var(--color-sea); --on-go: #FFFFFF;   /* the arrow: the ASH logo's colours by day... */
   }
   /* --logo is each logo's height. The files have different shapes, so the heights differ to make the logos look the same size. */
   .band-road       { --logo: 2.4rem;   --ground: var(--color-road);       --ground-hover: #FFFFFF; --ink: #0A1A25; --soft: #40525F; }
   .band-water      { --logo: 1.36rem;  --ground: var(--color-water);      --ground-hover: #DBF1FB; --ink: #0A1A25; --soft: #29414F; }
   .band-seabed     { --logo: 1.54rem;  --ground: var(--color-seabed);     --ground-hover: #003CA6; --ink: #FFFFFF; --soft: #D3E3F5; }
   .band-subsurface { --logo: 2.72rem;  --ground: var(--color-subsurface); --ground-hover: #1C130E; --ink: #FFFFFF; --soft: #CFC8C3; }
+  :is(.band-seabed, .band-subsurface) { --go: var(--color-electric); --on-go: var(--color-signature); }   /* ...and at night */
   .band:is(:hover, :focus-visible) { --now: var(--ground-hover); }
+  :is(.band-seabed, .band-subsurface) { --foot: 1.75rem; }   /* nothing laps over the second row */
+  @media (min-width: 40rem) { .band { --foot: 3.5rem; } :is(.band-seabed, .band-subsurface) { --foot: 2.5rem; } }
+  @media (max-height: 30rem) and (max-width: 63.98rem) {   /* a phone on its side */
+    .band { min-height: 13.5rem; --foot: 2.75rem; --words: calc(var(--foot) + 5.5rem); --melt: 2.25rem; } :is(.band-seabed, .band-subsurface) { --foot: 1.5rem; }
+  }
+  @media (min-width: 64rem) {
+    .band { --about: clamp(1rem, 0.86rem + 0.225vw, 1.125rem); --body: calc(14.5rem + 14.25 * var(--about)); --foot: 0px; --words: 0px; }
+  }
 
   /* What is behind the words: the ground and the login graphic. It starts 39px above the band and is cut to a gentle
      wave there, so each depth laps over the one above (the points are sampled from a curve). ARAH's has no wave: it
      runs up behind the header instead. */
-  .band-view { @apply absolute inset-0 block; top: -39px; background: var(--now); transition: background-color 0.35s; }
-  .band-road .band-view { --head: 4.5rem; top: calc(var(--head) * -1); pointer-events: none; }   /* the header is not part of the link */
-  @media (min-width: 64rem) { .band-road .band-view { --head: 6rem; } }
-  .band-water .band-view { clip-path: polygon(0% 22.0px, 2.5% 19.8px, 5% 17.7px, 7.5% 15.9px, 10% 14.4px, 12.5% 13.2px, 15% 12.3px, 17.5% 11.8px, 20% 11.6px, 22.5% 11.7px, 25% 12.2px, 27.5% 13.0px, 30% 14.1px, 32.5% 15.5px, 35% 17.1px, 37.5% 19.0px, 40% 20.9px, 42.5% 22.7px, 45% 24.2px, 47.5% 25.3px, 50% 26.4px, 52.5% 27.2px, 55% 27.6px, 57.5% 27.8px, 60% 27.6px, 62.5% 27.1px, 65% 26.3px, 67.5% 25.2px, 70% 23.7px, 72.5% 21.7px, 75% 20.0px, 77.5% 18.4px, 80% 17.0px, 82.5% 15.8px, 85% 14.9px, 87.5% 14.4px, 90% 14.2px, 92.5% 14.4px, 95% 15.1px, 97.5% 16.3px, 100% 18.0px, 100% 100%, 0% 100%); }
-  .band-seabed .band-view { clip-path: polygon(0% 18.0px, 2.5% 20.4px, 5% 22.0px, 7.5% 22.8px, 10% 22.6px, 12.5% 21.8px, 15% 20.4px, 17.5% 18.6px, 20% 16.7px, 22.5% 14.9px, 25% 13.4px, 27.5% 12.3px, 30% 11.9px, 32.5% 12.2px, 35% 13.3px, 37.5% 15.1px, 40% 16.8px, 42.5% 18.7px, 45% 20.4px, 47.5% 22.2px, 50% 23.8px, 52.5% 25.3px, 55% 26.5px, 57.5% 27.3px, 60% 27.8px, 62.5% 27.8px, 65% 27.2px, 67.5% 26.2px, 70% 24.6px, 72.5% 22.4px, 75% 19.8px, 77.5% 16.7px, 80% 14.3px, 82.5% 12.7px, 85% 12.0px, 87.5% 12.0px, 90% 12.9px, 92.5% 14.4px, 95% 16.5px, 97.5% 19.2px, 100% 22.0px, 100% 100%, 0% 100%); }
-  .band-subsurface .band-view { clip-path: polygon(0% 30.0px, 2.5% 28.0px, 5% 26.4px, 7.5% 25.2px, 10% 24.2px, 12.5% 23.5px, 15% 22.9px, 17.5% 22.2px, 20% 21.4px, 22.5% 20.5px, 25% 19.2px, 27.5% 17.7px, 30% 15.8px, 32.5% 13.5px, 35% 11.8px, 37.5% 11.0px, 40% 11.0px, 42.5% 11.6px, 45% 12.7px, 47.5% 14.0px, 50% 15.6px, 52.5% 17.3px, 55% 18.9px, 57.5% 20.3px, 60% 21.4px, 62.5% 22.0px, 65% 22.2px, 67.5% 21.7px, 70% 20.6px, 72.5% 18.9px, 75% 17.7px, 77.5% 16.9px, 80% 16.6px, 82.5% 16.6px, 85% 16.9px, 87.5% 17.2px, 90% 17.4px, 92.5% 17.3px, 95% 16.6px, 97.5% 14.9px, 100% 12.0px, 100% 100%, 0% 100%); }
+  .band-view { @apply absolute inset-0 block; top: -39px; background: var(--now); clip-path: var(--wave); transition: background-color 0.35s; }
+  .band-road .band-view { --head: 0px; top: 0; }
+  /* Tiles: the second row is cut by one curve, half of it on each tile */
+  .band-water { --wave: polygon(0% 22.0px, 5% 17.6px, 10% 14.4px, 15% 12.3px, 20% 11.6px, 25% 12.2px, 30% 14.1px, 35% 17.2px, 40% 20.9px, 45% 24.1px, 50% 26.4px, 55% 27.6px, 60% 27.6px, 65% 26.3px, 70% 23.7px, 75% 20.0px, 80% 17.0px, 85% 14.9px, 90% 14.2px, 95% 15.1px, 100% 18.0px, 100% 100%, 0% 100%); }
+  .band-seabed { --wave: polygon(0% 18.0px, 5% 20.4px, 10% 22.0px, 15% 22.7px, 20% 22.6px, 25% 21.9px, 30% 20.4px, 35% 18.7px, 40% 16.8px, 45% 14.9px, 50% 13.4px, 55% 12.3px, 60% 11.9px, 65% 12.2px, 70% 13.3px, 75% 15.0px, 80% 16.8px, 85% 18.6px, 90% 20.4px, 95% 22.2px, 100% 23.8px, 100% 100%, 0% 100%); }
+  .band-subsurface { --wave: polygon(0% 23.8px, 5% 25.3px, 10% 26.5px, 15% 27.3px, 20% 27.8px, 25% 27.8px, 30% 27.3px, 35% 26.2px, 40% 24.6px, 45% 22.5px, 50% 19.7px, 55% 16.7px, 60% 14.4px, 65% 12.7px, 70% 12.0px, 75% 12.0px, 80% 12.8px, 85% 14.4px, 90% 16.6px, 95% 19.2px, 100% 22.0px, 100% 100%, 0% 100%); }
+  @media (min-width: 64rem) {
+    .band-road .band-view { --head: 6rem; top: calc(var(--head) * -1); pointer-events: none; }   /* the header is not part of the link */
+    .band-water { --wave: polygon(0% 22.0px, 2.5% 19.8px, 5% 17.7px, 7.5% 15.9px, 10% 14.4px, 12.5% 13.2px, 15% 12.3px, 17.5% 11.8px, 20% 11.6px, 22.5% 11.7px, 25% 12.2px, 27.5% 13.0px, 30% 14.1px, 32.5% 15.5px, 35% 17.1px, 37.5% 19.0px, 40% 20.9px, 42.5% 22.7px, 45% 24.2px, 47.5% 25.3px, 50% 26.4px, 52.5% 27.2px, 55% 27.6px, 57.5% 27.8px, 60% 27.6px, 62.5% 27.1px, 65% 26.3px, 67.5% 25.2px, 70% 23.7px, 72.5% 21.7px, 75% 20.0px, 77.5% 18.4px, 80% 17.0px, 82.5% 15.8px, 85% 14.9px, 87.5% 14.4px, 90% 14.2px, 92.5% 14.4px, 95% 15.1px, 97.5% 16.3px, 100% 18.0px, 100% 100%, 0% 100%); }
+    .band-seabed { --wave: polygon(0% 18.0px, 2.5% 20.4px, 5% 22.0px, 7.5% 22.8px, 10% 22.6px, 12.5% 21.8px, 15% 20.4px, 17.5% 18.6px, 20% 16.7px, 22.5% 14.9px, 25% 13.4px, 27.5% 12.3px, 30% 11.9px, 32.5% 12.2px, 35% 13.3px, 37.5% 15.1px, 40% 16.8px, 42.5% 18.7px, 45% 20.4px, 47.5% 22.2px, 50% 23.8px, 52.5% 25.3px, 55% 26.5px, 57.5% 27.3px, 60% 27.8px, 62.5% 27.8px, 65% 27.2px, 67.5% 26.2px, 70% 24.6px, 72.5% 22.4px, 75% 19.8px, 77.5% 16.7px, 80% 14.3px, 82.5% 12.7px, 85% 12.0px, 87.5% 12.0px, 90% 12.9px, 92.5% 14.4px, 95% 16.5px, 97.5% 19.2px, 100% 22.0px, 100% 100%, 0% 100%); }
+    .band-subsurface { --wave: polygon(0% 30.0px, 2.5% 28.0px, 5% 26.4px, 7.5% 25.2px, 10% 24.2px, 12.5% 23.5px, 15% 22.9px, 17.5% 22.2px, 20% 21.4px, 22.5% 20.5px, 25% 19.2px, 27.5% 17.7px, 30% 15.8px, 32.5% 13.5px, 35% 11.8px, 37.5% 11.0px, 40% 11.0px, 42.5% 11.6px, 45% 12.7px, 47.5% 14.0px, 50% 15.6px, 52.5% 17.3px, 55% 18.9px, 57.5% 20.3px, 60% 21.4px, 62.5% 22.0px, 65% 22.2px, 67.5% 21.7px, 70% 20.6px, 72.5% 18.9px, 75% 17.7px, 77.5% 16.9px, 80% 16.6px, 82.5% 16.6px, 85% 16.9px, 87.5% 17.2px, 90% 17.4px, 92.5% 17.3px, 95% 16.6px, 97.5% 14.9px, 100% 12.0px, 100% 100%, 0% 100%); }
+  }
 
-  /* What a band says, on the right: the product's logo and one line about it. Every band's column has the same width, so
-     the logos line up on their left edge. The arrow in its ring shows only on hover, keyboard focus or a tap; its place is
-     kept, so nothing moves when it appears: at the end of the line, or beside the logo where the two are stacked. */
+  /* What a band says: the product's logo and one line about it. From lg up it is on the right, and every band's column has
+     the same width, so the logos line up on their left edge. In a tile it is at the bottom, and the line keeps room for
+     its longest text, so the two logos in a row line up. The arrow in its ring shows only on hover, keyboard focus or a
+     tap; its place is kept, so nothing moves when it appears: at the end of the line, or beside the logo in a tile. */
   .band-body {
-    @apply relative z-10 flex w-[11.5rem] flex-col items-start gap-x-10 gap-y-3 rounded-lg outline-offset-8 sm:w-60 lg:w-[29.5rem] lg:flex-row lg:items-center;
+    @apply relative z-10 flex w-full flex-col items-start gap-x-10 gap-y-3 rounded-lg outline-offset-8 lg:w-(--body) lg:flex-row lg:items-center;
   }
   .band:focus-visible .band-body { outline: 2px solid var(--focus); }
   .band-logo { @apply flex shrink-0 items-center lg:w-[8.75rem]; }
-  .band-logo img { width: auto; height: calc(var(--logo) * 0.8); }
-  @media (min-width: 64rem) { .band-logo img { height: var(--logo); } }
-  .band-about { @apply text-[0.9375rem] leading-snug text-(--soft) sm:text-[1.0625rem] lg:w-60; }
+  .band-logo img { width: auto; height: calc(var(--logo) * var(--size)); --size: 0.8; }
+  @media (min-width: 40rem) { .band-logo img { --size: 1; } }
+  .band-about { @apply leading-snug text-balance text-(--soft); font-size: var(--about); min-height: 4.125em; }
+  @media (min-width: 40rem) { .band-about { min-height: 2.75em; } }
+  @media (min-width: 56rem) { .band-about { min-height: 0; } }   /* every line fits on one */
+  @media (min-width: 64rem) { .band-about { width: 14.25em; text-wrap: wrap; } }
   .band-go {
     @apply absolute right-0 grid size-9 place-items-center rounded-full;
     top: calc(var(--logo) * 0.4 - 1.125rem);
-    background-color: var(--ink); color: var(--now);
+    background-color: var(--go); color: var(--on-go);
     opacity: 0; translate: -0.5rem 0; transition: opacity 0.25s, translate 0.25s;
   }
+  @media (min-width: 40rem) { .band-go { top: calc(var(--logo) * 0.5 - 1.125rem); } }
   @media (min-width: 64rem) { .band-go { top: calc(50% - 1.125rem); } }
   .band-go svg { @apply size-[1.125rem]; }
   .band:is(:hover, :focus-visible, :active) .band-go { opacity: 1; translate: 0 0; }
 
-  /* The box a login graphic lives in: from the left edge of the page to the logo. It fades out before the logo: --clear is
-     how far it is at full strength, in percent of the box. The scene-*.js files read it, so nothing important happens in
-     the fade. A drawing is as wide as the box, and never under 640px. --pan-x and --pan-y say which point of it sits
-     in the top left corner of the band, in percent of the drawing; --over is how far the box runs up past the band. */
+  /* The box a login graphic lives in. In a tile it is the whole tile, and it fades out above the words. From lg up it runs
+     from the left edge of the page to the logo and fades out before it: --clear is how far it is at full strength, in
+     percent of the box. The scene-*.js files read --clear and where the words are, so nothing important happens in the
+     fade. A drawing is wider than its box, and never under 640px. --pan-x and --pan-y say which point of it sits in the
+     top left corner of the band, in percent of the drawing; --over is how far the box runs up past the band. */
   .scene {
-    @apply pointer-events-none absolute inset-y-0 left-0 block overflow-hidden;
-    --clear: 88; --pan-x: 0; --pan-y: 0; --over: 39px;
+    @apply pointer-events-none absolute inset-0 block overflow-hidden;
+    --clear: 100; --pan-x: 0; --pan-y: 0; --over: 39px;
     --color-abyss: var(--now);
-    --fade: linear-gradient(90deg, #000 calc(var(--clear) * 1%), rgb(0 0 0 / 0.4) calc(var(--clear) * 0.5% + 50%), rgb(0 0 0 / 0.1) calc(var(--clear) * 0.2% + 80%), transparent);
-    right: 12.75rem;
+    --fade: linear-gradient(to top, transparent var(--words), rgb(0 0 0 / 0.15) calc(var(--words) + var(--melt) * 0.2), rgb(0 0 0 / 0.6) calc(var(--words) + var(--melt) * 0.6), #000 calc(var(--words) + var(--melt)));
     mask-image: var(--fade);
   }
-  @media (min-width: 40rem) { .scene { right: 17.5rem; --clear: 78; } }
-  @media (min-width: 64rem) { .scene { right: 33rem; } }
-  @media (min-width: 80rem) { .scene { right: 34.5rem; } }
+  @media (min-width: 64rem) {
+    .scene {
+      --clear: 78;
+      --fade: linear-gradient(90deg, #000 calc(var(--clear) * 1%), rgb(0 0 0 / 0.4) 89%, rgb(0 0 0 / 0.1) 95.6%, transparent);
+      right: calc(var(--body) + 3.5rem);
+    }
+  }
+  @media (min-width: 80rem) { .scene { right: calc(var(--body) + 5rem); } }
   .scene > svg {
     @apply absolute top-0 left-0 block h-auto max-w-none;
-    width: max(100%, 40rem);
+    width: max(150%, 40rem);
     transform: translate(calc(var(--pan-x) * -1%), calc(var(--pan-y) * -1% + var(--over)));
   }
+  @media (min-width: 64rem) { .scene > svg { width: max(100%, 40rem); } }
 }
 
 /* ── ARAH's login graphic: the city ─────────────────────────────────────────
    Copied from arah/platform/src/styles.css ("Login: the city"), daylight values. The map is drawn in a navigation tilt;
    over it, traffic glides and one route after another is drawn and driven (scene-arah.js). */
-.scene-arah { --pan-x: 33.5; --pan-y: 36.5; --over: var(--head); }
-.scene-arah > svg { width: max(152%, 40rem); }
-@media (min-width: 40rem) { .scene-arah { --pan-x: 14; --pan-y: 40; } .scene-arah > svg { width: max(117%, 40rem); } }
+.scene-arah { --pan-x: 31; --pan-y: 31.8; --over: var(--head); }
+@media (min-width: 40rem) { .scene-arah { --pan-x: 22; } }
 @media (min-width: 64rem) { .scene-arah { --pan-x: 18; --pan-y: 42.4; } .scene-arah > svg { width: max(122%, 40rem); } }
 @media (min-width: 80rem) { .scene-arah { --pan-x: 0; } .scene-arah > svg { width: 100%; } }
 @media (min-width: 110rem) { .scene-arah { --pan-y: 43.3; } }
-/* Behind the header it fades, as the map does towards its horizon, so the ASH logo stays clear */
-.scene-arah {
-  mask-image: var(--fade), linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.25) calc(var(--head) * 0.8), #000 calc(var(--head) + 0.75rem));
-  mask-composite: intersect;
+/* Under the header it fades in, as the map does towards its horizon; from lg up it runs up behind the header, and stays
+   faint there so the ASH logo is clear */
+.scene-arah { mask-image: var(--fade), linear-gradient(to bottom, transparent, #000 calc(var(--melt) * 0.6)); mask-composite: intersect; }
+@media (min-width: 64rem) {
+  .scene-arah { mask-image: var(--fade), linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.25) calc(var(--head) * 0.8), #000 calc(var(--head) + 0.75rem)); }
 }
 .roads-glow {
   background:
@@ -623,6 +658,8 @@
 .roads .cable { stroke-opacity: 0.32; stroke-width: 0.5; }
 .roads .city { animation: roads-in 1.2s ease-out backwards; }
 @keyframes roads-in { from { opacity: 0; transform: translateY(14px); } }
+/* Over the map: the traffic, and one route at a time (the line, the start dot and its ring, the pin, the time and
+   distance, the fading trail, the arrow and its halo, and the ping at the end) */
 .roads-live .traffic { fill: var(--roads-line); }
 .roads-live .route { fill: none; stroke: var(--roads-accent); stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
 .roads-live .here { fill: var(--roads-accent); stroke: var(--color-abyss); opacity: 0; }
@@ -642,8 +679,10 @@
 /* ── AIROV's login graphic: the contours and the sonar contacts ─────────────
    Copied from airov/platform/src/styles.css ("Login: …"), daylight values. One sonar sweep from the first contact reveals
    the contours on load (--reveal); then scene-airov.js pings one contact at a time, and its ship draws itself in beside it. */
-.scene-airov { --pan-y: 26; --ping-x: 38%; --ping-y: 48%; }
-@media (min-width: 40rem) { .scene-airov { --ping-x: 45%; } }
+.scene-airov { --pan-x: 20; --pan-y: 26; --ping-x: 52%; --ping-y: 40%; }
+@media (min-width: 64rem) { .scene-airov { --pan-x: 0; --ping-x: 45%; --ping-y: 43%; } }
+/* Where the contacts are: clear of the wavy edge, of the next band and of the words */
+.sonar-field { position: absolute; inset: 39px 0 max(26px, var(--words)); }
 .brand-depth {
   background:
     radial-gradient(90% 70% at 10% 110%, rgb(0 51 143 / 0.26), transparent 70%),
@@ -657,6 +696,7 @@
   animation: reveal 3.4s cubic-bezier(0.3, 0.45, 0.4, 1) 0.25s both;
 }
 @keyframes reveal { 0% { --reveal: 0vmax; } 99.9% { --reveal: 64vmax; } 100% { --reveal: 400vmax; } }
+/* The two rings of the sweep that reveals the contours */
 .sonar-sweep { position: absolute; left: var(--ping-x); top: var(--ping-y); }
 .sonar-sweep > span {
   position: absolute; top: 0; left: 0; width: 128vmax; height: 128vmax; border-radius: 9999px;
@@ -669,8 +709,9 @@
   65%  { opacity: 0.4; }
   100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
 }
+/* A sonar contact: a ring, a pulse, the dot and its ship; scene-airov.js adds .is-pinging for one ping */
 .sonar-dot { position: absolute; scale: var(--s, 1); left: var(--px, var(--x)); top: var(--py, var(--y)); }
-@media (width >= 40rem) { .sonar-dot { left: var(--x); top: var(--y); } }
+@media (width >= 64rem) { .sonar-dot { left: var(--x); top: var(--y); } }
 .sonar-dot > span { position: absolute; top: 0; left: 0; display: block; translate: -50% -50%; border-radius: 9999px; opacity: 0; }
 .sonar-dot.is-pinging > span { animation-duration: 1.5s; animation-iteration-count: 1; animation-fill-mode: both; }
 .sonar-dot-ring { width: 20rem; height: 20rem; border: 1px solid color-mix(in srgb, var(--color-electric) 55%, transparent); }
@@ -703,15 +744,13 @@
 
 /* ── SeabedAI's login graphic: the seabed floor ─────────────────────────────
    Copied from seabedAI/platform/src/styles.css ("Login: the seabed floor"), night values. scene-seabedai.js reads the
-   --floor-* values and draws the ripples, the light, the snow and the short survey scans. */
+   --floor-* values and draws the ripples, the light, the snow and the shapes that rise under the sand. */
 .scene-seabedai {
   --floor-line: #E8F2F6; --floor-line-alpha: 0.24;
   --floor-glint: #00CCFF; --floor-glint-alpha: 1;
   --floor-wash: 0.08;
   --floor-snow: #E8F2F6; --floor-snow-alpha: 0.32;
-  --floor-scan-alpha: 0.95; --floor-scan-wash: 0.07;
-  --floor-find-alpha: 0.85;
-  --floor-core: #FFFFFF; --floor-core-alpha: 0.12;
+  --floor-form-alpha: 0.9;
 }
 .floor-sky {
   background:
@@ -725,7 +764,8 @@
 /* ── Smart GeoRisk's login graphic: the seabed relief ───────────────────────
    Copied from SmartGeoRisk/platform/src/styles.css ("Login: the seabed relief"), night values. Each profile is filled with
    the ground, so nearer ones hide the ones behind; scene-sgr.js runs the lights along them. */
-.scene-sgr { --pan-y: 27; }
+.scene-sgr { --pan-x: 12; --pan-y: 25; }
+@media (min-width: 64rem) { .scene-sgr { --pan-x: 0; --pan-y: 27; } }
 .relief-sky {
   background:
     radial-gradient(70% 45% at 60% 28%, rgb(2 107 227 / 0.22), transparent 70%),

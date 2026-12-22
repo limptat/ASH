@@ -12,15 +12,15 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 
 | Page | What it covers |
 | --- | --- |
-| `index.html` | **The gateway.** Four bands, one per product, in order of depth: **ARAH** on the road, **AIROV** in the water, **SeabedAI** on the seabed and **Smart GeoRisk** below it. Each band shows the moving graphic of that product's login page on the left and its logo on the right, and the whole band is the link. An arrow appears beside the line on hover or keyboard focus. The ASH logo is top left. |
+| `index.html` | **The gateway.** Four bands, one per product, in order of depth: **ARAH** on the road, **AIROV** in the water, **SeabedAI** on the seabed and **Smart GeoRisk** below it. Each band shows the moving graphic of that product's login page on the left and its logo on the right, and the whole band is the link. An arrow in ASH's own blue (Sea Blue by day, Electric Cyan on the dark bands) appears beside the line on hover or keyboard focus. The ASH logo is top left. |
 
 The page has one look, with no light and dark switch: daylight at the top, dark at the bottom.
 
 **Things to try**
 - Choose a band. It opens that product's login page.
-- Watch the bands. ARAH draws a route through its city and drives it, AIROV pings one ship at a time on its contours, short scans keep finding something on SeabedAI's rippled floor, and Smart GeoRisk runs lights along its terrain and draws an offshore structure where each one stops.
+- Watch the bands. ARAH draws a route through its city and drives it, AIROV pings one ship at a time on its contours, the sand on SeabedAI's floor lifts over shapes hidden beneath it, and Smart GeoRisk runs lights along its terrain and draws an offshore structure where each one stops.
 - Use only the keyboard: Tab moves through the four products, Enter opens one.
-- Make the window narrow: each logo moves above its line of text, down to a phone.
+- Make the window narrow: below 1024px the four bands become two rows of two, with the logo and the line under the graphic, and the line of text scales with the window.
 
 ## Where the links go
 
@@ -58,7 +58,7 @@ ASH/
 │  │     ├─ app.js             where the product links go
 │  │     ├─ scene-arah.js      ARAH's city: traffic and routes
 │  │     ├─ scene-airov.js     AIROV's sonar contacts
-│  │     ├─ scene-seabedai.js  SeabedAI's floor, light, snow and scans
+│  │     ├─ scene-seabedai.js  SeabedAI's floor, light, snow and the shapes that rise
 │  │     └─ scene-sgr.js       Smart GeoRisk's lights and structures
 │  └─ package.json          Tailwind build scripts
 ├─ designDocs/              the ASH Design Docs, built from this folder
@@ -99,7 +99,7 @@ ASH uses the same token roles and component classes as ARAH, AIROV, SeabedAI and
 
 The status colours (`ok`, `warn`, `alert`, `info`, the `-mark` values), `mist` and `shade` are the family's. Each band also has a hover colour, an `--ink` (text) and a `--soft` (secondary text) in `src/styles.css`. All text on the bands keeps at least 7:1 contrast.
 
-**Logo sizes.** The product logos have different shapes, so each band sets its own height in `--logo` (ARAH 38px, AIROV 22px, SeabedAI 25px, Smart GeoRisk 44px; 80% of that below 1024px). The ASH logo is 40px, or 32px below 1024px. The four product logos look the same size, and line up on their left edge.
+**Logo sizes.** The product logos have different shapes, so each band sets its own height in `--logo` (ARAH 38px, AIROV 22px, SeabedAI 25px, Smart GeoRisk 44px; 80% of that on phones, below 640px). The ASH logo is 40px, or 32px below 1024px. The four product logos look the same size, and line up on their left edge.
 
 The stylesheet also holds the family's shared component classes (buttons, fields, panels, pills, tables and so on), ready for ASH's next pages. The Design Docs show them all.
 
@@ -122,7 +122,7 @@ python3 website/build/sync-logins.py
 
 It copies the new drawings in. If the code or the styles of a graphic changed too, it says which one: bring that over by hand, then run it again with `--accept`. The top of each `scene-*.js` file lists what differs from the login page.
 
-- The box a graphic lives in (`.scene`) runs from the left edge of the page to the logos and fades out before them. `--pan-x` and `--pan-y` choose the part of the drawing that shows.
+- The box a graphic lives in (`.scene`) runs from the left edge of the page to the logos and fades out before them. Below 1024px it fills the tile and fades out above the words. `--pan-x` and `--pan-y` choose the part of the drawing that shows.
 - With reduced motion turned on, every graphic holds still.
 - From 1024px wide the page is never shorter than 720px, like the product login pages; in a shorter window it scrolls.
 

@@ -15,13 +15,14 @@
 <body class="min-h-dvh">
 
   <!-- ▼ app-gateway-page -->
-  <!-- The page fills the window: the header takes what it needs, the four bands share the rest equally.
-       From lg up it is never shorter than 720px (45rem), like the product login pages; a shorter window scrolls.
+  <!-- The page fills the window: the header takes what it needs, the four bands share the rest equally: four rows from
+       lg (1024px) up, two rows of two below that. From lg up it is never shorter than 720px (45rem), like the product
+       login pages; a shorter window scrolls.
        The page has one look, with no light and dark switch: it starts in daylight and gets darker on the way down. -->
   <main class="flex min-h-dvh flex-col overflow-x-clip lg:min-h-[max(100dvh,45rem)]">
 
     <!-- ▼ app-gateway-header -->
-    <header class="pointer-events-none relative z-20 px-5 pt-6 pb-4 sm:px-10 lg:px-14 lg:pt-9 lg:pb-5 xl:px-20">
+    <header class="pointer-events-none relative z-20 px-5 pt-6 pb-8 sm:px-10 lg:px-14 lg:pt-9 lg:pb-5 xl:px-20">
       <h1>
         <img src="assets/img/ash-logo.svg" alt="ASH, Advanced Surveillance Hub" class="h-8 w-auto lg:h-10" />
       </h1>
@@ -32,7 +33,7 @@
          href is the product's login page online; data-local is the one in the folder next to ASH (see app.js).
          The graphic in each band is the one behind the headline on that product's login page. build/sync-logins.py copies
          the drawings from the login pages into the "login graphic" blocks below; don't edit those blocks by hand. -->
-    <nav class="grid flex-1 auto-rows-fr" aria-label="ASH products">
+    <nav class="grid flex-1 auto-rows-fr grid-cols-2 lg:grid-cols-1" aria-label="ASH products">
 
       <!-- ▼ app-product-band: ARAH, on the road -->
       <a class="band band-road px-5 sm:px-10 lg:px-14 xl:px-20" href="https://claude.ai/artifact/7RkAVEU4krvfDZyyYFt32P" data-local="../../arah/platform/login.html">
@@ -103,16 +104,18 @@
           </svg>
           <svg class="hidden"><symbol id="sonar-vehicle" viewBox="0 0 24 24"><path pathLength="1" d="M12 10.189V14M12 2v3M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6M19.38 20A11.6 11.6 0 0 0 21 14l-8.188-3.639a2 2 0 0 0-1.624 0L3 14a11.6 11.6 0 0 0 2.81 7.76M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /></symbol></svg>
           <!-- ▲ login graphic: airov -->
-          <span class="sonar-sweep"><span></span><span></span></span>
-          <!-- Place each contact with --x / --y (and --px / --py on phones), in percent of the scene. --s is its size: smaller higher up. -->
-          <span class="sonar-dot" data-sonar-contact style="--x: 45%; --y: 48%; --px: 38%; --py: 48%; --s: 0.9"></span>
-          <span class="sonar-dot" data-sonar-contact style="--x: 14%; --y: 42%; --px: 24%; --py: 38%; --s: 0.75"></span>
-          <span class="sonar-dot" data-sonar-contact style="--x: 31%; --y: 32%; --px: 58%; --py: 32%; --s: 0.6"></span>
-          <span class="sonar-dot" data-sonar-contact style="--x: 26%; --y: 66%; --px: 30%; --py: 70%; --s: 1.1"></span>
-          <span class="sonar-dot" data-sonar-contact style="--x: 56%; --y: 68%; --px: 52%; --py: 68%; --s: 1.15"></span>
-          <span class="sonar-dot" data-sonar-contact style="--x: 68%; --y: 38%; --px: 14%; --py: 54%; --s: 0.65"></span>
-          <span class="sonar-dot" data-sonar-contact style="--x: 39%; --y: 71%; --px: 44%; --py: 58%; --s: 1.2"></span>
-          <span class="sonar-dot" data-sonar-contact style="--x: 7%; --y: 64%; --px: 18%; --py: 72%; --s: 1.1"></span>
+          <!-- Place each contact with --x / --y, and --px / --py in a tile, in percent of the field. --s is its size: smaller higher up. -->
+          <span class="sonar-field">
+            <span class="sonar-sweep"><span></span><span></span></span>
+            <span class="sonar-dot" data-sonar-contact style="--x: 45%; --y: 43%; --px: 52%; --py: 40%; --s: 0.9"></span>
+            <span class="sonar-dot" data-sonar-contact style="--x: 14%; --y: 35%; --px: 20%; --py: 62%; --s: 0.75"></span>
+            <span class="sonar-dot" data-sonar-contact style="--x: 31%; --y: 24%; --px: 78%; --py: 28%; --s: 0.6"></span>
+            <span class="sonar-dot" data-sonar-contact style="--x: 26%; --y: 68%; --px: 72%; --py: 74%; --s: 1.1"></span>
+            <span class="sonar-dot" data-sonar-contact style="--x: 56%; --y: 71%; --px: 34%; --py: 82%; --s: 1.15"></span>
+            <span class="sonar-dot" data-sonar-contact style="--x: 68%; --y: 30%; --px: 26%; --py: 22%; --s: 0.65"></span>
+            <span class="sonar-dot" data-sonar-contact style="--x: 39%; --y: 75%; --px: 58%; --py: 60%; --s: 1.2"></span>
+            <span class="sonar-dot" data-sonar-contact style="--x: 7%; --y: 65%; --px: 84%; --py: 54%; --s: 1.0"></span>
+          </span>
         </span>
         </span>
         <span class="band-body">
@@ -129,7 +132,7 @@
       <!-- ▼ app-product-band: SeabedAI, on the seabed. Dark, as the login page is at night, so the logo is the reversed one. -->
       <a class="band band-seabed px-5 sm:px-10 lg:px-14 xl:px-20" data-color-mode="dark" href="https://claude.ai/artifact/32PUatrHxzX1rciMPrEEbR" data-local="../../seabedAI/platform/login.html">
         <span class="band-view" aria-hidden="true">
-        <!-- The seabed floor, its light, the snow and the short survey scans: drawn on two canvases by scene-seabedai.js -->
+        <!-- The seabed floor, its light, the snow and the shapes that rise under the sand: drawn on two canvases by scene-seabedai.js -->
         <span class="scene scene-seabedai">
           <span class="floor-sky absolute inset-0"></span>
           <canvas class="floor-lines absolute inset-0 h-full w-full"></canvas>

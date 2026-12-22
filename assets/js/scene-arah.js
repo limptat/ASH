@@ -96,7 +96,9 @@
     const b = svg.getBoundingClientRect(), f = scene.getBoundingClientRect(), band = scene.closest('.band').getBoundingClientRect();
     const clear = parseFloat(getComputedStyle(scene).getPropertyValue('--clear')) / 100;
     const x0 = (f.left + 8 - b.left) / k, x1 = (f.left + f.width * clear - b.left) / k;
-    const y0 = (band.top - 12 - b.top) / k, y1 = (band.bottom - 26 - b.top) / k;
+    const words = scene.closest('.band').querySelector('.band-body').getBoundingClientRect();
+    const low = words.left < f.left + f.width / 2 ? words.top - 10 : band.bottom - 26;   // small screens: the words are under the graphic
+    const y0 = (band.top - 12 - b.top) / k, y1 = (low - b.top) / k;
     const end = r.l.P[r.l.P.length - 1];
     return r.l.P.every((p) => p.X > x0 && p.X < x1 && p.Y > y0 && p.Y < y1) && end.Y > y0 + 22 / k;   // room for the pin
   }
