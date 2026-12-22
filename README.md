@@ -18,7 +18,7 @@ The page has one look, with no light and dark switch: daylight at the top, dark 
 
 **Things to try**
 - Choose a band. It opens that product's login page.
-- Watch the bands. ARAH draws a route through its city and drives it, AIROV pings one ship at a time on its contours, SeabedAI scans its rippled floor and marks what it finds, and Smart GeoRisk runs lights along its terrain and draws an offshore structure where each one stops.
+- Watch the bands. ARAH draws a route through its city and drives it, AIROV pings one ship at a time on its contours, short scans keep finding something on SeabedAI's rippled floor, and Smart GeoRisk runs lights along its terrain and draws an offshore structure where each one stops.
 - Use only the keyboard: Tab moves through the four products, Enter opens one.
 - Make the window narrow: each logo moves above its line of text, down to a phone.
 
@@ -58,7 +58,7 @@ ASH/
 │  │     ├─ app.js             where the product links go
 │  │     ├─ scene-arah.js      ARAH's city: traffic and routes
 │  │     ├─ scene-airov.js     AIROV's sonar contacts
-│  │     ├─ scene-seabedai.js  SeabedAI's floor, light, snow and scan
+│  │     ├─ scene-seabedai.js  SeabedAI's floor, light, snow and scans
 │  │     └─ scene-sgr.js       Smart GeoRisk's lights and structures
 │  └─ package.json          Tailwind build scripts
 ├─ designDocs/              the ASH Design Docs, built from this folder
