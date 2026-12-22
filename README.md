@@ -35,7 +35,7 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 
 **Things to try**
 - Over the block the mouse becomes a move icon, four arrows. Drag the block to turn and tilt it: the hand closes while you hold it. The compass turns with it. Let go, and it turns back to the view it loads with.
-- Or use the round button with the four arrows, under the compass. Hold it and drag, or click it once and the block follows the mouse until you click again. With the keyboard on it, use the arrow keys. Below 1024px there is no button: you drag the block itself. A finger only turns it round, so the page still scrolls.
+- On a phone or tablet a finger only turns it round, so the page still scrolls.
 - Rest the mouse on **Platform**, then choose one.
 - Point anywhere on the land, the water, the seabed or the ground. That depth comes forward, the rest steps back, and the product's name appears in dark blue. Click it to go to the product's page. While the block moves, nothing steps back: all four depths keep their full colour until it is back in place and you point again.
 - Watch the block for a while: a route is driven through ARAH's city, AIROV pings the ships one at a time, the light from the surface plays over SeabedAI's ripples and the sand lifts over what lies below, and Smart GeoRisk's light runs along a layer and stops, and its dot blinks.
@@ -178,7 +178,7 @@ The footer has the same grid, on every page: `.foot-grid` on top of `.hero-grid`
 - **The symbols** are the links in `.block-marks` in `index.html`, each to its product's page. With nothing picked they stand a little lower, all one size; the one that is picked rises to its full height and size, and the other three go down (`--lift` and `scale` on `.block-mark`). `MARKS` in `block.js` says where each one stands and how long its pole is.
 - **`VIEW`** is the view it loads with and turns back to: 30° round and 31° up. `SHAPE` is the outline of the block in that view. `SITES` are the places where Smart GeoRisk's light stops, and `ROOM` is the space between ARAH's buildings (more room, fewer buildings). On phones and tablets the block fills the width.
 - **It stands over the edge of the hero.** The hero ends 5.5rem under the button; `.block-stage` reaches further down, so the foot of the block and its shadow lie over the section below.
-- **The compass** (`.compass`) gets its angle from the block. North on it is north on the survey grid. It is in `.block-tools`, which `block.js` keeps with the picture. The handle that moves the block (`.block-hold`) is a round button under it, from 1024px wide up. It needs the 3D block, so it doesn't show on the still picture.
+- **The compass** (`.compass`) gets its angle from the block. North on it is north on the survey grid. It is in `.block-tools`, which `block.js` keeps with the picture.
 - Pointing at a depth, or reaching its symbol with the keyboard, fades the others, with their symbols: `step_` in the shaders for the land, the water and the ground, `stepSea` for the seabed, which goes pale blue. On top of that `fade` takes all of them 20% further into the page in light mode and 40% in dark mode; the symbols fade as much (`.is-picking` in `src/styles.css`). `depthAt` in `block.js` finds the depth under the mouse.
 - On a slow computer it draws fewer pixels, then fewer frames. It rests while it is off screen. With reduced motion it is a still picture.
 - If the block changes, make the two stills again: they stand in for it where WebGL 2 is missing.

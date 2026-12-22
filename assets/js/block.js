@@ -18,8 +18,6 @@
    opens its page.
    VIEW is the view it loads with. Drag the block to turn and tilt it: when you let go, it turns back to VIEW. It stops
    before its left and back sides, which are not modelled. The compass (.compass) turns with it.
-   The handle (.block-hold), a round button under the compass from 1024px up, does the same. Hold it and drag; or click it once, and the block follows the
-   mouse until the next click. With the keyboard on it, the arrow keys turn and tilt the block.
 
    Where it is drawn, by the width of the window:
      1024px and up   .block-stage, right of the words. It reaches below the hero, so the block stands over its bottom edge
@@ -32,7 +30,7 @@
      <app-ground-block> in <app-hero>, with the four links as its content.
    ────────────────────────────────────────────────────────────────────────── */
 (() => {
-  const stage = document.querySelector('.block-stage'), shot = document.querySelector('.block-shot'), marksBox = document.querySelector('.block-marks'), tools = document.querySelector('.block-tools'), compass = document.querySelector('.compass'), hold = document.querySelector('.block-hold');
+  const stage = document.querySelector('.block-stage'), shot = document.querySelector('.block-shot'), marksBox = document.querySelector('.block-marks'), tools = document.querySelector('.block-tools'), compass = document.querySelector('.compass');
   const plan = window.ASH?.blockData;
   if (!stage || !shot || !marksBox || !plan) return;
   const root = document.documentElement, hero = stage.closest('.hero'), lead = hero.querySelector('.hero-lead');
@@ -880,41 +878,21 @@
   const free = (el) => el instanceof Element && root.classList.contains('has-block') && !el.closest('a, button, .site-header, .hero-words, h2, p, li, dialog');
   // Drag to turn it: sideways goes round, up and down tilts. A finger only goes round, so the page still scrolls
   const YAW = [-6 - VIEW.yaw, 88 - VIEW.yaw], PITCH = [14 - VIEW.pitch, 50 - VIEW.pitch];       // how far it can go
-  function take(ev, more) {
-    grip = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, yaw: turn.yaw, pitch: turn.pitch, on: -1, moved: false, ...more };
-    root.classList.add('is-turning'); hold?.classList.toggle('is-held', !!grip.hold);
-  }
-  function drop() { if (grip?.moved) mouse = null; grip = null; root.classList.remove('is-turning'); hold?.classList.remove('is-held'); wantTurn.yaw = wantTurn.pitch = 0; dirty = true; }
-  let dropped = null;                                // the press that ended a click on the handle: it opens no page
-  document.addEventListener('pointerdown', (ev) => { if (grip?.follows && !hold.contains(ev.target)) { drop(); dropped = ev; } }, true);
+  function drop() { if (grip?.moved) mouse = null; grip = null; root.classList.remove('is-turning'); wantTurn.yaw = wantTurn.pitch = 0; dirty = true; }
   document.addEventListener('pointerdown', (ev) => {
     if (grip || ev.button !== 0 || !free(ev.target)) return;
     const on = depthAt(ev.clientX, ev.clientY); if (on < 0) return;
-    take(ev, { on: dropped === ev ? -1 : on }); if (ev.pointerType === 'mouse') ev.preventDefault();      // no text is selected on the way
+    grip = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, yaw: turn.yaw, pitch: turn.pitch, on, moved: false };
+    root.classList.add('is-turning'); if (ev.pointerType === 'mouse') ev.preventDefault();      // no text is selected on the way
   });
-  // The handle. follows: it was clicked, not dragged, so the block goes with the mouse until the next click
-  hold?.addEventListener('pointerdown', (ev) => {
-    if (ev.button !== 0 || (grip && !grip.follows)) return;
-    take(ev, { hold: true, again: !!grip }); hold.setPointerCapture(ev.pointerId);
-  });
-  const nudge = () => { if (still || grip) return; wantTurn.yaw = 18; setTimeout(() => { if (!grip) wantTurn.yaw = 0; }, 650); };   // a tap: it shows that it can turn
-  hold?.addEventListener('click', (ev) => { if (!ev.detail) nudge(); });                       // Enter or space
-  hold?.addEventListener('keydown', (ev) => {
-    const [x, y] = { ArrowLeft: [8, 0], ArrowRight: [-8, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[ev.key] || [];
-    if (x === undefined) { if (ev.key === 'Escape') drop(); return; }
-    ev.preventDefault(); wantTurn.yaw = clamp(wantTurn.yaw + x, ...YAW); wantTurn.pitch = clamp(wantTurn.pitch + y, ...PITCH); dirty = true;
-  });
-  hold?.addEventListener('blur', () => { if (!grip) drop(); });
-  addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && grip?.follows) drop(); });
   const away = () => { mouse = { x: -9999, y: -9999, on: -1 }; root.classList.remove('is-over'); dirty = true; };       // the mouse is not on the block
   addEventListener('pointermove', (ev) => {
     if (grip) {
       if (ev.pointerId !== grip.id) return;
       if (Math.hypot(ev.clientX - grip.x, ev.clientY - grip.y) > 5) grip.moved = true;
       if (!grip.moved) return;
-      if (grip.follows && (ev.clientY < hero.getBoundingClientRect().top || ev.clientY > place.getBoundingClientRect().bottom)) { drop(); return; }   // the mouse went elsewhere
-      wantTurn.yaw = clamp(grip.yaw - (ev.clientX - grip.x) * (grip.hold ? 0.3 : 0.22), ...YAW);   // the handle is near the edge of the page, so it needs less way
-      if (ev.pointerType !== 'touch' || grip.hold) wantTurn.pitch = clamp(grip.pitch + (ev.clientY - grip.y) * 0.16, ...PITCH);
+      wantTurn.yaw = clamp(grip.yaw - (ev.clientX - grip.x) * 0.22, ...YAW);
+      if (ev.pointerType !== 'touch') wantTurn.pitch = clamp(grip.pitch + (ev.clientY - grip.y) * 0.16, ...PITCH);
       dirty = true; return;
     }
     if (ev.pointerType !== 'mouse') return;
@@ -923,16 +901,14 @@
     mouse = { x: ev.clientX, y: ev.clientY, on: mark ? marks.findIndex((m) => m.el === mark) : -1 };
     dirty = true;
   }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => { if (grip?.follows) drop(); away(); });
+  document.documentElement.addEventListener('pointerleave', away);
   addEventListener('scroll', () => { if (mouse && mouse.on < 0) away(); else root.classList.remove('is-over'); }, { passive: true });
   // Let go: it turns back to the view it loads with. A click that didn't turn it opens the page of the depth it was on
   const letGo = (ev) => {
     if (!grip || (ev.pointerId && ev.pointerId !== grip.id)) return;
-    const { on, moved, again } = grip, click = ev.type === 'pointerup' && !moved, byMouse = ev.pointerType === 'mouse';
-    if (grip.hold && click && byMouse && !again) { grip.follows = true; return; }
-    const tap = grip.hold && click && !byMouse;
+    const { on, moved } = grip, click = ev.type === 'pointerup' && !moved, byMouse = ev.pointerType === 'mouse';
     drop();
-    if (tap) nudge(); else if (click && byMouse && on >= 0) marks[on].el.click();
+    if (click && byMouse && on >= 0) marks[on].el.click();
   };
   for (const type of ['pointerup', 'pointercancel', 'blur']) addEventListener(type, letGo);
   window.ASH?.colorMode?.subscribe(() => { dirty = true; });
