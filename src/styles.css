@@ -522,10 +522,11 @@
      graphic that are filled with the ground change together. */
   .band {
     @apply relative flex min-h-[15rem] items-end text-(--ink) no-underline outline-none lg:min-h-[8.75rem] lg:items-center lg:justify-end;
-    /* The product line grows with the window: 14px on a phone to 17px on a tablet, then 16px to 18px beside the logo */
-    --about: clamp(0.875rem, 0.71rem + 0.7vw, 1.0625rem);
+    /* The product line grows with the window: 13px to 14px on a phone, 17px on a tablet, then 16px to 18px beside the
+       logo. On a phone it is held to what lets the longest row (just under 12em) fit across a tile */
+    --about: min(clamp(0.875rem, 0.71rem + 0.7vw, 1.0625rem), max(0.78rem, (50vw - 1.75rem) / 12));
     --foot: 2.75rem;                             /* a tile's space under the words */
-    --words: calc(var(--foot) + 6.75rem);        /* how high the words reach in it */
+    --words: calc(var(--foot) + 6.25rem);        /* how high the words reach in it */
     --melt: 5rem;                                /* and over what height the graphic fades out above them */
     padding-bottom: var(--foot);
     --now: var(--ground); transition: --now 0.35s;
@@ -545,7 +546,7 @@
     .band { min-height: 13.5rem; --foot: 2.75rem; --words: calc(var(--foot) + 5.5rem); --melt: 2.25rem; } :is(.band-seabed, .band-subsurface) { --foot: 1.5rem; }
   }
   @media (min-width: 64rem) {
-    .band { --about: clamp(1rem, 0.86rem + 0.225vw, 1.125rem); --body: calc(14.5rem + 15.3 * var(--about)); --foot: 0px; --words: 0px; }
+    .band { --about: clamp(1rem, 0.86rem + 0.225vw, 1.125rem); --body: calc(14.5rem + 12.5 * var(--about)); --foot: 0px; --words: 0px; }
   }
 
   /* What is behind the words: the ground and the login graphic. It starts 39px above the band and is cut to a gentle
@@ -567,8 +568,8 @@
   }
 
   /* What a band says: the product's logo and one line about it. From lg up it is on the right, and every band's column has
-     the same width, so the logos line up on their left edge. In a tile it is at the bottom, and the line keeps room for
-     its longest text, so the two logos in a row line up. The arrow in its ring shows only on hover, keyboard focus or a
+     the same width, so the logos line up on their left edge. In a tile it is at the bottom. Every line is two rows, so
+     the two logos in a row of tiles line up. The arrow in its ring shows only on hover, keyboard focus or a
      tap; its place is kept, so nothing moves when it appears: at the end of the line, or beside the logo in a tile. */
   .band-body {
     @apply relative z-10 flex w-full flex-col items-start gap-x-10 gap-y-3 rounded-lg outline-offset-8 lg:w-(--body) lg:flex-row lg:items-center;
@@ -577,10 +578,10 @@
   .band-logo { @apply flex shrink-0 items-center lg:w-[8.75rem]; }
   .band-logo img { width: auto; height: calc(var(--logo) * var(--size)); --size: 0.8; }
   @media (min-width: 40rem) { .band-logo img { --size: 1; } }
-  .band-about { @apply leading-snug text-balance text-(--soft); font-size: var(--about); min-height: 4.125em; }
-  @media (min-width: 40rem) { .band-about { min-height: 2.75em; } }
-  @media (min-width: 58rem) { .band-about { min-height: 0; } }   /* every line fits on one */
-  @media (min-width: 64rem) { .band-about { width: 15.3em; } }
+  .band-about { @apply -mr-3 leading-snug text-(--soft) lg:mr-0; font-size: var(--about); }
+  .band-about > span { @apply block; }   /* always two rows, broken where the sentence pauses */
+  @media (max-width: 22.49rem) { .band-about { min-height: 4.125em; } }   /* under 360px the longest one needs three */
+  @media (min-width: 64rem) { .band-about { width: 12.5em; } }
   .band-go {
     @apply absolute right-0 grid size-9 place-items-center rounded-full;
     top: calc(var(--logo) * 0.4 - 1.125rem);

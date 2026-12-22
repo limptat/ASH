@@ -12,7 +12,7 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 
 | Page | What it covers |
 | --- | --- |
-| `index.html` | **The gateway.** Four bands, one per product, in order of depth: **ARAH** on the road, **AIROV** in the water, **SeabedAI** on the seabed and **Smart GeoRisk** below it. Each band shows the moving graphic of that product's login page on the left and its logo on the right, and the whole band is the link. An arrow in ASH's own blue (Sea Blue by day, Electric Cyan on the dark bands) appears beside the line on hover or keyboard focus. The ASH logo is top left. |
+| `index.html` | **The gateway.** Four bands, one per product, in order of depth: **ARAH** on the road, **AIROV** in the water, **SeabedAI** on the seabed and **Smart GeoRisk** below it. Each band shows the moving graphic of that product's login page on the left and its logo on the right with one line about it, always on two rows, and the whole band is the link. An arrow in ASH's own blue (Sea Blue by day, Electric Cyan on the dark bands) appears beside the line on hover or keyboard focus. The ASH logo is top left. |
 
 The page has one look, with no light and dark switch: daylight at the top, dark at the bottom.
 
