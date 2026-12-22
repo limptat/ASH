@@ -12,12 +12,13 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 
 | Page | What it covers |
 | --- | --- |
-| `index.html` | **The gateway.** Four bands, one per product, in order of depth: **ARAH** on the road, **AIROV** in the water, **SeabedAI** on the seabed and **Smart GeoRisk** below it. The picture is on the left, the product's logo on the right, and the whole band is the link. The ASH logo is top left, the light and dark switch top right. |
+| `index.html` | **The gateway.** Four bands, one per product, in order of depth: **ARAH** on the road, **AIROV** in the water, **SeabedAI** on the seabed and **Smart GeoRisk** below it. Each band shows the moving graphic of that product's login page on the left and its logo on the right, and the whole band is the link. The ASH logo is top left. |
+
+The page has one look, with no light and dark switch: daylight at the top, dark at the bottom.
 
 **Things to try**
 - Choose a band. It opens that product's login page.
-- Switch between light and dark with the sun and moon buttons. The choice is remembered on this device and in every open tab.
-- Watch the picture. An arrow drives the road to its pin, the ship rides the swell, the ROV drifts on its cable, a survey vehicle passes over the seabed and marks the boulder it finds, and light runs along the sediment layers.
+- Watch the bands. ARAH draws a route through its city and drives it, AIROV pings one ship at a time on its contours, SeabedAI scans its rippled floor and marks what it finds, and Smart GeoRisk runs lights along its terrain and draws an offshore structure where each one stops.
 - Use only the keyboard: Tab moves through the four products, Enter opens one.
 - Make the window narrow: each logo moves above its line of text, down to a phone.
 
@@ -36,8 +37,7 @@ The local links need the five folders side by side, as they are on the Desktop. 
 
 **Assumptions to confirm**
 - The line for each product is a placeholder for ASH's own words.
-- Light mode is the default here, because the chosen mockup was light. The product platforms start in dark.
-- Each product keeps its own colour mode and its own session: choosing dark here doesn't change the products.
+- The product platforms keep their own light and dark switch, and start in dark.
 
 ## Folder structure
 
@@ -46,15 +46,20 @@ ASH/
 ├─ website/                 this folder
 │  ├─ index.html            the gateway
 │  ├─ src/styles.css        ← the single source of styles (design tokens + shared components)
+│  ├─ build/
+│  │  ├─ sync-logins.py     copies the drawings from the four login pages into index.html
+│  │  └─ logins.json        which version of each login graphic is in the page
 │  ├─ assets/
 │  │  ├─ css/ash.css        ← compiled from src/styles.css (don't edit by hand)
 │  │  ├─ fonts/             Archivo (UI), JetBrains Mono (IDs, references, measurements)
 │  │  ├─ img/               ash-logo.svg (light), ash-logo-reversed.svg (dark), favicon.svg,
 │  │  │                     and each product's logo: arah-, airov-, seabedai-, sgr- (light and reversed)
 │  │  └─ js/
-│  │     ├─ theme.js        colour mode (light / dark): loaded in <head>, remembers the choice
-│  │     ├─ app.js          where the product links go
-│  │     └─ scene.js        the moving parts of the picture
+│  │     ├─ app.js             where the product links go
+│  │     ├─ scene-arah.js      ARAH's city: traffic and routes
+│  │     ├─ scene-airov.js     AIROV's sonar contacts
+│  │     ├─ scene-seabedai.js  SeabedAI's floor, light, snow and scan
+│  │     └─ scene-sgr.js       Smart GeoRisk's lights and structures
 │  └─ package.json          Tailwind build scripts
 ├─ designDocs/              the ASH Design Docs, built from this folder
 ├─ research/                empty for now
@@ -75,7 +80,7 @@ npm run build   # one-off, minified
 
 ## Design tokens (`src/styles.css`)
 
-ASH uses the same token roles and component classes as ARAH, AIROV, SeabedAI and Smart GeoRisk, so the family looks like one. Signature Blue, Sea Blue, Electric Cyan and Aqua Teal are shared by all five. ASH has its own surfaces, and one ground colour per depth, darker from top to bottom in both modes.
+ASH uses the same token roles and component classes as ARAH, AIROV, SeabedAI and Smart GeoRisk, so the family looks like one. Signature Blue, Sea Blue, Electric Cyan and Aqua Teal are shared by all five. ASH has its own surfaces, and one ground colour per depth, darker from top to bottom. The page uses the light values, and the two deep bands the dark ones (`data-color-mode="dark"`); both sets stay in the file, like the products', for ASH's next pages.
 
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
@@ -87,22 +92,38 @@ ASH uses the same token roles and component classes as ARAH, AIROV, SeabedAI and
 | `abyss` | `#10253A` | `#F4F8FA` | Page background |
 | `trench` | `#142C44` | `#FFFFFF` | Panels |
 | `hull` | `#1A3650` | `#FFFFFF` | Raised controls, menus |
-| `road` | `#10253A` | `#F4F8FA` | First depth: the ARAH band |
-| `water` | `#0A2E4C` | `#CDEAF7` | Second depth: the AIROV band |
-| `seabed` | `#001F5C` | `#00338F` | Third depth: the SeabedAI band |
-| `subsurface` | `#030D14` | `#04111A` | Fourth depth: the Smart GeoRisk band |
+| `road` | `#F4F8FA` | `#F4F8FA` | First depth: the ARAH band |
+| `water` | `#CDEAF7` | `#CDEAF7` | Second depth: the AIROV band |
+| `seabed` | `#00338F` | `#00338F` | Third depth: the SeabedAI band, in Signature Blue |
+| `subsurface` | `#100A07` | `#100A07` | Fourth depth: the Smart GeoRisk band, in the dark chocolate of its login page |
 
-The status colours (`ok`, `warn`, `alert`, `info`, the `-mark` values), `mist` and `shade` are the family's. The seabed and the subsurface are dark in both modes, so SeabedAI and Smart GeoRisk always show their reversed logos there. Each band also has a hover, an `-ink` (text) and a `-soft` (secondary text) colour, and the picture has its own; they are plain variables in `src/styles.css`, because only the gateway uses them. All text on the bands keeps at least 7:1 contrast in both modes.
+The status colours (`ok`, `warn`, `alert`, `info`, the `-mark` values), `mist` and `shade` are the family's. Each band also has a hover colour, an `--ink` (text) and a `--soft` (secondary text) in `src/styles.css`. All text on the bands keeps at least 7:1 contrast.
 
-**Logo sizes.** The product logos have different shapes, so each band sets its own height in `--logo` (ARAH 56px, AIROV 32px, SeabedAI 36px, Smart GeoRisk 64px; 78% of that below 1024px). They look the same size, and line up on their left edge.
+**Logo sizes.** The product logos have different shapes, so each band sets its own height in `--logo` (ARAH 48px, AIROV 27px, SeabedAI 31px, Smart GeoRisk 54px; 80% of that below 1024px). The ASH logo is 40px, or 32px below 1024px. The four product logos look the same size, and line up on their left edge.
 
 The stylesheet also holds the family's shared component classes (buttons, fields, panels, pills, tables and so on), ready for ASH's next pages. The Design Docs show them all.
 
-## The picture
+## The login graphics
 
-- Every scene is an SVG with the same box and the same viewBox (820 × 200), hung from the left edge. The scenes are drawn facing the other way and mirrored in CSS (`.scene`), so in their own units x runs from right to left. All four are drawn at one scale and line up from band to band, at any window size.
-- `scene.js` moves what CSS can't: the arrow on the road, the ship, the ROV and its cable, the survey vehicle with its beam, and the detection frame. CSS moves the swell, the light along the layers and the ring at the gas pocket.
-- With reduced motion turned on, the picture is still.
+Each band carries the graphic behind the headline of that product's login page: the same drawing, colours and movement, cropped to the band. ARAH and AIROV use its daylight colours, SeabedAI and Smart GeoRisk its night colours.
+
+| Band | Drawing | Movement | Styles |
+| --- | --- | --- | --- |
+| ARAH | copied into `index.html` | `scene-arah.js` | `src/styles.css`, "ARAH's login graphic" |
+| AIROV | copied into `index.html` | `scene-airov.js` | "AIROV's login graphic" |
+| SeabedAI | none, code draws it | `scene-seabedai.js` | "SeabedAI's login graphic" |
+| Smart GeoRisk | copied into `index.html` | `scene-sgr.js` | "Smart GeoRisk's login graphic" |
+
+**When a login graphic changes**, run this from anywhere. It only reads the product folders:
+
+```bash
+python3 website/build/sync-logins.py
+```
+
+It copies the new drawings in. If the code or the styles of a graphic changed too, it says which one: bring that over by hand, then run it again with `--accept`. The top of each `scene-*.js` file lists what differs from the login page.
+
+- The box a graphic lives in (`.scene`) runs from the left edge of the page to the logos and fades out before them. `--pan-x` and `--pan-y` choose the part of the drawing that shows.
+- With reduced motion turned on, every graphic holds still.
 - From 1024px wide the page is never shorter than 720px, like the product login pages; in a shorter window it scrolls.
 
 ## Moving to Angular
@@ -115,12 +136,11 @@ The stylesheet also holds the family's shared component classes (buttons, fields
 | --- | --- |
 | `index.html` | `GatewayPage` |
 | `index.html` → one band | `<app-product-band [product]>`, repeated over a `PRODUCTS` array (key, name, about, url) |
-| `scene.js` | a directive on the scenes, started in `afterNextRender()` |
-| `theme.js` | `ThemeService` + `<app-mode-switch>`, as in the products |
+| `scene-*.js` | the directive of each product's own graphic component, shared with its login page |
 
 ## Keeping everything in step
 
-Every change to the website reaches four places, the same as the products:
+Every change to the website reaches four places, the same as the products. The local folder comes first, after every change:
 
 1. **Local folder:** `~/Desktop/ASH/website/`, next to `arah`, `airov`, `seabedAI` and `SmartGeoRisk`.
 2. **Design Docs:** rebuilt from this folder with `python3 designDocs/build/build.py`.

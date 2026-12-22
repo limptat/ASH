@@ -8,15 +8,16 @@
    ASH is the parent brand of ARAH, AIROV, SeabedAI and Smart GeoRisk. Its
    website is the gateway: one page that leads to the login page of each product.
    It is built the same way as the products: the same component classes and token
-   roles, with ASH's own surfaces and its own brand moment (a cross-section from
-   the road down to below the seabed). Signature Blue, Sea Blue, Electric Cyan
-   and Aqua Teal are the colours every product shares.
+   roles, with ASH's own surfaces. Its brand moment is theirs, side by side: the
+   graphics of the four login pages, from the road down to below the seabed.
+   Signature Blue, Sea Blue, Electric Cyan and Aqua Teal are the colours every
+   product shares.
 
-   Colour modes: light (default) and dark. assets/js/theme.js sets
-   data-color-mode="dark" | "light" on <html>; the colour tokens below are
-   swapped under that attribute, so every bg-*, text-*, border-* utility
-   follows the mode without extra classes. Put data-color-mode="dark" on an
-   element to keep it dark in light mode.
+   Colour modes: the gateway has one look and no switch. <html> is set to
+   data-color-mode="light", and the two deep bands to data-color-mode="dark";
+   the colour tokens below are swapped under that attribute, so every bg-*,
+   text-*, border-* utility follows it without extra classes. Both sets of tokens
+   stay in the file, like the products', for ASH's next pages.
    Use the light: variant for the rare one-off tweak (e.g. light:bg-sea/10).
 
    Angular: copy this file to src/styles.css. Change the @source lines to
@@ -62,11 +63,11 @@
   --color-trench: #142C44;     /* panels */
   --color-hull: #1A3650;       /* raised controls, menus */
 
-  /* The four depths, one per product. Darker from top to bottom in both modes, so the page always reads as going down. */
-  --color-road: #10253A;       /* ARAH: the sky above the road, the same as the page */
-  --color-water: #0A2E4C;      /* AIROV: the water */
-  --color-seabed: #001F5C;     /* SeabedAI: the seabed. Dark in both modes */
-  --color-subsurface: #030D14; /* Smart GeoRisk: below the seabed. Dark in both modes */
+  /* The four depths, one per product, from daylight down into the dark. The same in both modes: the gateway has one look. */
+  --color-road: #F4F8FA;       /* ARAH: daylight, the same as the page */
+  --color-water: #CDEAF7;      /* AIROV: the water */
+  --color-seabed: #00338F;     /* SeabedAI: the seabed, in Signature Blue */
+  --color-subsurface: #100A07; /* Smart GeoRisk: below the seabed, in the dark chocolate of its login page */
 
   /* System colours: status only. Kept apart from the brand: a brand colour never shows a status, and a status
      never borrows a brand colour. ok = done / valid / approved, warn = needs attention, alert = blocked / missing /
@@ -109,10 +110,6 @@
     --color-hull: #FFFFFF;       /* raised controls, menus */
     --color-electric: #0079A8;   /* focus, selection, signal */
     --color-aqua: #00857A;       /* Aqua Teal, brand */
-    --color-road: #F4F8FA;
-    --color-water: #CDEAF7;
-    --color-seabed: #00338F;     /* Signature Blue */
-    --color-subsurface: #04111A;
     --color-ok: #15803D;         /* green: text and icons keep 4.5:1 on white */
     --color-warn: #B45309;       /* amber */
     --color-alert: #C8323F;      /* red */
@@ -134,10 +131,6 @@
     --color-hull: #1A3650;
     --color-electric: #00CCFF;
     --color-aqua: #45D6C5;
-    --color-road: #10253A;
-    --color-water: #0A2E4C;
-    --color-seabed: #001F5C;
-    --color-subsurface: #030D14;
     --color-ok: #4ADE80;
     --color-warn: #FBBF24;
     --color-alert: #F87171;
@@ -149,31 +142,6 @@
     --color-mist: #9DB0C4;
     --color-shade: #000;
     color: var(--color-ice);
-  }
-
-  /* The bands' own text and hover colours, and the colours of the picture. Only the gateway uses them, so they are
-     plain variables, not tokens. */
-  :root, [data-color-mode="dark"] {
-    --road-hover: #15304A;        --road-ink: #EDF3F8;        --road-soft: #B9C8D6;
-    --water-hover: #0D385B;       --water-ink: #EDF3F8;       --water-soft: #BCD0DF;
-    --seabed-hover: #00276F;      --seabed-ink: #FFFFFF;      --seabed-soft: #C6D6EC;
-    --subsurface-hover: #08171F;  --subsurface-ink: #FFFFFF;  --subsurface-soft: #B4C5D1;
-
-    --hill-far: #18344D;    --hill-near: #1F4160;         --town: #2A5073;            --town-light: #7FD9F7;
-    --road-line: #3A6286;   --route: #00CCFF;             --marker: #EDF3F8;          --marker-ink: #00338F;
-    --water-back: #123B5E;  --hull: #EDF3F8;              --hull-ink: #0A2E4C;        --cable: #8FB4D0;
-    --rov: #026BE3;         --rov-frame: #EDF3F8;         --beam: #7FD9F7;
-  }
-  [data-color-mode="light"] {
-    --road-hover: #FFFFFF;        --road-ink: #0A1A25;        --road-soft: #40525F;
-    --water-hover: #DBF1FB;       --water-ink: #0A1A25;       --water-soft: #29414F;
-    --seabed-hover: #003CA6;      --seabed-ink: #FFFFFF;      --seabed-soft: #D3E3F5;
-    --subsurface-hover: #0A1D28;  --subsurface-ink: #FFFFFF;  --subsurface-soft: #B9C9D4;
-
-    --hill-far: #E0ECF3;    --hill-near: #C9DDEA;         --town: #AFCBDD;            --town-light: #F4F8FA;
-    --road-line: #FFFFFF;   --route: #026BE3;             --marker: #FFFFFF;          --marker-ink: #026BE3;
-    --water-back: #B4DDF0;  --hull: #00338F;              --hull-ink: #FFFFFF;        --cable: #00338F;
-    --rov: #026BE3;         --rov-frame: #00338F;         --beam: #FFFFFF;
   }
 
   body { @apply bg-abyss font-sans text-ice antialiased; }
@@ -544,36 +512,41 @@
 .live-dot.text-ok:where([data-color-mode="light"] *):not(:where([data-color-mode="dark"] *)) { color: var(--color-ok-mark); }
 
 /* ── The gateway: four bands, from the road to below the seabed ─────────────
-   ASH's brand moment, and the whole of the website for now (index.html). One band per product, in order of depth.
-   The picture is inline SVG in index.html; scene.js moves what CSS can't. */
+   ASH's brand moment, and the whole of the website for now (index.html). One band per product, in order of depth:
+   the first two in daylight, the last two in the dark. Behind each logo is the graphic of that product's login page. */
 @layer components {
-  /* One band = one product = one link. The colour is a variable, so the ground and its wavy top edge change together. */
+  /* One band = one product = one link. The colour is a variable, so the ground, its top edge and the parts of the
+     graphic that are filled with the ground change together. */
   .band {
-    @apply relative flex min-h-[10.5rem] flex-1 items-center justify-end text-(--ink) no-underline outline-none lg:min-h-[8.75rem];
+    @apply relative flex min-h-[10.5rem] items-center justify-end text-(--ink) no-underline outline-none lg:min-h-[8.75rem];
     --now: var(--ground);
     --focus: var(--color-electric);
   }
   /* --logo is each logo's height. The files have different shapes, so the heights differ to make the logos look the same size. */
-  .band-road       { --logo: 3.5rem; --ground: var(--color-road);       --ground-hover: var(--road-hover);       --ink: var(--road-ink);       --soft: var(--road-soft); }
-  .band-water      { --logo: 2rem; --ground: var(--color-water);      --ground-hover: var(--water-hover);      --ink: var(--water-ink);      --soft: var(--water-soft); }
-  .band-seabed     { --logo: 2.25rem; --ground: var(--color-seabed);     --ground-hover: var(--seabed-hover);     --ink: var(--seabed-ink);     --soft: var(--seabed-soft);     --focus: #00CCFF; }
-  .band-subsurface { --logo: 4rem; clip-path: inset(-80px 0 0 0); --ground: var(--color-subsurface); --ground-hover: var(--subsurface-hover); --ink: var(--subsurface-ink); --soft: var(--subsurface-soft); --focus: #00CCFF; }
+  .band-road       { --logo: 3rem;     --ground: var(--color-road);       --ground-hover: #FFFFFF; --ink: #0A1A25; --soft: #40525F; }
+  .band-water      { --logo: 1.7rem;   --ground: var(--color-water);      --ground-hover: #DBF1FB; --ink: #0A1A25; --soft: #29414F; }
+  .band-seabed     { --logo: 1.925rem; --ground: var(--color-seabed);     --ground-hover: #003CA6; --ink: #FFFFFF; --soft: #D3E3F5; }
+  .band-subsurface { --logo: 3.4rem;   --ground: var(--color-subsurface); --ground-hover: #1C130E; --ink: #FFFFFF; --soft: #CFC8C3; }
   .band:is(:hover, :focus-visible) { --now: var(--ground-hover); }
 
-  /* A band's ground, and the wavy top edge that laps over the band above */
-  .band-ground { @apply absolute inset-0; background: var(--now); transition: background-color 0.35s; }
-  /* The road's sky runs up behind the header, so there is no seam between them. */
-  .band-road .band-ground { background: linear-gradient(to bottom, var(--ground), var(--now) 45%); }
-  .band-edge { @apply absolute left-0 block h-10 w-full; top: -39px; fill: var(--now); transition: fill 0.35s; }
+  /* What is behind the words: the ground and the login graphic. It starts 39px above the band and is cut to a gentle
+     wave there, so each depth laps over the one above (the points are sampled from a curve). ARAH's has no wave: it
+     runs up behind the header instead. */
+  .band-view { @apply absolute inset-0 block; top: -39px; background: var(--now); transition: background-color 0.35s; }
+  .band-road .band-view { --head: 4.5rem; top: calc(var(--head) * -1); pointer-events: none; }   /* the header is not part of the link */
+  @media (min-width: 64rem) { .band-road .band-view { --head: 6rem; } }
+  .band-water .band-view { clip-path: polygon(0% 22.0px, 2.5% 19.8px, 5% 17.7px, 7.5% 15.9px, 10% 14.4px, 12.5% 13.2px, 15% 12.3px, 17.5% 11.8px, 20% 11.6px, 22.5% 11.7px, 25% 12.2px, 27.5% 13.0px, 30% 14.1px, 32.5% 15.5px, 35% 17.1px, 37.5% 19.0px, 40% 20.9px, 42.5% 22.7px, 45% 24.2px, 47.5% 25.3px, 50% 26.4px, 52.5% 27.2px, 55% 27.6px, 57.5% 27.8px, 60% 27.6px, 62.5% 27.1px, 65% 26.3px, 67.5% 25.2px, 70% 23.7px, 72.5% 21.7px, 75% 20.0px, 77.5% 18.4px, 80% 17.0px, 82.5% 15.8px, 85% 14.9px, 87.5% 14.4px, 90% 14.2px, 92.5% 14.4px, 95% 15.1px, 97.5% 16.3px, 100% 18.0px, 100% 100%, 0% 100%); }
+  .band-seabed .band-view { clip-path: polygon(0% 18.0px, 2.5% 20.4px, 5% 22.0px, 7.5% 22.8px, 10% 22.6px, 12.5% 21.8px, 15% 20.4px, 17.5% 18.6px, 20% 16.7px, 22.5% 14.9px, 25% 13.4px, 27.5% 12.3px, 30% 11.9px, 32.5% 12.2px, 35% 13.3px, 37.5% 15.1px, 40% 16.8px, 42.5% 18.7px, 45% 20.4px, 47.5% 22.2px, 50% 23.8px, 52.5% 25.3px, 55% 26.5px, 57.5% 27.3px, 60% 27.8px, 62.5% 27.8px, 65% 27.2px, 67.5% 26.2px, 70% 24.6px, 72.5% 22.4px, 75% 19.8px, 77.5% 16.7px, 80% 14.3px, 82.5% 12.7px, 85% 12.0px, 87.5% 12.0px, 90% 12.9px, 92.5% 14.4px, 95% 16.5px, 97.5% 19.2px, 100% 22.0px, 100% 100%, 0% 100%); }
+  .band-subsurface .band-view { clip-path: polygon(0% 30.0px, 2.5% 28.0px, 5% 26.4px, 7.5% 25.2px, 10% 24.2px, 12.5% 23.5px, 15% 22.9px, 17.5% 22.2px, 20% 21.4px, 22.5% 20.5px, 25% 19.2px, 27.5% 17.7px, 30% 15.8px, 32.5% 13.5px, 35% 11.8px, 37.5% 11.0px, 40% 11.0px, 42.5% 11.6px, 45% 12.7px, 47.5% 14.0px, 50% 15.6px, 52.5% 17.3px, 55% 18.9px, 57.5% 20.3px, 60% 21.4px, 62.5% 22.0px, 65% 22.2px, 67.5% 21.7px, 70% 20.6px, 72.5% 18.9px, 75% 17.7px, 77.5% 16.9px, 80% 16.6px, 82.5% 16.6px, 85% 16.9px, 87.5% 17.2px, 90% 17.4px, 92.5% 17.3px, 95% 16.6px, 97.5% 14.9px, 100% 12.0px, 100% 100%, 0% 100%); }
 
   /* What a band says, on the right: the product's logo, one line about it, and Sign in with an arrow. Every band's
      column has the same width, so the logos line up on their left edge. */
   .band-body {
-    @apply relative z-10 flex w-[11.5rem] flex-col items-start gap-x-10 gap-y-3 rounded-lg outline-offset-8 sm:w-60 lg:w-[31.25rem] lg:flex-row lg:items-center;
+    @apply relative z-10 flex w-[11.5rem] flex-col items-start gap-x-10 gap-y-3 rounded-lg outline-offset-8 sm:w-60 lg:w-[29.5rem] lg:flex-row lg:items-center;
   }
   .band:focus-visible .band-body { outline: 2px solid var(--focus); }
-  .band-logo { @apply flex shrink-0 items-center lg:w-[13.75rem]; }
-  .band-logo img { width: auto; height: calc(var(--logo) * 0.78); }
+  .band-logo { @apply flex shrink-0 items-center lg:w-[12rem]; }
+  .band-logo img { width: auto; height: calc(var(--logo) * 0.8); }
   @media (min-width: 64rem) { .band-logo img { height: var(--logo); } }
   .band-text { @apply flex flex-col gap-1.5 lg:w-60; }
   .band-about { @apply text-[0.9375rem] leading-snug text-(--soft) sm:text-[1.0625rem]; }
@@ -582,49 +555,194 @@
   .band:is(:hover, :focus-visible) .band-go { @apply underline; }
   .band:is(:hover, :focus-visible) .band-go svg { @apply translate-x-1.5; }
 
-  /* The picture. Every scene has the same box and the same 820 × 200 viewBox, so all four are drawn at one scale
-     and line up from band to band. They hang from the left edge; the logos and the text stay clear on the right.
-     The scenes are drawn facing the other way and mirrored here, so in their own units x runs from right to left. */
+  /* The box a login graphic lives in: from the left edge of the page to the logo. It fades out before the logo: --clear is
+     how far it is at full strength, in percent of the box. The scene-*.js files read it, so nothing important happens in
+     the fade. A drawing is as wide as the box, and never under 640px. --pan-x and --pan-y say which point of it sits
+     in the top left corner of the band, in percent of the drawing; --over is how far the box runs up past the band. */
   .scene {
-    @apply pointer-events-none absolute top-0 left-0 h-full overflow-visible;
-    width: 128vw;
-    transform: scaleX(-1);
+    @apply pointer-events-none absolute inset-y-0 left-0 block overflow-hidden;
+    --clear: 88; --pan-x: 0; --pan-y: 0; --over: 39px;
+    --color-abyss: var(--now);
+    --fade: linear-gradient(90deg, #000 calc(var(--clear) * 1%), rgb(0 0 0 / 0.4) calc(var(--clear) * 0.5% + 50%), rgb(0 0 0 / 0.1) calc(var(--clear) * 0.2% + 80%), transparent);
+    right: 12.75rem;
+    mask-image: var(--fade);
   }
-  @media (min-width: 40rem) { .scene { width: 88vw; } }
-  @media (min-width: 64rem) { .scene { width: 57vw; } }
-  /* A scene that fades out towards the text */
-  .scene-fade { mask-image: linear-gradient(90deg, transparent 2%, #000 36%); }
-  @media (max-width: 63.98rem) { .scene-fade { mask-image: linear-gradient(90deg, transparent 38%, #000 66%); } }
-  @media (max-width: 40rem) { .scene-fade { mask-image: linear-gradient(90deg, transparent 63%, #000 69%); } }
-
-  /* The water surface: one swell behind the ship, one in front of it, drifting slowly past each other */
-  .swell { @apply pointer-events-none absolute left-0 overflow-hidden; width: 100%; height: 26px; top: -25px; }
-  .swell svg { @apply absolute top-0 left-0 block h-full; width: 200%; animation: swell 38s linear infinite; }
-  .swell-back { top: -31px; height: 34px; }
-  .swell-back svg { fill: var(--water-back); animation-duration: 56s; animation-direction: reverse; }
-  .swell-front svg { fill: var(--now); transition: fill 0.35s; }
-  @keyframes swell { to { transform: translateX(-50%); } }
-
-  /* A light that runs along a sediment layer now and then */
-  .glint { stroke-dasharray: 90 1600; stroke-dashoffset: 90; animation: glint 9s ease-in-out infinite; }
-  .glint-2 { animation-duration: 12s; animation-delay: 3s; }
-  @keyframes glint { 0%, 12% { stroke-dashoffset: 90; } 85%, 100% { stroke-dashoffset: -1600; } }
-
-  /* The ring at the shallow gas pocket */
-  .ping { transform-box: fill-box; transform-origin: center; animation: ping-out 3.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
-  @keyframes ping-out { 0% { transform: scale(0.55); opacity: 0.9; } 80%, 100% { transform: scale(1.5); opacity: 0; } }
-
-  /* In a narrow window the ship moves left, clear of the logos, and on a phone it is smaller too. scene.js reads both. */
-  .scene-water { --ship-x: 0; --ship-scale: 1; }
-  @media (max-width: 80rem) { .scene-water { --ship-x: 90; } }
-  @media (max-width: 63.98rem) { .scene-water { --ship-x: 200; } }
-  @media (max-width: 40rem) { .scene-water { --ship-x: 450; --ship-scale: 0.65; } }
-  /* The ROV's lamp: shorter on a phone, so it stays off the text */
-  @media (max-width: 40rem) { .lamp { scale: 0.5; transform-origin: -50px 10px; } }
+  @media (min-width: 40rem) { .scene { right: 17.5rem; --clear: 78; } }
+  @media (min-width: 64rem) { .scene { right: 33rem; } }
+  @media (min-width: 80rem) { .scene { right: 34.5rem; } }
+  .scene > svg {
+    @apply absolute top-0 left-0 block h-auto max-w-none;
+    width: max(100%, 40rem);
+    transform: translate(calc(var(--pan-x) * -1%), calc(var(--pan-y) * -1% + var(--over)));
+  }
 }
 
+/* ── ARAH's login graphic: the city ─────────────────────────────────────────
+   Copied from arah/platform/src/styles.css ("Login: the city"), daylight values. The map is drawn in a navigation tilt;
+   over it, traffic glides and one route after another is drawn and driven (scene-arah.js). */
+.scene-arah { --pan-x: 26; --pan-y: 46.5; --over: var(--head); }
+@media (min-width: 40rem) { .scene-arah { --pan-x: 14; --pan-y: 40; } .scene-arah > svg { width: max(117%, 40rem); } }
+@media (min-width: 64rem) { .scene-arah { --pan-x: 18; --pan-y: 38.5; } .scene-arah > svg { width: max(122%, 40rem); } }
+@media (min-width: 80rem) { .scene-arah { --pan-x: 0; } .scene-arah > svg { width: 100%; } }
+@media (min-width: 130rem) { .scene-arah { --pan-y: 41.5; } }
+/* Behind the header it fades, as the map does towards its horizon, so the ASH logo stays clear */
+.scene-arah {
+  mask-image: var(--fade), linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.25) calc(var(--head) * 0.8), #000 calc(var(--head) + 0.75rem));
+  mask-composite: intersect;
+}
+.roads-glow {
+  background:
+    radial-gradient(80% 26% at 55% 0%, rgb(2 107 227 / 0.08), transparent 75%),
+    radial-gradient(90% 50% at 0% 110%, rgb(0 51 143 / 0.06), transparent 70%);
+}
+.roads, .roads-live { --roads-line: #00338F; --roads-accent: #026BE3; --roads-glow: rgb(2 107 227 / 0.45); font-family: var(--font-mono); }
+.roads :where(.city path) { vector-effect: non-scaling-stroke; fill: none; stroke: var(--roads-line); stroke-linejoin: round; stroke-linecap: round; stroke-width: 0; }
+.roads .river { fill: #026BE3; fill-opacity: 0.1; }
+.roads .bank { stroke: #026BE3; stroke-opacity: 0.5; stroke-width: 0.8; }
+.roads .pond { fill: #026BE3; fill-opacity: 0.12; }
+.roads .park { fill: url(#roads-dots); }
+.roads .dot { fill: var(--roads-line); fill-opacity: 0.24; }
+.roads .park-path { stroke-opacity: 0.2; stroke-width: 0.7; stroke-dasharray: 2 3; }
+.roads .foot { fill: var(--roads-line); fill-opacity: 0.04; stroke-opacity: 0.09; stroke-width: 0.5; }
+.roads :is(.minor, .bulb) { stroke-opacity: 0.15; stroke-width: 0.8; }
+.roads .road { fill: var(--color-abyss); stroke-opacity: 0.28; stroke-width: 0.9; }
+.roads .deck { fill: var(--color-abyss); stroke-opacity: 0.62; stroke-width: 1.1; }
+.roads .lane { stroke-opacity: 0.16; stroke-width: 0.7; stroke-dasharray: 3 4; }
+.roads .rail { stroke-opacity: 0.3; stroke-width: 0.8; }
+.roads .rail-ties { stroke-opacity: 0.22; stroke-width: 3; stroke-linecap: butt; stroke-dasharray: 0.8 3; }
+.roads .truss { stroke-opacity: 0.45; stroke-width: 0.7; }
+.roads .express { fill: var(--color-abyss); stroke-opacity: 0.42; stroke-width: 1; }
+.roads .median { stroke-opacity: 0.28; stroke-width: 0.7; }
+.roads .pylon { stroke-opacity: 0.75; stroke-width: 1.6; }
+.roads .cable { stroke-opacity: 0.32; stroke-width: 0.5; }
+.roads .city { animation: roads-in 1.2s ease-out backwards; }
+@keyframes roads-in { from { opacity: 0; transform: translateY(14px); } }
+.roads-live .traffic { fill: var(--roads-line); }
+.roads-live .route { fill: none; stroke: var(--roads-accent); stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.roads-live .here { fill: var(--roads-accent); stroke: var(--color-abyss); opacity: 0; }
+.roads-live .here-ring { fill: none; stroke: var(--roads-accent); opacity: 0; }
+.roads-live .pin { fill: var(--roads-accent); opacity: 0; }
+.roads-live .pin-hole { fill: var(--color-abyss); }
+.roads-live .eta { fill: var(--roads-accent); font-size: 9.5px; letter-spacing: 0.06em; opacity: 0;
+  paint-order: stroke; stroke: var(--color-abyss); stroke-width: 3px; stroke-linejoin: round; }
+@media (max-width: 63.98rem) { .roads-live .eta { display: none; } }   /* as on the login page: labels only on wide screens */
+.roads-live .trail { fill: none; stroke-linecap: round; opacity: 0; }
+.roads-live .trail-grad stop { stop-color: #026BE3; }
+.roads-live .arrow { fill: var(--roads-accent); stroke: #fff; stroke-linejoin: round; opacity: 0;
+  filter: drop-shadow(0 0 5px var(--roads-glow)) drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.55)); }
+.roads-live .arrow-halo { fill: var(--roads-accent); fill-opacity: 0.14; stroke: var(--roads-accent); stroke-opacity: 0.45; opacity: 0; }
+.roads-live .ping { fill: none; stroke: var(--roads-accent); opacity: 0; }
+
+/* ── AIROV's login graphic: the contours and the sonar contacts ─────────────
+   Copied from airov/platform/src/styles.css ("Login: …"), daylight values. One sonar sweep from the first contact reveals
+   the contours on load (--reveal); then scene-airov.js pings one contact at a time, and its ship draws itself in beside it. */
+.scene-airov { --pan-y: 26; --ping-x: 38%; --ping-y: 48%; }
+@media (min-width: 40rem) { .scene-airov { --ping-x: 45%; } }
+.brand-depth {
+  background:
+    radial-gradient(90% 70% at 10% 110%, rgb(0 51 143 / 0.26), transparent 70%),
+    radial-gradient(50% 40% at var(--ping-x) var(--ping-y), rgb(2 107 227 / 0.16), transparent 70%);
+}
+.bathymetry .contour-minor { stroke: #026BE3; stroke-opacity: 0.26; }
+.bathymetry .contour-major { stroke: #00338F; stroke-opacity: 0.32; }
+@property --reveal { syntax: "<length>"; inherits: false; initial-value: 400vmax; }
+.scene-airov > .bathymetry {
+  mask-image: radial-gradient(circle at var(--sweep-x, 45%) var(--sweep-y, 35%), #000 calc(var(--reveal) - 160px), transparent var(--reveal));
+  animation: reveal 3.4s cubic-bezier(0.3, 0.45, 0.4, 1) 0.25s both;
+}
+@keyframes reveal { 0% { --reveal: 0vmax; } 99.9% { --reveal: 64vmax; } 100% { --reveal: 400vmax; } }
+.sonar-sweep { position: absolute; left: var(--ping-x); top: var(--ping-y); }
+.sonar-sweep > span {
+  position: absolute; top: 0; left: 0; width: 128vmax; height: 128vmax; border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--color-electric) 70%, transparent);
+  animation: sonar 3.4s cubic-bezier(0.3, 0.45, 0.4, 1) 0.25s both;
+}
+.sonar-sweep > span + span { border-color: color-mix(in srgb, var(--color-electric) 35%, transparent); animation-delay: 600ms; }
+@keyframes sonar {
+  0%   { transform: translate(-50%, -50%) scale(0); opacity: 0.95; }
+  65%  { opacity: 0.4; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+.sonar-dot { position: absolute; scale: var(--s, 1); left: var(--px, var(--x)); top: var(--py, var(--y)); }
+@media (width >= 40rem) { .sonar-dot { left: var(--x); top: var(--y); } }
+.sonar-dot > span { position: absolute; top: 0; left: 0; display: block; translate: -50% -50%; border-radius: 9999px; opacity: 0; }
+.sonar-dot.is-pinging > span { animation-duration: 1.5s; animation-iteration-count: 1; animation-fill-mode: both; }
+.sonar-dot-ring { width: 20rem; height: 20rem; border: 1px solid color-mix(in srgb, var(--color-electric) 55%, transparent); }
+.sonar-dot-pulse, .sonar-dot-core { width: 0.75rem; height: 0.75rem; background: #00A08E; }
+.sonar-dot-core { box-shadow: 0 0 0 6px rgb(0 160 142 / 0.16), 0 0 28px 6px rgb(0 160 142 / 0.4); }
+.sonar-dot-vehicle {
+  position: absolute; top: 0; left: 0; width: 1.625rem; height: 1.625rem; translate: calc(-50% + 1.75rem) -50%; overflow: visible;
+  fill: none; stroke: #026BE3; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0;
+}
+.sonar-dot.is-pinging > .sonar-dot-vehicle { animation: vehicle-draw 1.5s ease-out both; }
+.is-pinging > .sonar-dot-ring  { animation-name: sonar-spread; animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1); }
+.is-pinging > .sonar-dot-pulse { animation-name: dot-ping; animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1); }
+.is-pinging > .sonar-dot-core  { animation-name: dot-contact; animation-timing-function: ease-out; }
+@keyframes sonar-spread { 0% { transform: scale(0.04); opacity: 0.9; } 70% { opacity: 0.25; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes dot-ping { 0% { transform: scale(1); opacity: 0.8; } 60%, 100% { transform: scale(5); opacity: 0; } }
+@keyframes dot-contact {
+  0%   { opacity: 0; transform: scale(0.4); }
+  15%  { opacity: 1; transform: scale(1.35); }
+  30%, 80% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes vehicle-draw {
+  0%   { stroke-dashoffset: 1; opacity: 0; }
+  8%   { opacity: 1; }
+  60%  { stroke-dashoffset: 0; }
+  80%  { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+/* ── SeabedAI's login graphic: the seabed floor ─────────────────────────────
+   Copied from seabedAI/platform/src/styles.css ("Login: the seabed floor"), night values. scene-seabedai.js reads the
+   --floor-* values and draws the ripples, the light, the snow and the survey scan. */
+.scene-seabedai {
+  --floor-line: #E8F2F6; --floor-line-alpha: 0.24;
+  --floor-glint: #00CCFF; --floor-glint-alpha: 1;
+  --floor-wash: 0.08;
+  --floor-snow: #E8F2F6; --floor-snow-alpha: 0.32;
+  --floor-scan-alpha: 0.95; --floor-scan-wash: 0.07;
+  --floor-find-alpha: 0.85;
+}
+.floor-sky {
+  background:
+    radial-gradient(60% 40% at 55% -8%, rgb(0 204 255 / 0.10), transparent 70%),
+    radial-gradient(80% 45% at 50% 30%, rgb(2 107 227 / 0.10), transparent 70%),
+    radial-gradient(100% 60% at 30% 115%, rgb(0 51 143 / 0.40), transparent 70%);
+}
+.floor-lines, .floor-light { opacity: 0; transition: opacity 1.6s ease-out; }
+.is-ready > :is(.floor-lines, .floor-light) { opacity: 1; }
+
+/* ── Smart GeoRisk's login graphic: the seabed relief ───────────────────────
+   Copied from SmartGeoRisk/platform/src/styles.css ("Login: the seabed relief"), night values. Each profile is filled with
+   the ground, so nearer ones hide the ones behind; scene-sgr.js runs the lights along them. */
+.scene-sgr { --pan-y: 27; }
+.relief-sky {
+  background:
+    radial-gradient(70% 45% at 60% 28%, rgb(2 107 227 / 0.22), transparent 70%),
+    radial-gradient(90% 55% at 0% 110%, rgb(0 51 143 / 0.35), transparent 70%);
+}
+.relief .occlude { fill: var(--color-abyss); }
+.relief .profile {
+  fill: none; stroke: var(--color-ice); stroke-opacity: var(--o); stroke-width: 1; vector-effect: non-scaling-stroke;
+  animation: relief-in 0.9s ease-out backwards; animation-delay: calc(0.1s + var(--k) * 16ms);   /* backwards, not both: a finished animation then costs nothing */
+}
+.relief .glint, .relief .glint-glow, .relief .glint-wake { fill: none; stroke-linecap: round; opacity: 0; }
+.relief .glint-grad stop { stop-color: var(--color-electric); }
+.relief .glint-dot { fill: var(--color-electric); opacity: 0; filter: drop-shadow(0 0 4px #026BE3); }
+.relief .glint-build {
+  fill: none; stroke: var(--color-electric); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; filter: drop-shadow(0 0 3px #026BE3);
+}
+@keyframes relief-in { from { opacity: 0; } }
+
+/* Reduced motion: every graphic holds still, as on the login pages */
 @media (prefers-reduced-motion: reduce) {
-  .swell svg, .glint, .ping { animation: none; }
-  .glint { stroke-dashoffset: -900; }
-  .band *, .band-ground, .band-edge { transition: none !important; }
+  .band * { transition: none !important; }
+  .roads .city, .scene-airov > .bathymetry, .sonar-sweep > span, .relief .profile { animation: none; }
+  .sonar-sweep, .relief :is(.glint, .glint-glow, .glint-wake, .glint-dot, .glint-build) { display: none; }
+  .sonar-dot > .sonar-dot-core { opacity: 1; }
+  .sonar-dot > .sonar-dot-vehicle { opacity: 1; stroke-dashoffset: 0; }
 }
