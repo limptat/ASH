@@ -56,7 +56,7 @@ ASH/
 │  │  │                     and each product's logo: arah-, airov-, seabedai-, sgr- (light and reversed)
 │  │  └─ js/
 │  │     ├─ app.js             where the product links go
-│  │     ├─ scene-arah.js      ARAH's city: traffic and routes
+│  │     ├─ scene-arah.js      ARAH's city: the train, traffic and routes
 │  │     ├─ scene-airov.js     AIROV's sonar contacts
 │  │     ├─ scene-seabedai.js  SeabedAI's floor, light, snow and the shapes that rise
 │  │     └─ scene-sgr.js       Smart GeoRisk's lights and structures
@@ -94,7 +94,7 @@ ASH uses the same token roles and component classes as ARAH, AIROV, SeabedAI and
 | `hull` | `#1A3650` | `#FFFFFF` | Raised controls, menus |
 | `road` | `#F4F8FA` | `#F4F8FA` | First depth: the ARAH band |
 | `water` | `#CDEAF7` | `#CDEAF7` | Second depth: the AIROV band |
-| `seabed` | `#00338F` | `#00338F` | Third depth: the SeabedAI band, in Signature Blue |
+| `seabed` | `#03253F` | `#03253F` | Third depth: the SeabedAI band, in the deep ocean blue of its login page |
 | `subsurface` | `#100A07` | `#100A07` | Fourth depth: the Smart GeoRisk band, in the dark chocolate of its login page |
 
 The status colours (`ok`, `warn`, `alert`, `info`, the `-mark` values), `mist` and `shade` are the family's. Each band also has a hover colour, an `--ink` (text) and a `--soft` (secondary text) in `src/styles.css`. All text on the bands keeps at least 7:1 contrast.
