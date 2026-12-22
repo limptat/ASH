@@ -7,6 +7,7 @@
 
      ASH.bands.start(el, fn)   run fn once, when the header around el is first seen
      ASH.bands.away(el)        true while that header is off screen
+     ASH.bands.words(el)       the box around its logo, line and button, which lie on the graphic
    A header that waits has the class .is-away, which also pauses its CSS
    animations (src/styles.css).
 
@@ -27,5 +28,9 @@
   window.ASH = { ...(window.ASH || {}), bands: {
     start: (el, fn) => { const todo = waiting.get(bandOf(el)); if (todo) todo.push(fn); else fn(); },
     away: (el) => bandOf(el).classList.contains('is-away'),
+    words: (el) => {
+      const boxes = [...bandOf(el).querySelector('.band-body').children].map((part) => part.getBoundingClientRect());
+      return { left: Math.min(...boxes.map((b) => b.left)), top: Math.min(...boxes.map((b) => b.top)), right: Math.max(...boxes.map((b) => b.right)), bottom: Math.max(...boxes.map((b) => b.bottom)) };
+    },
   } };
 })();

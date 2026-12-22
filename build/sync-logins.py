@@ -15,7 +15,7 @@ of each assets/js/scene-*.js). When they change on a login page, this script say
 then run the script with --accept to record it as done.
 
 It only reads the product folders. It changes those three pages and build/logins.json, nothing else.
-Afterwards run block-data.py, so the block on the home page matches, and shoot-menu.py for the stills in the Products menu.
+Afterwards run block-data.py, so the block on the home page matches.
 """
 import hashlib
 import json

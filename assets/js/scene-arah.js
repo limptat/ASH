@@ -4,7 +4,9 @@
    Copied from the city() function in arah/platform/assets/js/login.js. The
    drawing it moves is in arah.html, its styles are in src/styles.css.
    Changes for the header: only the routes that lie in the part you see are driven
-   (inView), and it waits while the header is off screen (bands.js).
+   (inView); the traffic, the train and the ships go on into the part of the picture that
+   build/extend-graphics.py draws to the right (more); the words are in the
+   middle, so routes keep clear of them; and it waits while the header is off screen (bands.js).
    When the login page changes, build/sync-logins.py says so.
 
    Angular mapping
@@ -19,6 +21,18 @@
   const scene = svg.parentElement;
   const data = JSON.parse(document.getElementById('roads-data')?.textContent || '{}');
   const { Z0, YH, YN } = data.proj, M = data.proj.m || 2.5;
+  // The city beyond the login drawing: new ends for the lines that are cut off at its edge, and lines of its own
+  const more = JSON.parse(document.getElementById('roads-more')?.textContent || 'null');
+  if (more) {
+    const inside = ([x, z]) => 500 + (x * Z0) / (z + Z0) <= more.edge;
+    const join = (line, tail) => {
+      const from = line.findIndex(inside), kept = from < 0 ? line : line.slice(from), last = kept.findIndex((p) => !inside(p));
+      return [...(last < 0 ? kept : kept.slice(0, last)), ...tail];
+    };
+    data.traffic = [...(data.traffic || []).map((t, i) => (more.ends[i] ? { ...t, p: join(t.p, more.ends[i]), n: t.n * 3 } : t)), ...more.traffic];
+    if (data.rail) data.rail = join(data.rail, more.rail);
+    if (data.port) data.port.in = [...more.in, ...data.port.in];
+  }
   const trafficLayer = svg.querySelector('.traffic-layer');
   const routesLayer = svg.querySelector('.routes-layer');
   const defs = svg.querySelector('defs');
@@ -182,17 +196,20 @@
   /* ── Routes ──────────────────────────────────────────────────────────── */
   const routes = (data.routes || []).map((pts, i) => ({ i, l: line(pts), busy: false }));
   // The header shows a part of the city, so only the routes that lie in it are driven: below the site header,
-  // inside the edges, and left of the fade before the logo (--clear)
-  function inView(r) {
+  // inside the edges, and clear of the logo and the words
+  function inView(r, loose = false) {
     const b = svg.getBoundingClientRect(), f = scene.getBoundingClientRect(), band = scene.closest('.band').getBoundingClientRect();
-    const clear = parseFloat(getComputedStyle(scene).getPropertyValue('--clear')) / 100;
-    const x0 = (f.left + 8 - b.left) / k, x1 = (f.left + f.width * clear - b.left) / k;
-    const words = scene.closest('.band').querySelector('.band-body').getBoundingClientRect();
-    const low = words.left < f.left + f.width / 2 ? words.top - 10 : band.bottom - 26;   // small screens: the words are under the graphic
-    const y0 = (band.top - 12 - b.top) / k, y1 = (low - b.top) / k;
+    const x0 = (f.left + 8 - b.left) / k, x1 = (f.right - 8 - b.left) / k;
+    const words = ASH.bands.words(scene);
+    const w = [words.left - 24, words.top - 24, words.right + 24, words.bottom + 48].map((v, i) => (v - (i % 2 ? b.top : b.left)) / k);
+    const y0 = (band.top + 90 - b.top) / k, y1 = (band.bottom - 26 - b.top) / k;
     const end = r.l.P[r.l.P.length - 1];
-    return r.l.P.every((p) => p.X > x0 && p.X < x1 && p.Y > y0 && p.Y < y1) && end.Y > y0 + 40 / k;   // room for the pin
+    const seen = (p) => p.X > x0 && p.X < x1 && p.Y > y0 && p.Y < y1;
+    if (loose) return r.l.P.filter(seen).length > r.l.P.length * 0.4 && !r.l.P.some((p) => p.X > w[0] && p.X < w[2] && p.Y > w[1] && p.Y < w[3]);
+    return r.l.P.every((p) => seen(p) && !(p.X > w[0] && p.X < w[2] && p.Y > w[1] && p.Y < w[3])) && end.Y > y0 + 40 / k && end.X > x0 + 30 / k && end.X < x1 - 30 / k;   // room for the pin and its time
   }
+  // On a very wide screen no whole route may fit: then the ones that show for a good part
+  const inViewAll = () => { const whole = routes.filter((r) => inView(r)); return whole.length ? whole : routes.filter((r) => inView(r, true)); };
   // The navigation arrow, lying on the road: [forward, right] in units of its size, with the ARAH chevron's notch
   const ARROW = [[1.25, 0], [-0.9, 0.92], [-0.38, 0], [-0.9, -0.92]];
   // The point on the road at a distance, and the direction of travel, smoothed over the corners so the arrow turns
@@ -201,7 +218,7 @@
     return { ux: dx / n, uz: dz / n };
   }
   function groundPath(pts) { return 'M' + pts.map((p) => `${p.X.toFixed(1)} ${p.Y.toFixed(1)}`).join('L') + 'Z'; }
-  // The destination: a location pin, its tip on the spot, with the ARAH symbol (assets/img/arah-symbol.svg) in its window
+  // The destination: a location pin, its tip on the spot, with the ARAH symbol in its window, as on the login page
   const PIN = 'M0 0C-3 -5.5 -13 -12 -13 -22a13 13 0 1 1 26 0C13 -12 3 -5.5 0 0Z';
   const SYMBOL = ['M14.6 1.2C14.7 1.2 14.8 1.2 14.8 1.3C15.7 1.7 16.1 2.8 16.6 3.6L18.3 6.4L21 10.9C21.4 11.6 22.5 13.3 22.6 13.9C22.8 14.5 22.7 15.3 22.3 15.9C22 16.5 21.4 16.9 20.7 17.1C20.3 17.2 20.1 17.2 19.7 17.1C18.4 16.9 18.1 16.1 17.5 15.1L16.3 13.3C16.1 12.9 15.8 12.3 15.6 12C15.4 11.8 15.2 11.6 14.9 11.5C14.3 11.1 13.6 11 12.9 11.2C11.9 11.5 11.5 12.2 11 13L10.3 14.3L7.1 19.8L6.2 21.5C6 21.8 5.7 22.2 5.5 22.5C5.3 22.8 5 23.1 4.6 23.3C4 23.6 3.3 23.6 2.6 23.4C2 23.1 1.4 22.6 1.2 22C0.6 20.7 1.1 20 1.7 18.9L2.6 17.4L5.7 12L9.6 5.3L10.8 3.2C11 2.8 11.2 2.4 11.5 2C12.2 1 13.5 0.7 14.6 1.2Z',
     'M31.6 11C32.1 11.2 32.5 11.5 32.7 12C33.1 12.5 33.2 13.2 33.1 13.9C32.9 14.4 32.4 15.2 32.1 15.7L30.9 17.8L26.9 24.8L24.1 29.7C23.6 30.5 23.1 31.4 22.6 32.2C22.4 32.5 22.1 32.8 21.8 32.9C21.2 33.3 20.5 33.4 19.9 33.2C19.5 33.1 18.9 32.9 18.7 32.6C18.1 31.8 17.5 30.7 17 29.8L13.8 24.5L12.4 22.2C12.2 21.8 11.7 21.1 11.6 20.8C11.3 20.1 11.3 19.4 11.6 18.8C11.8 18.1 12.3 17.6 12.9 17.3C13.4 17.2 13.8 17.1 14.3 17.2C15.6 17.3 16 18.1 16.6 19.1L17.7 21C17.9 21.4 18.3 22 18.6 22.4C18.9 22.6 19.2 22.8 19.5 23C20.4 23.3 21.4 23.1 22.1 22.5C22.6 22.1 23.3 20.8 23.7 20.2L27 14.4L27.9 12.8C28.1 12.5 28.3 12 28.6 11.7C28.8 11.4 29.2 11.1 29.5 11C30.2 10.7 30.9 10.7 31.6 11Z'];
@@ -302,7 +319,7 @@
   function launch(first) {
     const away = ASH.bands.away(scene);
     if (!document.hidden && !away && measure()) {
-      const seen = routes.filter(inView), pool = seen.filter((r) => !r.busy && (seen.length < 2 || r.i !== last));
+      const seen = inViewAll(), pool = seen.filter((r) => !r.busy && (seen.length < 2 || r.i !== last));
       const r = first ? seen[0] : pool[Math.floor(Math.random() * pool.length)];
       if (r && active.size < 2) start(r);
     }
@@ -312,7 +329,7 @@
   // Reduced motion: a still map with the traffic in place and one route, half driven
   if (still) {
     placeTraffic(0); placeTrain(0); placeFleet(0);
-    const r = routes.find(inView);
+    const r = inViewAll()[0];
     if (!r) return;
     const a = start(r);
     draw(a, a.T.drive + (a.T.arrive - a.T.drive) * 0.55);

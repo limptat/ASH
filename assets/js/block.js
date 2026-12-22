@@ -2,22 +2,28 @@
    ASH — the picture in the hero: one block of ground, in the look of the four login pages
 
    A block cut out of the coast. Each depth is drawn the way its product's login page draws it:
-     the land      ARAH       its login city, turned back from the flat drawing into a 3D model: the river, the bridges,
-                              the stadium and every building. The traffic, the train and a route run through it.
+     the land      ARAH       its login city, turned back from the flat drawing into a 3D model and kept calm: the river, the
+                              main roads, the bridge, the stadium and the larger buildings. A few cars, and one route.
      the water     AIROV      its bathymetry contours on the sea, one sonar contact at a time, and an ROV on its line
      the seabed    SeabedAI   its sand ripples in deep blue, glinting in the light, lifting over what lies below
-     the ground    SGR        its relief lines on the cut face; a light runs along one, climbs to the seabed and builds
+     the ground    SGR        its relief lines on the cut face; a light runs along one and stops, and its dot blinks
    The water is cut back at the front, so the seabed lies open.
+   In dark mode every colour is the one of the login page in dark mode: ARAH, AIROV, SAND1-3 and ROCK in the shaders (HEAD).
 
    It is modelled and drawn here with WebGL 2: no image, no 3D file, no library. The city and the contours are the
    drawings of the login pages, in block-data.js (made by build/block-data.py; load it before this file).
 
    The four links (.block-mark in index.html) are the products' symbols, each to its product's page. Each stands on its
-   own depth; pointing at one brings that depth forward and lets the others step back.
+   own depth. Pointing anywhere on a depth brings it forward, lets the others step back and shows its name; a click
+   opens its page.
+   VIEW is the view it loads with. Drag the block to turn and tilt it: when you let go, it turns back to VIEW. It stops
+   before its left and back sides, which are not modelled. The compass (.compass) turns with it.
+   The handle (.block-hold), a round button under the compass from 1024px up, does the same. Hold it and drag; or click it once, and the block follows the
+   mouse until the next click. With the keyboard on it, the arrow keys turn and tilt the block.
 
    Where it is drawn, by the width of the window:
-     1024px and up   .block-stage fills the hero, with the words on its left
-     below 1024px    .block-shot, under the words
+     1024px and up   .block-stage, right of the words. It reaches below the hero, so the block stands over its bottom edge
+     below 1024px    .block-shot, under the words, over the edge in the same way
    Without WebGL 2 the still picture (assets/img/block-home.webp, block-home-dark.webp) shows instead. With reduced motion nothing moves.
 
    Order of the file: 1 the ground, 2 the login drawings, 3 meshes, 4 shaders, 5 the view, 6 what moves, 7 the loop.
@@ -26,7 +32,7 @@
      <app-ground-block> in <app-hero>, with the four links as its content.
    ────────────────────────────────────────────────────────────────────────── */
 (() => {
-  const stage = document.querySelector('.block-stage'), shot = document.querySelector('.block-shot'), marksBox = document.querySelector('.block-marks');
+  const stage = document.querySelector('.block-stage'), shot = document.querySelector('.block-shot'), marksBox = document.querySelector('.block-marks'), tools = document.querySelector('.block-tools'), compass = document.querySelector('.compass'), hold = document.querySelector('.block-hold');
   const plan = window.ASH?.blockData;
   if (!stage || !shot || !marksBox || !plan) return;
   const root = document.documentElement, hero = stage.closest('.hero'), lead = hero.querySelector('.hero-lead');
@@ -97,7 +103,7 @@
   const onLand = ([x, z], m = 0) => x > -X + m && z < Z - m && z > -Z + m && x < coast(z) - m;
 
   // Buildings: a roof outline and the wall that goes with it, in the same order
-  const houses = [];
+  const houses = [], ROOM = 0.03;                    // ROOM: the least space between two
   {
     const walls = drawn('wall');
     drawn('roof').forEach((roof, i) => {
@@ -109,8 +115,17 @@
       if (pts.length < 3 || !pts.every((p) => onLand(p, 0.018))) return;
       const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cz = pts.reduce((s, p) => s + p[1], 0) / pts.length, g = height(cx, cz);
       if (g > 0.13) return;                          // the hills stay free
-      houses.push({ pts, y: g, h: 0.006 + up * 0.0031 });
+      const size = Math.abs(pts.reduce((s, p, k) => { const q = pts[(k + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
+      houses.push({ pts, y: g, h: 0.006 + up * 0.0031, size });
     });
+    // Only the larger ones, with room around each, so the town reads as a few calm blocks and not as a texture
+    houses.sort((a, b) => b.size * (1 + b.h * 14) - a.size * (1 + a.h * 14));
+    const kept = [], mid = (h) => [h.pts.reduce((s, p) => s + p[0], 0) / h.pts.length, h.pts.reduce((s, p) => s + p[1], 0) / h.pts.length];
+    for (const h of houses) {
+      const [cx, cz] = mid(h), r = Math.sqrt(h.size);
+      if (kept.every((k) => Math.hypot(k.cx - cx, k.cz - cz) > (k.r + r) * 0.5 + ROOM)) kept.push({ ...h, cx, cz, r });
+    }
+    houses.length = 0; houses.push(...kept);
   }
 
   const TEX = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), wide.matches ? 2048 : 1280);
@@ -129,12 +144,8 @@
     const w = LAND_X + X, k = TEX / w, c = sheet(TEX, 2 * Z * k), at = ([x, z]) => [(x + X) * k, (z + Z) * k], u = k / 1000;   // u: one map unit
     const trace = (subs) => { c.beginPath(); for (const s of subs) { s.forEach((p, i) => (i ? c.lineTo(...at(flat(p))) : c.moveTo(...at(flat(p))))); if (s.closed) c.closePath(); } };
     const fill = (cls, col) => { trace(drawn(cls)); c.fillStyle = col; c.fill(); };
-    const line = (cls, width, a, dash = []) => { trace(drawn(cls)); c.setLineDash(dash.map((v) => v * u)); c.lineWidth = width * u; c.strokeStyle = `rgba(255,0,0,${a})`; c.stroke(); c.setLineDash([]); };
-    const dots = sheet(17 * u, 17 * u); dots.fillStyle = '#f00'; dots.beginPath(); dots.arc(8.5 * u, 8.5 * u, 2.5 * u, 0, 7); dots.fill();
-    c.globalCompositeOperation = 'lighter';
-    fill('park', c.createPattern(dots.canvas, 'repeat'));
-    line('minor', 2.6, 0.3); line('contour', 2.4, 0.3);
-    c.globalCompositeOperation = 'source-over';
+    const line = (cls, width, a) => { trace(drawn(cls)); c.lineWidth = width * u; c.strokeStyle = `rgba(255,0,0,${a})`; c.stroke(); };
+    fill('park', '#280000');
     trace(drawn('road')); c.fillStyle = '#00f'; c.fill(); c.lineWidth = 3 * u; c.strokeStyle = 'rgb(130,0,255)'; c.stroke();
     fill('river', '#0f0'); fill('pond', '#0f0');
     { // the river runs on into the sea
@@ -142,8 +153,7 @@
       const [x0, y0] = at([xe - 0.05, a - 0.012]), [x1, y1] = at([LAND_X, b]); c.fillStyle = '#0f0'; c.fillRect(x0, y0, x1 - x0, y1 - y0);
     }
     c.globalCompositeOperation = 'lighter';
-    line('ripple', 2, 0.22); line('bank', 3, 0.7); line('lane', 1.8, 0.34, [12, 13]); line('zebra', 9, 0.3, [3, 3]);
-    line('rail-ties', 9, 0.3, [2.4, 7]); line('rail', 2.4, 0.5); line('truss', 2, 0.4);
+    line('bank', 3, 0.55);
     texture(c.canvas, 0);
     // Where buildings stand, much smaller, so it reads as the soft shade between them
     const n = 176, s = sheet(n, (2 * Z * n) / w), q = n / w; s.fillStyle = '#f00';
@@ -198,9 +208,10 @@
   const glass = [...wall([-0.3, CUT], [X, CUT], 0, 240), ...wall([X, CUT], [X, -Z], 1, 120)];
 
   /* Solid things. A vertex: position, normal, colour, kind (0 plain, 1 a building, 2 a tree), edges, and the height it grows from.
-     Edges: 0 on an edge that gets a line, 1 across from it. */
+     Edges: 0 on an edge that gets a line, 1 across from it.
+     A plain thing with a kind between 0 and 0.5 is drawn at night in ARAH's line colour, like on its login page: twice the kind is the strength of the line. */
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const C = { white: rgb('#FFFFFF'), hull: rgb('#E4ECF4'), sea: rgb('#026BE3'), sign: rgb('#00338F'), cyan: rgb('#00CCFF'), steel: rgb('#B9C8D8'), dark: rgb('#1B3146'), amber: rgb('#FFB81C') };
+  const C = { white: rgb('#FFFFFF'), hull: rgb('#E4ECF4'), sea: rgb('#026BE3'), sign: rgb('#00338F'), cyan: rgb('#00CCFF'), steel: rgb('#B9C8D8'), dark: rgb('#1B3146'), amber: rgb('#FFB81C'), way: [1, 1, 0.5] };   // way: a raised road, white by day; its blue only tells the shader what it is
   const solid = () => {
     const v = [];
     const tri = (a, b, c, col, kind = 0, base = 0, e = [1, 1, 1]) => {       // e: which sides (bc, ca, ab) get a line
@@ -250,7 +261,8 @@
   /* The town */
   const town = solid();
   for (const { pts, y, h } of houses) town.prism(pts, y - 0.004, y + h, C.white, 1);
-  for (const [p] of [...drawn('tree'), ...drawn('tree-far')]) {
+  for (const [i, [p]] of [...drawn('tree'), ...drawn('tree-far')].entries()) {
+    if (i % 4) continue;                             // one tree in four
     const [x, z] = flat(p); if (!onLand([x, z], 0.02)) continue;
     const g = height(x, z), r = 0.0065, h = 0.02 + rnd() * 0.012; if (g > 0.4) continue;
     for (let k = 0; k < 5; k++) { const a = (k / 5) * 6.283, b = ((k + 1) / 5) * 6.283; town.tri([x + r * Math.cos(b), g, z + r * Math.sin(b)], [x + r * Math.cos(a), g, z + r * Math.sin(a)], [x, g + h, z], C.white, 2, g, [0, 0, 0]); }
@@ -258,13 +270,13 @@
   for (const [cls, y, t] of [['deck', 0.043, 0.008], ['express', 0.052, 0.008]]) for (const s of drawn(cls)) {
     const pts = s.map((p) => flat(p)).filter((p, i, a) => { const q = a[(i + 1) % a.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.002; });
     const inside = pts.filter((p) => p[0] < coast(p[1]) + 0.02 && p[0] > -X && p[1] < Z - 0.001 && p[1] > -Z);
-    if (inside.length > 3) town.prism(inside, y - t, y, C.white, 1);
+    if (inside.length > 3) town.prism(inside, y - t, y, C.way, 1);
   }
   { // the cable-stayed bridge: two pairs of pylons and their cables, from the drawing
     const lift = 1.9;
     const mast = drawn('pylon').map(([a, b]) => { const base = a[1] > b[1] ? a : b, tip = a[1] > b[1] ? b : a, s = (base[1] - YH) / (YN - YH), [x, z] = flat(base); return { x, z, sx: tip[0], h: 0.05 + ((base[1] - tip[1]) / s) * 0.001 * lift }; });
-    mast.forEach((m) => town.tube([[m.x, 0.02, m.z], [m.x, m.h, m.z]], 0.0052, C.sea, 6));
-    for (const [a, b] of drawn('cable')) { const m = mast.reduce((p, q) => (Math.abs(q.sx - a[0]) < Math.abs(p.sx - a[0]) ? q : p)), [x, z] = flat(b); if (onLand([x, z])) town.tube([[m.x, m.h - 0.006, m.z], [x, 0.053, z]], 0.0009, C.steel, 3); }
+    mast.forEach((m) => town.tube([[m.x, 0.02, m.z], [m.x, m.h, m.z]], 0.0052, C.sea, 6, 0.375));
+    for (const [a, b] of drawn('cable')) { const m = mast.reduce((p, q) => (Math.abs(q.sx - a[0]) < Math.abs(p.sx - a[0]) ? q : p)), [x, z] = flat(b); if (onLand([x, z])) town.tube([[m.x, m.h - 0.006, m.z], [x, 0.053, z]], 0.0009, C.steel, 3, 0.16); }
   }
   { // the stadium
     const [x, z] = toWorld([500, 1146]), g = height(x, z), ring = (r, y) => line(40, (t) => [x + r * Math.cos(t * 6.2832), g + y, z + r * 0.84 * Math.sin(t * 6.2832)]);
@@ -275,12 +287,12 @@
   const QUAY = -0.66;
   {
     const x = coast(QUAY) - 0.012;
-    town.box(x + 0.03, -0.05, QUAY, 0.1, 0.084, 0.34, C.hull, 0, C.white);
-    for (let i = 0; i < 18; i++) town.box(x - 0.005 + (i % 2) * 0.016, 0.034, QUAY - 0.14 + Math.floor(i / 2) * 0.034, 0.012, 0.009 + 0.009 * Math.floor(rnd() * 2.6), 0.028, i % 5 === 1 ? C.sea : i % 5 === 3 ? C.sign : C.steel);
+    town.box(x + 0.03, -0.05, QUAY, 0.1, 0.084, 0.34, C.hull, 0.03, C.white);
+    for (let i = 0; i < 18; i++) town.box(x - 0.005 + (i % 2) * 0.016, 0.034, QUAY - 0.14 + Math.floor(i / 2) * 0.034, 0.012, 0.009 + 0.009 * Math.floor(rnd() * 2.6), 0.028, i % 5 === 1 ? C.sea : i % 5 === 3 ? C.sign : C.steel, 0.08);
     for (const dz of [-0.1, 0.01, 0.12]) {
       const z = QUAY + dz, a = x + 0.045, b = x + 0.074, t = 0.0022;
-      for (const s of [-0.014, 0.014]) for (const q of [a, b]) town.tube([[q, 0.03, z + s], [q, 0.105, z + s]], t, C.sea, 4);
-      town.tube([[a - 0.03, 0.1, z], [b + 0.085, 0.1, z]], t * 1.5, C.sea, 4); town.tube([[b, 0.13, z], [b + 0.075, 0.102, z]], t * 0.7, C.sea, 3); town.tube([[b, 0.13, z], [a - 0.02, 0.102, z]], t * 0.7, C.sea, 3); town.tube([[b, 0.1, z], [b, 0.13, z]], t, C.sea, 4);
+      for (const s of [-0.014, 0.014]) for (const q of [a, b]) town.tube([[q, 0.03, z + s], [q, 0.105, z + s]], t, C.sea, 4, 0.21);
+      town.tube([[a - 0.03, 0.1, z], [b + 0.085, 0.1, z]], t * 1.5, C.sea, 4, 0.21); town.tube([[b, 0.13, z], [b + 0.075, 0.102, z]], t * 0.7, C.sea, 3, 0.21); town.tube([[b, 0.13, z], [a - 0.02, 0.102, z]], t * 0.7, C.sea, 3, 0.21); town.tube([[b, 0.1, z], [b, 0.13, z]], t, C.sea, 4, 0.21);
     }
   }
 
@@ -351,7 +363,6 @@
   }
   const arrow = solid();                             // the navigation arrow of the login page, lying on the road
   { const k = 0.05, p = (f, r, y) => [f * k, y, r * k]; for (const [g, y, c] of [[1.32, 0.004, C.white], [1, 0.006, C.sea]]) { arrow.tri(p(1.25 * g, 0, y), p(-0.9 * g, -0.92 * g, y), p(-0.38 * g, 0, y), c, 3, 0, [0, 0, 0]); arrow.tri(p(1.25 * g, 0, y), p(-0.38 * g, 0, y), p(-0.9 * g, 0.92 * g, y), c, 3, 0, [0, 0, 0]); } }
-  const car = solid(); car.box(0, 0.002, 0, 0.026, 0.008, 0.007, C.sea, 3, C.white);
 
   const cone = [];                                   // the ROV's lamp
   { const n = 24, L = 0.42; for (let i = 0; i < n; i++) { const p = [i, i + 1].map((k) => { const g = (k / n) * 6.2832; return [L, -0.13 + Math.sin(g) * 0.085, 0.02 + Math.cos(g) * 0.085]; }); cone.push(0.05, 0.004, 0, 1, ...p[0], 0, ...p[1], 0); } }
@@ -362,6 +373,12 @@
   uniform mat4 uM, uS; uniform float uNight, uTime, uIn; uniform vec3 uPage, uEye; uniform vec4 uDim;
   uniform vec4 uForm[2]; uniform vec4 uKind;                                                  // SeabedAI's shapes: x, z, radius, height; their kinds
   const vec3 L = vec3(-.60,.72,.35);
+  // The night: the colours of the four login pages in dark mode, exactly. Change one there, change it here
+  const vec3 SEA = vec3(.008,.420,.890), CYAN = vec3(0.,.8,1.), SIGN = vec3(0.,.2,.561);                                       // #026BE3, #00CCFF, #00338F, shared by the four
+  const vec3 ARAH = vec3(.016,.047,.090), ICE = vec3(.929,.953,.973);                                                          // #040C17 the ground, #EDF3F8 every line on it
+  const vec3 AIROV = vec3(.008,.039,.110);                                                                                     // #020A1C the sea
+  const vec3 SAND1 = vec3(.043,.310,.475), SAND2 = vec3(.027,.231,.376), SAND3 = vec3(.012,.145,.247), CREST = vec3(.910,.949,.965);   // #0B4F79, #073B60, #03253F from shallow to deep, #E8F2F6 the ripples
+  const vec3 ROCK = vec3(.063,.039,.027), RELIEF = vec3(.933,.949,.965);                                                       // #100A07 the ground, #EEF2F6 the relief lines
   float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
   float bell(float v, float w){ v /= w; return exp(-v*v); }
   float shape(vec2 q, float k){                                                               // a knoll, a buried pipeline, two mounds, a hull, a pockmark
@@ -379,7 +396,9 @@
     vec3 s = (uS*vec4(p,1.)).xyz*.5+.5; if (s.x<0.||s.x>1.||s.y<0.||s.y>1.) return 1.; float a = 0.;
     for (int i=-1;i<=1;i++) for (int j=-1;j<=1;j++) a += texture(uShadow, vec3(s.xy+vec2(i,j)*.00062, s.z-.0011)); return mix(1., a/9., smoothstep(1.1,2.2,uIn)); }
   float lin(float v, float w){ float f = max(fwidth(v),1e-5); return (1.-smoothstep(w*.5,w*.5+1.,abs(fract(v-.5)-.5)/f))*smoothstep(1.1,.35,f); }   // a hairline at every whole number of v
-  vec3 step_(vec3 c, float d){ return mix(c, mix(vec3(dot(c,vec3(.3,.59,.11))), uPage, .72), d*.82); }                                             // step back
+  float fade(float d){ return min(d/.7,1.)*mix(.20,.40,uNight); }                              // how much further what is not picked goes into the page: 20% by day, 40% at night
+  vec3 step_(vec3 c, float d){ return mix(mix(c, mix(dot(c,vec3(.3,.59,.11))*vec3(.80,.98,1.16), uPage, .72), d*.82), uPage, fade(d)); }                                             // step back
+  vec3 stepSea(vec3 c, float d){ return mix(mix(c, mix(vec3(.66,.82,.91), vec3(.016,.066,.150), uNight), d*.78), uPage, fade(d)); }                                          // the seabed steps back into pale water, not into grey
   `;
   const program = (vs, fs) => {
     const p = gl.createProgram();
@@ -407,15 +426,25 @@
     vec3 n = normalize(vN); float dif = max(dot(n,normalize(L)),0.), h = vH; vec3 col; float dim;
     if (h > -.004) {                                                                            // ARAH: the land
       vec2 uv = vec2((vP.x+${X})/${(LAND_X + X).toFixed(3)}, (vP.z+${Z})/${(2 * Z).toFixed(2)}); vec3 t = texture(uMap, uv).rgb; float crowd = texture(uCrowd, uv).r;
-      vec3 land = mix(vec3(.862,.904,.948), vec3(.058,.135,.215), uNight), road = mix(vec3(.985,.992,1.), vec3(.115,.225,.335), uNight), water = mix(vec3(.72,.875,.965), vec3(.03,.21,.40), uNight), ink = mix(vec3(0.,.2,.56), vec3(.80,.90,1.), uNight);
-      float hill = smoothstep(.05,.16,h); land = mix(land, mix(vec3(.965,.98,.995), vec3(.10,.20,.30), uNight), hill);
+      vec3 land = mix(vec3(.862,.904,.948), vec3(.030,.092,.212), uNight), road = mix(vec3(.985,.992,1.), vec3(.070,.172,.360), uNight), water = mix(vec3(.72,.875,.965), vec3(.008,.190,.470), uNight), ink = mix(vec3(0.,.2,.56), vec3(.80,.90,1.), uNight);
+      float hill = smoothstep(.05,.16,h); land = mix(land, mix(vec3(.965,.98,.995), vec3(.048,.136,.300), uNight), hill);
       col = mix(land, road, t.b); col = mix(col, water, t.g*step(h,.06));
-      col = mix(col, ink, t.r*mix(.42,.34,uNight)*(1.-hill*.55));
-      col = mix(col, ink, max(lin(h*34.,1.)*.2, lin(h*6.8,1.)*.36)*smoothstep(.055,.09,h));      // contours on the hills
+      col = mix(col, ink, t.r*mix(.28,.23,uNight)*(1.-hill*.55));
+      col = mix(col, ink, max(lin(h*34.,1.)*.13, lin(h*6.8,1.)*.23)*smoothstep(.055,.09,h));      // contours on the hills
       float light = mix(.45, 1., smoothstep(.2,.82,dif))*mix(.60,1.,lit(vP+n*.002));
-      col *= mix(mix(vec3(.60,.70,.86), vec3(.42,.5,.62), uNight), vec3(1.03), light);
+      col *= mix(mix(vec3(.60,.70,.86), vec3(.42,.49,.64), uNight), vec3(1.03), light);
       col *= 1. - crowd*mix(.24,.34,uNight)*(1.-t.g)*smoothstep(.4,1.6,uIn);
-      col = mix(col, mix(vec3(1.), vec3(.25,.45,.62), uNight), 1.-smoothstep(-.002,.007,h));     // the beach
+      col = mix(col, mix(vec3(1.), vec3(.170,.370,.660), uNight), 1.-smoothstep(-.002,.007,h));     // the beach
+      if (uNight > .5) {                                                                         // at night: the login page's black ground, its lines in ice white and its water in Sea Blue
+        float bank = smoothstep(.18,.50,t.r)*(1.-smoothstep(.2,.7,t.b)), kerb = smoothstep(.02,.24,t.r)*smoothstep(.05,.45,t.b), park = step(.02,t.r)*(1.-bank)*(1.-t.b);
+        col = mix(ARAH, ICE, mix(.010+.018*park, .015+.075*smoothstep(.2,.9,dif), hill));
+        col = mix(col, ARAH, t.b); col = mix(col, SEA, .19*t.g*step(h,.06));
+        col = mix(col, ICE, .34*kerb*(1.-hill*.6)); col = mix(col, SEA, .5*bank*step(h,.06));
+        col = mix(col, ICE, max(lin(h*34.,1.)*.09, lin(h*6.8,1.)*.17)*smoothstep(.055,.09,h));
+        col = mix(col, SEA, .10*smoothstep(-.35,-1.05,vP.z)); col = mix(col, SIGN, .12*smoothstep(1.5,.0,length(vP.xz-vec2(-1.7,1.1))));   // .roads-glow: a haze far off, blue rising from the street
+        col *= mix(.80,1.,light)*(1.-crowd*.16*(1.-t.g)*smoothstep(.4,1.6,uIn));
+        col = mix(col, mix(ARAH,SEA,.5), 1.-smoothstep(-.002,.006,h));
+      }
       dim = uDim.x;
     } else {                                                                                     // SeabedAI: the seabed, always at night
       float d = -h, open = smoothstep(${(CUT - 0.02).toFixed(2)},${(CUT + 0.02).toFixed(2)},vP.z);
@@ -427,11 +456,20 @@
       float a = texture(uWeb, p/.62+vec2(.017,.011)*uTime).r, b = texture(uWeb, p/.55+vec2(.37,.21)+vec2(-.013,.015)*uTime).r, sun = a*b*3.4;
       float seen = smoothstep(.035,.12,d)*smoothstep(0.,.25,uIn*1.3-(p.x+.2)), fine = lin(r,.75), extra = lin(r*2.,.6)*up;
       col += vec3(.0,.16,.22)*sun*.22*seen;
-      col = mix(col, vec3(.72,.90,.98), (fine*(.27+.25*up)+extra*.22)*seen);
-      sun = smoothstep(.12,1.5,sun); col += vec3(.0,.80,1.)*(fine*(sun*.95+up*.42)+extra*(sun*.35+up*.12))*seen;
+      col = mix(col, vec3(.72,.90,.98), (fine*(.18+.18*up)+extra*.14)*seen);
+      sun = smoothstep(.12,1.5,sun); col += vec3(.10,.54,.68)*(fine*(sun*.8+up*.36)+extra*(sun*.35+up*.12))*seen;
       col = mix(col, mix(vec3(.16,.48,.66), vec3(.02,.16,.27), smoothstep(0.,.5,d)), (1.-open)*.45);
+      if (uNight > .5) {                                                                         // its login page: three blues, crests in ice white, glints in Electric Cyan
+        float s0 = texture(uWeb, p/.62+vec2(.017,.011)*uTime).r*texture(uWeb, p/.55+vec2(.37,.21)+vec2(-.013,.015)*uTime).r*3.4, glint = smoothstep(.26,1.5,s0);
+        col = d < .16 ? mix(mix(SAND1,CYAN,.06), SAND1, smoothstep(0.,.16,d)) : d < .34 ? mix(SAND1, SAND2, smoothstep(.16,.34,d)) : mix(SAND2, SAND3, smoothstep(.34,.60,d));
+        col *= mix(.86,1.10,dif);
+        col = mix(col, CYAN, (.08*min(s0,1.)+.13*up*mix(.4,1.,dif))*seen);
+        col = mix(col, CREST, (fine*.18+extra*.09)*seen);
+        col = mix(col, CYAN, clamp(fine*(glint*.9+up*.38)+extra*(glint*.3+up*.12),0.,1.)*seen);
+        col = mix(col, mix(SAND1, SAND3, smoothstep(0.,.5,d)), (1.-open)*.45);
+      }
       col *= 1.-.3*open*bell(vP.z-${CUT.toFixed(2)},.035);                                       // the foot of the water
-      dim = uDim.z*open + (1.-open)*uDim.y;
+      col = stepSea(col, uDim.z*open); dim = (1.-open)*uDim.y;
     }
     o = vec4(step_(col,dim),1.);
   }`);
@@ -441,7 +479,7 @@
   const pSides = program(`
   layout(location=0) in vec4 q; layout(location=1) in float s; out vec3 vP; out float vH, vR;
   void main(){ vP = vec3(q.x, q.w > .5 ? q.z : ${FLOOR.toFixed(2)}, q.y); vH = q.z; vR = s; gl_Position = uM*vec4(vP,1.); }`, `
-  in vec3 vP; in float vH, vR; out vec4 o; uniform vec4 uRun[3], uRise[3];
+  in vec3 vP; in float vH, vR; out vec4 o; uniform vec4 uRun[3], uStop[3];
   float fold(float u){ return .15*bell(u+.92,.40) + .11*bell(u-1.02,.36) + .042*sin(u*2.3+.7) + .016*sin(u*5.9+1.9) + .008*sin(u*12.7); }
   float throwOf(float u, float y){ return (u > -.30+(y+.6)*.42 ? .062 : 0.) + (u > .56-(y+.6)*.34 ? -.05 : 0.) + (u > 2.35+(y+.6)*.3 ? .06 : 0.); }
   void main(){
@@ -453,27 +491,41 @@
     col *= .86 + .3*hash(vec2(k,3.)) ; col *= mix(1.16,.80,g);                                     // each bed a little different, and lit from above
     col += vec3(.004,.075,.17)*(bell(u+.92,.62)*bell(y+.5,.42)*1.15 + bell(u-1.05,.5)*bell(y+.8,.3)*.7);   // the blue light behind the relief
     float in_ = smoothstep(0.,.5,uIn*1.7-(u+1.7)*.8), a = mix(.15,.40,smoothstep(.05,.95,d))*(.55+1.05*clamp(-slope*1.6+.35,0.,1.));
-    float ln = lin(n,.8); col = mix(col, vec3(.93,.90,.87), ln*a*in_*step(.03,below));
+    float ln = lin(n,.8); col = mix(col, vec3(.93,.90,.87), ln*a*.68*in_*step(.03,below));
     float ff = 1e3; { float a1 = u+.30-(y+.6)*.42, a2 = u-.56+(y+.6)*.34, a3 = u-2.35-(y+.6)*.3; ff = min(min(abs(a1)/fwidth(a1),abs(a2)/fwidth(a2)),abs(a3)/fwidth(a3)); }
     for (int i=0;i<3;i++) {                                                                        // a light on its line: x = level, y = head, z = length, w = strength
       vec4 r = uRun[i]; if (r.w <= 0.) continue; float e = abs(n-r.x)/max(fwidth(n),1e-5), b = r.y-u;
       float tail = b < 0. ? 0. : pow(clamp(1.-b/max(r.z,.001),0.,1.),1.6), wake = b < 0. ? 0. : exp(-b*1.5)*.32;
       float w = (1.-right)*r.w*step(.03,below), halo = exp(-e*e*.012)*(b < 0. ? exp(-pow(b/max(fwidth(u),1e-5),2.)*.012) : tail);
-      col += vec3(0.,.80,1.)*w*((1.-smoothstep(.4,1.9,e))*(tail+wake) + halo*.32);
-      vec4 v = uRise[i]; if (v.w <= 0.) continue;                                                  // and its way up: x, from y, to y, strength
-      float ux = abs(u-v.x)/max(fwidth(u),1e-5), on = step(v.y,y)*step(y,v.z), fade = mix(.25,1.,clamp((y-v.y)/max(v.z-v.y,.001),0.,1.));
-      col += vec3(0.,.80,1.)*(1.-right)*v.w*on*((1.-smoothstep(.3,1.5,ux))*fade + exp(-ux*ux*.02)*.22*fade);
-      vec2 dd = vec2(u-v.x, y-v.y); float q = length(dd)/max(fwidth(u),1e-5); col += vec3(0.,.80,1.)*(1.-right)*v.w*((1.-smoothstep(2.6,4.,q)) + exp(-q*q*.008)*.4);
+      col += vec3(.10,.56,.70)*w*((1.-smoothstep(.4,1.9,e))*(tail+wake) + halo*.32);
+      vec4 v = uStop[i]; if (v.w <= 0.) continue;                                                  // and the dot where it stops: x, y, size, strength
+      float q = length(vP-vec3(v.x,v.y,vP.z))/max(length(fwidth(vP)),1e-5)*1.25;
+      col += (1.-right)*v.w*(vec3(.34,.82,.94)*(1.-smoothstep(v.z*3.4,v.z*3.4+1.4,q)) + vec3(.10,.56,.70)*exp(-q*q*.0045/(v.z*v.z))*.7);
     }
     col = mix(col, vec3(.026,.015,.011), (1.-smoothstep(.9,2.8,ff))*.94);                          // the faults
-    col *= right > .5 ? .74 : 1.;
-    float dim = uDim.w;
+    if (uNight > .5) {                                                                             // its login page: dark chocolate, hairlines in ice white, the lights in Electric Cyan with a Sea Blue glow
+      col = mix(ROCK, SEA, .20*bell(u+.92,.62)*bell(y+.5,.42)+.10*bell(u-1.05,.5)*bell(y+.8,.3));
+      col = mix(col, RELIEF, ln*mix(.09,.22,smoothstep(.05,.95,d))*(.55+.75*clamp(-slope*1.6+.35,0.,1.))*in_*step(.03,below));
+      for (int i=0;i<3;i++) {
+        vec4 r = uRun[i]; if (r.w <= 0.) continue; float e = abs(n-r.x)/max(fwidth(n),1e-5), b = r.y-u;
+        float tail = b < 0. ? 0. : pow(clamp(1.-b/max(r.z,.001),0.,1.),1.6), wake = b < 0. ? 0. : exp(-b*1.5)*.32;
+        float w = (1.-right)*r.w*step(.03,below), halo = exp(-e*e*.012)*(b < 0. ? exp(-pow(b/max(fwidth(u),1e-5),2.)*.012) : tail);
+        col = mix(col, SEA, halo*.34*w); col = mix(col, CYAN, clamp((1.-smoothstep(.4,1.9,e))*(tail+wake),0.,1.)*w);
+        vec4 v = uStop[i]; if (v.w <= 0.) continue;
+        float q = length(vP-vec3(v.x,v.y,vP.z))/max(length(fwidth(vP)),1e-5)*1.25;
+        col = mix(col, SEA, (1.-right)*v.w*exp(-q*q*.0045/(v.z*v.z))*.55); col = mix(col, CYAN, (1.-right)*v.w*(1.-smoothstep(v.z*3.4,v.z*3.4+1.4,q)));
+      }
+      col = mix(col, ROCK*.55, (1.-smoothstep(.9,2.8,ff))*.94);
+    }
+    float hot = clamp(min(min(uDim.x,uDim.y),uDim.z)*2.,0.,1.);                                    // 1 when it is pointed at: its lines and beds lighter, both sides alike
+    col = col*(1.+mix(.30,.14,uNight)*hot) + vec3(.80,.90,1.)*ln*a*mix(.20,.05,uNight)*hot*in_*step(.03,below); col *= right > .5 ? mix(mix(.74,.84,uNight),1.,hot) : 1.;
+    float dim = uDim.w, fy = fwidth(y), fb = max(fwidth(below),1e-5);                              // before the branch: inside it they are undefined where the land meets the seabed, and draw a dashed line there
     if (vH > -.004) {                                                                              // the edge of the land
-      float cap = 1.-smoothstep(.030,.030+fwidth(y),below); vec3 c = mix(vec3(.80,.86,.92), vec3(.14,.26,.38), uNight)*mix(1.,.9,smoothstep(0.,.03,below));
+      float cap = 1.-smoothstep(.030,.030+fy,below); vec3 c = mix(vec3(.80,.86,.92), mix(mix(ARAH,ICE,.055), mix(ARAH,ICE,.45), 1.-smoothstep(.5,1.7,below/fb)), uNight)*mix(1.,.9,smoothstep(0.,.03,below));
       col = mix(col, c, cap); dim = mix(dim, uDim.x, cap);
     } else {                                                                                       // the edge of the seabed
-      float cap = 1.-smoothstep(.022,.022+fwidth(y),below), rim = 1.-smoothstep(.6,1.8,below/max(fwidth(below),1e-5)); vec3 c = mix(vec3(.05,.42,.62), vec3(.02,.22,.36), smoothstep(.05,.5,-vH));
-      c *= right > .5 ? .8 : 1.; col = mix(col, c, cap); col = mix(col, vec3(.35,.86,1.), rim*.75); dim = mix(dim, right > .5 && vP.z < ${CUT} ? uDim.y : uDim.z, cap);
+      float cap = 1.-smoothstep(.022,.022+fy,below), rim = (1.-smoothstep(.6,1.8,below/fb))*step(below,.03); vec3 c = mix(mix(vec3(.05,.42,.62),SAND1,uNight), mix(vec3(.02,.22,.36),SAND2,uNight), smoothstep(.05,.5,-vH));
+      c *= right > .5 ? .8 : 1.; col = mix(col, c, cap); col = mix(col, mix(vec3(.35,.86,1.),CYAN,uNight), rim*mix(.45,.55,uNight)); bool wet = right > .5 && vP.z < ${CUT}; if (!wet) col = mix(col, stepSea(col,uDim.z), cap); dim = mix(dim, wet ? uDim.y : 0., cap);
     }
     o = vec4(step_(col,dim),1.);
   }`);
@@ -486,20 +538,28 @@
     if (vD < .004 || vP.z > ${CUT}) discard;
     vec2 uv = vec2((vP.x-(${(X - SEA_W).toFixed(3)}))/${SEA_W.toFixed(3)}, (vP.z+${Z})/${SEA_D.toFixed(3)}); vec2 c = texture(uSonar, uv).rg;
     float t = uTime, off = smoothstep(.0,.5,vD);
-    vec3 col = mix(mix(vec3(.80,.925,.972), vec3(.615,.832,.955), off), mix(vec3(.055,.235,.37), vec3(.028,.135,.235), off), uNight);
+    vec3 col = mix(mix(vec3(.80,.925,.972), vec3(.615,.832,.955), off), mix(vec3(.018,.165,.370), vec3(.010,.080,.205), off), uNight);
     float w = sin(vP.x*46.+t*.9+sin(vP.z*21.+t*.6)*2.2)*sin(vP.z*63.-t*.8+sin(vP.x*17.)*1.8);
     col += mix(.035,.022,uNight)*smoothstep(.45,1.,w);
-    vec3 v = normalize(uEye-vP); col = mix(col, mix(vec3(.93,.98,1.), vec3(.10,.30,.46), uNight), .34*smoothstep(-.1,-1.05,vP.z));   // the far water takes the light of the sky
+    vec3 v = normalize(uEye-vP); col = mix(col, mix(vec3(.93,.98,1.), vec3(.045,.220,.480), uNight), .34*smoothstep(-.1,-1.05,vP.z));   // the far water takes the light of the sky
     float from = length(vP.xz-vec2(${SHIP.x.toFixed(3)},${SHIP.z.toFixed(3)})), in_ = smoothstep(0.,.18,uIn*1.05-from-.1), edge = smoothstep(.004,.07,vD);   // one sweep reveals the contours
-    col = mix(col, mix(vec3(.01,.42,.89), vec3(.31,.64,1.), uNight), c.r*mix(.46,.52,uNight)*in_*edge);
-    col = mix(col, mix(vec3(0.,.2,.56), vec3(0.,.80,1.), uNight), c.g*mix(.66,.80,uNight)*in_*edge);
+    col = mix(col, mix(vec3(.16,.48,.78), vec3(.34,.60,.84), uNight), c.r*mix(.30,.32,uNight)*in_*edge);
+    col = mix(col, mix(vec3(.14,.38,.66), vec3(.24,.66,.82), uNight), c.g*mix(.42,.48,uNight)*in_*edge);
     float px = max(fwidth(vP.x),1e-5)*1.3;
     float sweep = (1.-smoothstep(.8,2.2,abs(from-uIn*1.05+.1)/px))*smoothstep(1.7,.4,uIn);
     float q = length(vP.xz-uPing.xy), ring = 1.-smoothstep(.7,2.,abs(q-uPing.z*.46)/px), pulse = 1.-smoothstep(uPing.z*.11,uPing.z*.11+px*2.,q);
     vec3 sig = mix(vec3(.0,.42,.80), vec3(0.,.80,1.), uNight), aqua = mix(vec3(.0,.63,.56), vec3(.27,.84,.77), uNight);
     col = mix(col, sig, max(sweep*.8, ring*uPing.w*(1.-uPing.z)*.95)); col = mix(col, aqua, pulse*uPing.w*(1.-uPing.z)*.5);
+    if (uNight > .5) {                                                                             // its login page: #020A1C with a Sea Blue light in the middle, contours in Sea Blue and every fifth in Electric Cyan
+      vec2 m = vec2((vP.x-(${LAND_X.toFixed(3)}))/${(X - LAND_X).toFixed(3)}, uv.y);
+      col = mix(AIROV, SIGN, .30*clamp(1.-length((m-vec2(.1,1.1))/vec2(.9,.7))/.7,0.,1.)); col = mix(col, SEA, .18*clamp(1.-length((m-vec2(.60,.42))/vec2(.62,.62))/.8,0.,1.));
+      col = mix(col, SEA, .05*smoothstep(.45,1.,w));
+      col = mix(col, SEA, min(c.r*.37,.32)*in_*edge); col = mix(col, CYAN, min(c.g*.47,.42)*in_*edge);
+      col = mix(col, CYAN, max(max(sweep*.7, ring*uPing.w*(1.-uPing.z)*.9), .34*(1.-smoothstep(.5,1.9,(vP.z+${Z})/max(fwidth(vP.z),1e-5)))));   // the last: its far edge, or it would melt into the page
+      col = mix(col, CYAN, pulse*uPing.w*(1.-uPing.z)*.5);
+    }
     for (int i=0;i<3;i++) { vec2 d = vP.xz-uHulls[i].xy; float s = sin(uHulls[i].z), k = cos(uHulls[i].z); d = vec2(k*d.x-s*d.y, s*d.x+k*d.y)/uHulls[i].w; col *= 1.-.34*exp(-(d.x*d.x*34.+d.y*d.y*420.)); }
-    float a = mix(.92,.97,off), foam = (1.-smoothstep(.006,.02,vD)); col = mix(col, vec3(1.), foam*mix(.9,.45,uNight)); a = mix(a,1.,foam);
+    float a = mix(.92,.97,off), foam = (1.-smoothstep(.006,.02,vD)); a = mix(a, .985, uNight); col = mix(col, mix(vec3(1.),SEA,uNight), foam*mix(.9,.62,uNight)); a = mix(a,1.,foam);
     col = step_(col,uDim.y); o = vec4(col*a,a);
   }`);
   const pGlass = program(`
@@ -509,16 +569,19 @@
   void main(){
     if (vH > -.004) discard;
     float d = -vP.y, u = vR > .5 ? vP.z : vP.x;
-    vec3 top = mix(vec3(.60,.86,.96), vec3(.06,.33,.50), uNight), mid = mix(vec3(.13,.55,.78), vec3(.03,.22,.36), uNight), deep = vec3(.015,.19,.32);
+    vec3 top = mix(vec3(.60,.86,.96), vec3(.030,.265,.530), uNight), mid = mix(vec3(.13,.55,.78), vec3(.014,.155,.370), uNight), deep = vec3(.015,.19,.32);
     vec3 col = d < .2 ? mix(top, mid, smoothstep(0.,.2,d)) : mix(mid, deep, smoothstep(.2,.52,d));
     float ray = .5+.5*sin((u+d*.35)*17.+sin(u*6.+uTime*.22)*2.4+uTime*.12), ray2 = .5+.5*sin((u+d*.35)*41.-uTime*.17+sin(u*9.)*2.);
     col += vec3(.10,.20,.22)*pow(ray,3.)*pow(ray2,1.5)*(1.-smoothstep(0.,.42,d))*.9;                 // light from the surface
     col *= vR > .5 ? .80 : 1.;
+    if (uNight > .5) {                                                                             // .brand-depth on its login page: Signature Blue rising from the floor, darker towards the surface
+      col = mix(AIROV, SIGN, mix(.10,.46,smoothstep(0.,.55,d))); col = mix(col, SEA, .22*pow(ray,3.)*pow(ray2,1.5)*(1.-smoothstep(0.,.42,d))); col *= vR > .5 ? .86 : 1.;
+    }
     float a = mix(.60,.86,smoothstep(.02,.45,d)), rim = 1.-smoothstep(.5,1.9,d/max(fwidth(d),1e-5)); if (vR > .5) a = mix(a,1.,.55);
     vec2 g = floor(vec2(u,d+uTime*.006)*vec2(34.)); float fl = hash(g); vec2 s = fract(vec2(u,d+uTime*.006)*34.)-.5-(vec2(hash(g+3.),hash(g+7.))-.5)*.7;
-    col += vec3(.7,.9,1.)*.5*step(.82,fl)*(1.-smoothstep(.03,.085,length(s)));                       // marine snow
-    col = mix(col, vec3(1.), rim*mix(.95,.55,uNight)); a = mix(a,1.,rim*.9);
-    float side = vR > .5 ? 0. : 1.-smoothstep(.4,1.6,(${X.toFixed(3)}-vP.x)/max(fwidth(vP.x),1e-5)); col = mix(col, vec3(.8,.95,1.), side*.45);
+    col += mix(vec3(.7,.9,1.)*.5, CREST*.32, uNight)*step(.82,fl)*(1.-smoothstep(.03,.085,length(s)));                       // marine snow
+    col = mix(col, mix(vec3(1.),CYAN,uNight), rim*mix(.65,.42,uNight)); a = mix(a,1.,rim*.9);
+    float side = vR > .5 ? 0. : 1.-smoothstep(.4,1.6,(${X.toFixed(3)}-vP.x)/max(fwidth(vP.x),1e-5)); col = mix(col, mix(vec3(.8,.95,1.),CYAN,uNight), side*.28);
     col = step_(col,uDim.y); o = vec4(col*a,a);
   }`);
 
@@ -533,36 +596,46 @@
     vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; float dif = max(dot(n,normalize(L)),0.), k = vC.a; vec3 c = vC.rgb;
     float sh = mix(.5,1.,lit(vP+n*.003)), l = clamp(dif*.95+.08,0.,1.)*sh;
     vec3 w = vE/max(fwidth(vE),vec3(1e-5)); float edge = 1.-smoothstep(.35,1.35,min(w.x,min(w.y,w.z)));
-    if (k > 2.5) { if (uNight > .5 && c.b > .8 && c.r < .1) c = vec3(0.,.78,1.); }
-    else if (k > 1.5) c = mix(mix(vec3(.55,.68,.83), vec3(.80,.88,.95), l), mix(vec3(.09,.20,.30), vec3(.17,.34,.47), l), uNight);
+    if (k > 2.5) { if (uNight > .5 && c.b > .8 && c.r < .1) c = CYAN; }
+    else if (k > 1.5) c = mix(mix(vec3(.55,.68,.83), vec3(.80,.88,.95), l), mix(mix(ARAH,ICE,.09), mix(ARAH,ICE,.20), l), uNight);
     else if (k > .5) {                                                                              // ARAH's buildings: paper white by day, dark with drawn edges at night
-      bool pitch = c.r < .1; float up = smoothstep(.5,.9,n.y), foot = smoothstep(0.,.016,vL.y);
-      vec3 day = mix(vec3(.70,.785,.895), vec3(1.), smoothstep(.02,.70,l)), night = mix(vec3(.055,.125,.195), vec3(.155,.285,.40), smoothstep(.02,.85,l));
-      day *= mix(.86,1.,foot); c = pitch ? mix(vec3(.55,.80,.96), vec3(.02,.40,.62), uNight) : mix(day, night, uNight);
-      c = mix(c, mix(vec3(0.,.2,.56), vec3(.78,.90,1.), uNight), edge*mix(.17,.34,uNight));
+      bool pitch = c.r < .1, way = c.b < .7; float up = smoothstep(.5,.9,n.y), foot = smoothstep(0.,.016,vL.y);
+      vec3 day = mix(vec3(.70,.785,.895), vec3(1.), smoothstep(.02,.70,l)), night = mix(ARAH, ICE, (way ? .012 : mix(.020,.075,up))+.030*smoothstep(.02,.85,l));
+      day *= mix(.86,1.,foot); c = pitch ? mix(vec3(.55,.80,.96), mix(ARAH,ICE,.10), uNight) : mix(day, night, uNight);
+      c = mix(c, mix(vec3(0.,.2,.56), ICE, uNight), edge*mix(.10, way ? .50 : .19, uNight));
       if (up < .5 && !pitch) { vec2 g = vec2((vL.x+vL.z)*210., vL.y*150.); vec2 f = fract(g); float win = step(.3,f.x)*step(.42,f.y)*step(.022,vL.y), on = hash(floor(g)+floor(vP.xz*30.));
-        c = mix(c, mix(vec3(.45,.60,.80), vec3(.12,.74,.96), uNight), win*mix(.20, step(.62,on)*.85, uNight)*smoothstep(1.2,.5,max(fwidth(g.x),fwidth(g.y)))); }
-    } else { c *= mix(vec3(.55,.63,.76), vec3(1.05), l); c = mix(c, c*vec3(.62,.72,.86), uNight*.75); c = mix(c, c*.6, edge*.35); }
+        c = mix(c, mix(vec3(.45,.60,.80), ICE, uNight), win*mix(.20, way ? 0. : step(.62,on)*.17, uNight)*smoothstep(1.2,.5,max(fwidth(g.x),fwidth(g.y)))); }
+    } else if (uNight > .5) {                                                                       // what stands on the quay and sails, as in ARAH's harbour: dark, drawn in ice white, a Sea Blue hull; AIROV's vehicle in Electric Cyan
+      bool blue = c.b-c.r > .5, amber = c.r-c.b > .5, sky = blue && c.g > .7; float up = smoothstep(.5,.9,n.y);
+      if (k > .01) c = mix(ARAH, ICE, 2.*k*mix(.72,1.,l));
+      else if (sky || amber) c = CYAN*mix(.62,1.,l);
+      else if (blue) c = (c.g > .3 ? SEA : SIGN)*mix(.62,1.,l);
+      else c = mix(ARAH, ICE, mix(mix(.10,.16,l), .24, up)*(c.r < .3 ? .4 : 1.));
+      c = mix(c, ICE, edge*.40);
+    } else { c *= mix(vec3(.55,.63,.76), vec3(1.05), l); c = mix(c, c*.6, edge*.2); }
     float under = smoothstep(0.,-.35,vP.y); c = mix(c, c*vec3(.45,.78,.95)+vec3(0.,.05,.09), under*.7);
     float dim = uPart < .5 ? uDim.x : uDim.y; o = vec4(step_(c,dim),1.);
   }`);
   const pLight = program(`
   layout(location=0) in vec4 p; out float vA; uniform vec4 uAt;
   void main(){ vA = p.w; gl_Position = uM*vec4(p.xyz+uAt.xyz,1.); }`, `
-  in float vA; out vec4 o; uniform float uA; void main(){ float a = vA*vA*uA*(1.-uDim.y); o = vec4(vec3(.85,1.,.98)*a,a*.6); }`);
+  in float vA; out vec4 o; uniform float uA; void main(){ float a = vA*vA*uA*(1.-uDim.y)*(1.-fade(uDim.y)); o = vec4(mix(vec3(.85,1.,.98),CYAN,uNight)*a,a*.6); }`);
   const pRoute = program(`
   layout(location=0) in vec4 p; out float vS; void main(){ vS = p.w; gl_Position = uM*vec4(p.xyz,1.); }`, `
   in float vS; out vec4 o; uniform vec4 uRoute; uniform float uA;                                      // drawn to, arrow at, strength of the line, of the trail
   void main(){
     if (vS > uRoute.x) discard; float b = uRoute.y-vS, tail = b < 0. ? 0. : pow(clamp(1.-b/.22,0.,1.),1.5);
-    vec3 c = mix(vec3(.01,.42,.89), vec3(0.,.78,1.), uNight); c = mix(c, vec3(1.), tail*.25*uRoute.w);
-    float a = max(uRoute.z*.92, tail*uRoute.w)*uA*(1.-uDim.x*.8); o = vec4(c*a,a); }`);
+    vec3 c = mix(vec3(.01,.42,.89), CYAN, uNight); c = mix(c, vec3(1.), tail*mix(.25,0.,uNight)*uRoute.w);
+    float a = max(uRoute.z*.75, tail*uRoute.w)*uA*(1.-uDim.x*.8)*(1.-fade(uDim.x)); o = vec4(c*a,a); }`);
   const pDots = program(`
   layout(location=0) in vec4 p; uniform float uSize; out float vA; void main(){ gl_Position = uM*vec4(p.xyz,1.); gl_PointSize = uSize; vA = p.w; }`, `
-  in float vA; out vec4 o; void main(){ float r = length(gl_PointCoord-.5); float a = (1.-smoothstep(.32,.5,r))*vA*(1.-uDim.x*.85)*smoothstep(1.4,2.4,uIn); o = vec4(mix(vec3(0.,.24,.66), vec3(.86,.96,1.), uNight)*a,a); }`);
+  in float vA; out vec4 o; void main(){ float r = length(gl_PointCoord-.5); float a = (1.-smoothstep(.32,.5,r))*vA*(1.-uDim.x*.85)*(1.-fade(uDim.x))*smoothstep(1.4,2.4,uIn); o = vec4(mix(SIGN, ICE, uNight)*a,a); }`);   // .traffic on ARAH's login page: --roads-line
   const pFloor = program(`
   layout(location=0) in vec2 p; out vec2 vP; void main(){ vP = p; gl_Position = uM*vec4(p.x,${(FLOOR - 0.03).toFixed(2)},p.y,1.); }`, `
-  in vec2 vP; out vec4 o; void main(){ vec2 d = max(abs(vP)-vec2(${X},${Z})+.10,0.); float a = exp(-length(d)*6.5)*mix(.34,.5,uNight)*(1.-smoothstep(.45,.7,length(d))); o = vec4(mix(vec3(.05,.16,.30), vec3(0.,.02,.05), uNight)*a,a); }`);
+  in vec2 vP; out vec4 o; float away(vec2 p){ return length(max(abs(p)-vec2(${X},${Z})+.10,0.)); }
+  void main(){                                                                                     // the shadow of the whole block: dark where it stands, and a wide soft one that falls to the front and right
+    float near = away(vP), wide = away(vP-vec2(.10,.07)), a = exp(-near*11.)*mix(.19,.42,uNight) + exp(-wide*wide*9.)*mix(.11,.34,uNight);
+    a *= 1.-smoothstep(.35,.80,wide); o = vec4(mix(vec3(.035,.115,.255), vec3(0.,.012,.035), uNight)*a,a); }`);
   const pShadow = program(`layout(location=0) in vec3 p; uniform vec4 uAt; void main(){ float s = sin(uAt.w), k = cos(uAt.w); gl_Position = uS*vec4(mat3(k,0.,-s, 0.,1.,0., s,0.,k)*p+uAt.xyz,1.); }`, `out vec4 o; void main(){ o = vec4(1.); }`);
 
   const mesh = (data, layout, index, usage = gl.STATIC_DRAW) => {
@@ -577,8 +650,8 @@
   const draw = (m, mode = gl.TRIANGLES) => { gl.bindVertexArray(m.vao); if (m.index) gl.drawElements(mode, m.n, gl.UNSIGNED_INT, 0); else gl.drawArrays(mode, 0, m.n); };
   const SOLID = [3, 3, 4, 4];
   const mGround = mesh(ground, [3, 3], gi), mSides = mesh(sides, [4, 1]), mGlass = mesh(glass, [4, 1]);
-  const [mTown, mSea, mShip, mCargo, mRov, mTether, mArrow, mCar] = [town, sea, ship, cargo, rov, tether, arrow, car].map((s) => mesh(s.v, SOLID));
-  const mRoute = mesh(route, [4]), mCone = mesh(cone, [4]), e = 0.75, mFloor = mesh([-X - e, Z + e, X + e, Z + e, X + e, -Z - e, -X - e, Z + e, X + e, -Z - e, -X - e, -Z - e], [2]);
+  const [mTown, mSea, mShip, mCargo, mRov, mTether, mArrow] = [town, sea, ship, cargo, rov, tether, arrow].map((s) => mesh(s.v, SOLID));
+  const mRoute = mesh(route, [4]), mCone = mesh(cone, [4]), e = 1.7, mFloor = mesh([-X - e, Z + e, X + e, Z + e, X + e, -Z - e, -X - e, Z + e, X + e, -Z - e, -X - e, -Z - e], [2]);
 
   /* The shade, once: the block seen from the sun */
   const SUN = new Float32Array(16);
@@ -600,18 +673,20 @@
   }
 
   /* ── 5 The view ───────────────────────────────────────────────────────────
-     yaw, pitch   where the camera stands, in degrees
-     at           the point it looks at;  fit: how much of the world, in units, fills the picture */
-  const VIEW = { yaw: 30, pitch: 31, at: [0.03, -0.40, 0], fit: 2.24 };
+     VIEW   where the camera stands, in degrees (yaw, pitch), and how far off (dist). The page loads with it, and the
+            block turns back to it when you let go
+     SHAPE  the outline of the block in that view, in units: its width and height, and where the middle of the world
+            falls in it, from its left and its top. With it frame() can place the block exactly */
+  const VIEW = { yaw: 30, pitch: 31, dist: 11.24 }, SHAPE = { w: 3.962, h: 3.062, x: 1.993, y: 1.034 };
   const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
-  /* box: where the picture goes in a w × h canvas, as {cx, cy, w, h} in pixels */
+  /* box: where the middle of the world falls in a w × h canvas, and how many pixels one unit takes there: {cx, cy, unit} */
   function camera(v, w, h, box) {
-    const tan = Math.tan((9.5 * Math.PI) / 180), dist = (v.fit * h) / (Math.min(box.w, box.h * 1.34) * tan);
+    const { dist } = v, tan = h / (2 * dist * box.unit);
     const y = (v.yaw * Math.PI) / 180, p = (v.pitch * Math.PI) / 180, f = [Math.cos(p) * Math.sin(y), Math.sin(p), Math.cos(p) * Math.cos(y)];
-    const eye = v.at.map((q, i) => q + f[i] * dist), s = [Math.cos(y), 0, -Math.sin(y)], u = [f[1] * s[2] - f[2] * s[1], f[2] * s[0] - f[0] * s[2], f[0] * s[1] - f[1] * s[0]];
+    const eye = f.map((q) => q * dist), s = [Math.cos(y), 0, -Math.sin(y)], u = [f[1] * s[2] - f[2] * s[1], f[2] * s[0] - f[0] * s[2], f[0] * s[1] - f[1] * s[0]];
     const dot = (a) => -(a[0] * eye[0] + a[1] * eye[1] + a[2] * eye[2]);
     const view = [s[0], u[0], f[0], 0, s[1], u[1], f[1], 0, s[2], u[2], f[2], 0, dot(s), dot(u), dot(f), 1];
-    const near = Math.max(0.1, dist - 3.4), far = dist + 5, ox = (box.cx / w) * 2 - 1, oy = 1 - (box.cy / h) * 2;
+    const near = dist - 3.4, far = dist + 6, ox = (box.cx / w) * 2 - 1, oy = 1 - (box.cy / h) * 2;
     return { eye, M: mul([h / w / tan, 0, 0, 0, 0, 1 / tan, 0, 0, -ox, -oy, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0], view) };
   }
 
@@ -619,19 +694,18 @@
      Each keeps the rhythm of its login page. S is the state of one moment. */
   const S = { dim: [0, 0, 0, 0], want: [0, 0, 0, 0] };
 
-  // ARAH: traffic both ways on the main roads, each keeping left; the train; and the route, plotted, driven, then again
+  // ARAH: a few cars both ways on the main roads, each keeping left; and the route, plotted, driven, then again
   const traffic = [], TRAFFIC = plan.traffic.map(({ p, n, w }) => ({ l: measure(p.map(toWorld)), n, w: w / 1000 }));
-  for (const { l, n, w } of TRAFFIC) for (let i = 0; i < n * 2; i++) traffic.push({ l, d: rnd() * l.total, dir: i % 2 ? -1 : 1, v: 0.022 + rnd() * 0.02, side: w });
+  for (const { l, n, w } of TRAFFIC) for (let i = 0; i < Math.ceil(n / 3); i++) traffic.push({ l, d: rnd() * l.total, dir: i % 2 ? -1 : 1, v: 0.022 + rnd() * 0.02, side: w });
   const dots = new Float32Array(traffic.length * 4), mDots = mesh(dots, [4], null, gl.DYNAMIC_DRAW);
   function moveTraffic(dt) {
     traffic.forEach((c, i) => {
       c.d = (c.d + c.dir * c.v * dt + c.l.total) % c.l.total;
       const p = along(c.l, c.d), x = p.x + p.uz * c.dir * c.side, z = p.z - p.ux * c.dir * c.side, ok = onLand([x, z], 0.01);
-      dots.set([x, ok ? height(x, z) + (c.side > 0.008 ? 0.024 : 0.014) : -9, z, ok ? 0.9 : 0], i * 4);
+      dots.set([x, ok ? height(x, z) + (c.side > 0.008 ? 0.024 : 0.014) : -9, z, ok ? 0.6 : 0], i * 4);
     });
     gl.bindBuffer(gl.ARRAY_BUFFER, mDots.buffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dots);
   }
-  const RAIL = measure(plan.rail.map(toWorld));
   function routeAt(t) {                              // seconds: 1.6 to plot, 6.4 to drive, a pause at the end
     const u = t % 11, driven = inOut((u - 2) / 6.4), out = 1 - smooth(9.6, 10.8, u);
     return { to: inOut(u / 1.6), at: driven, line: (1 - 0.35 * smooth(2, 5, u)) * out, trail: smooth(2, 2.3, u) * (1 - smooth(8.4, 9.2, u)), arrow: smooth(1.7, 2, u) * (1 - smooth(8.3, 8.7, u)) };
@@ -649,34 +723,23 @@
   const CONTACTS = [FLEET[0], FLEET[1], FLEET[0], FLEET[2], { x: PLAT[0], z: PLAT[1] }];
   const pingAt = (t) => { const i = Math.floor(t / 1.9), u = (t - i * 1.9) / 1.5, c = CONTACTS[i % CONTACTS.length]; return [c.x, c.z, 1 - (1 - clamp(u)) ** 2.2, u < 1 ? 1 : 0]; };
 
-  // Smart GeoRisk: a light runs in along a line of the relief, slows to a stop, climbs to the seabed, and what will
-  // stand there draws itself (six of the login page's structures; see BUILDS in scene-sgr.js). rock(): where line n lies at x
+  // Smart GeoRisk: a light runs in along a line of the relief, slows to a stop, and the dot where it stopped blinks
+  // before it fades. rock(): where line n lies at x
   const fold = (u) => 0.15 * bell(u + 0.92, 0.4) + 0.11 * bell(u - 1.02, 0.36) + 0.042 * Math.sin(u * 2.3 + 0.7) + 0.016 * Math.sin(u * 5.9 + 1.9) + 0.008 * Math.sin(u * 12.7);
   const thrown = (u, y) => (u > -0.3 + (y + 0.6) * 0.42 ? 0.062 : 0) + (u > 0.56 - (y + 0.6) * 0.34 ? -0.05 : 0);
   function rock(n, u) { const l = -(Math.exp(n / 27) - 1.06) / 2.1, f = l + fold(u) * (0.45 + 0.75 * smooth(0, -0.75, l)); let y = f; for (let i = 0; i < 3; i++) y = f + thrown(u, y); return y; }
-  const BUILDS = [
-    'M-9 0L-6-18M9 0L6-18M-8.2-5L6.8-13M8.2-5L-6.8-13M-11-18H11M-9-18V-23H5V-18M7-18L8.5-32L10-18M7.6-24H9.4M-9-23L-16-28',
-    'M-3 0H3M0 0V-30M0-30V-42M0-30L10.4-24M0-30L-10.4-24M-1.4-30A1.4 1.4 0 1 0 1.4-30A1.4 1.4 0 1 0-1.4-30',
-    'M-12 0V-38M12 0V-38M-16-20H16L13-26H-13ZM-5-26L-2-39L1-26M-4-30.5H0M7-26V-29H15',
-    'M-10 0H10M-8 0V-4H8V0M-3-4V-16H3V-4M-3-8H-8M-8-10V-6M3-12H8M8-14V-10M-4-16H4M-2-16V-19H2V-16',
-    'M-11 0L0-26L11 0M3 0L0-26M-6.3-11.5H6.3M-3-26H3V-30H-3ZM0-30V7',
-    'M-24-1.5H24M-24 1.5H24M-6-1.5V-8H6V-1.5M0-8V-10M-3-13A3 3 0 1 0 3-13A3 3 0 1 0-3-13',
-  ];
-  const SITES = [0.36, 1.44, 0.62, 1.16, 0.46, 1.5, 0.74], RUN = 2.9, CLIMB = 0.7, STAND = 3.2, EVERY = 3.6, SPAN = RUN + CLIMB + STAND;
-  const svg = (tag, attrs) => { const el = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; };
-  const buildLayer = svg('svg', { class: 'block-builds', 'aria-hidden': 'true' }), builds = [0, 1, 2].map(() => buildLayer.appendChild(svg('path', { pathLength: 1 })));
+  const SITES = [0.52, 1.38, -0.12, 1.02, 0.3, 1.5, 0.74], RUN = 3.4, BLINK = 2.8, EVERY = 5.2, SPAN = RUN + BLINK;
   function runsAt(t) {
-    const run = [], rise = [], stand = [];
+    const run = [], stop = [];
     for (let k = 0; k < 3; k++) {
       const i = Math.floor(t / EVERY) - k, u = t - i * EVERY;
-      if (i < 0 || u > SPAN) { run.push(0, 0, 0, 0); rise.push(0, 0, 0, 0); stand.push(null); continue; }
-      const site = SITES[i % SITES.length], n = [24, 27, 22, 25, 28, 23, 26][i % 7], top = height(site, Z) - 0.004, y = rock(n, site);
-      const head = lerp(-X - 0.1, site, 1 - (1 - clamp(u / RUN)) ** 2.2), gone = 1 - smooth(SPAN - 0.7, SPAN, u), len = 0.8 * (1 - inOut((u - RUN * 0.8) / (RUN * 0.4)));
-      run.push(n, head, Math.max(len, 0.001), smooth(0, 0.4, u) * (1 - smooth(RUN + CLIMB, SPAN - 0.6, u)));
-      rise.push(site, y, lerp(y, top, inOut((u - RUN * 0.86) / CLIMB)), smooth(RUN * 0.82, RUN * 0.9, u) * gone);
-      stand.push({ x: site, y: top, d: BUILDS[i % BUILDS.length], drawn: 1 - (1 - clamp((u - RUN * 0.86 - CLIMB) / 1.1)) ** 3, a: gone });
+      if (i < 0 || u > SPAN) { run.push(0, 0, 0, 0); stop.push(0, 0, 1, 0); continue; }
+      const site = SITES[i % SITES.length], n = [24, 27, 22, 25, 28, 23, 26][i % 7], ends = RUN * 0.86, beat = Math.max(0, u - ends) / 0.7;   // beat: one blink
+      const head = lerp(-X - 0.1, site, 1 - (1 - clamp(u / RUN)) ** 2.2), len = 0.8 * (1 - inOut((u - RUN * 0.8) / (RUN * 0.4)));
+      run.push(n, head, Math.max(len, 0.001), smooth(0, 0.4, u) * (1 - smooth(RUN * 0.9, RUN + 0.7, u)));
+      stop.push(site, rock(n, site), 1 + 0.25 * Math.cos(beat * 6.2832), smooth(ends - 0.2, ends, u) * (1 - smooth(SPAN - 0.5, SPAN, u)) * (still ? 1 : 0.56 + 0.44 * Math.cos(beat * 6.2832)));
     }
-    return { run, rise, stand };
+    return { run, stop };
   }
 
   /* The links: where each symbol stands, and how high above it. The hanging lengths are in pixels at a picture 860px wide. */
@@ -688,36 +751,43 @@
     sgr: { at: () => [-0.92, rock(28, -0.92), Z], stem: 46 },
   };
   const marks = [...marksBox.querySelectorAll('[data-mark]')].map((el, i) => ({ el, i, ...MARKS[el.dataset.mark] }));
+  let hot = -1;                                      // the depth that is pointed at, or whose symbol has the keyboard
+  function point(i) {
+    if (hot === i) return;
+    hot = i; dirty = true;
+    S.want = S.want.map((_, k) => (i >= 0 && k !== i ? (i === 3 && k === 2 ? 1 : 0.7) : 0));
+    marks.forEach((m) => m.el.classList.toggle('is-hot', m.i === i)); marksBox.classList.toggle('is-picking', i >= 0);   // styles.css lifts the one and lowers the rest
+  }
   marks.forEach(({ el, i }) => {
-    const only = (on) => { S.want = S.want.map((_, k) => (on && k !== i ? 1 : 0)); dirty = true; };
-    el.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') only(true); }); el.addEventListener('pointerleave', () => only(el.matches(':focus-visible')));
-    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) only(true); }); el.addEventListener('blur', () => only(false));
+    el.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') point(i); });
+    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) point(i); }); el.addEventListener('blur', () => point(-1));
   });
 
   /* ── 7 The loop ───────────────────────────────────────────────────────── */
-  let quality = 2, dirty = true, pointer = 0, lean = 0, place = null, seen = { stage: false, shot: false }, last = 0, clock = 0, slow = 0, parity = 0;
+  const turn = { yaw: 0, pitch: 0 }, wantTurn = { yaw: 0, pitch: 0 };   // how far it has been dragged, in degrees
+  let grip = null, lastView = null, mouse = null;    // mouse: where it rests, so the depth under it is found again as the block turns
+  const heading = compass?.querySelector('.compass-heading');
+  let quality = 2, dirty = true, place = null, seen = { stage: false, shot: false }, last = 0, clock = 0, slow = 0, parity = 0;
   function render(v, w, h, box, t) {
     const dpr = Math.min(devicePixelRatio || 1, quality, Math.sqrt(7.5e6 / (w * h))), W = Math.round(w * dpr), H = Math.round(h * dpr);
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-    const { M, eye } = camera(v, w, h, box), night = root.dataset.colorMode === 'dark' ? 1 : 0, page = night ? [0.063, 0.145, 0.227] : [0.957, 0.973, 0.98];
+    const { M, eye } = camera(v, w, h, box), night = root.dataset.colorMode === 'dark' ? 1 : 0, page = night ? [0.008, 0.039, 0.110] : [0.957, 0.973, 0.98];
     const { forms, kinds } = formsAt(t), runs = runsAt(t), r = routeAt(t);
     gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const use = (g) => {
       gl.useProgram(g.p); const { at } = g, f = (k, x) => { if (at[k]) gl.uniform1f(at[k], x); };
       gl.uniformMatrix4fv(at.uM, false, M); if (at.uS) gl.uniformMatrix4fv(at.uS, false, SUN);
-      f('uNight', night); f('uTime', t); f('uIn', still ? 99 : clock); f('uGrow', 0); f('uPart', 0); f('uA', 1); f('uSize', 3.1 * dpr * clamp(box.w / 860, 0.75, 1.3));
+      f('uNight', night); f('uTime', t); f('uIn', still ? 99 : clock); f('uGrow', 0); f('uPart', 0); f('uA', 1); f('uSize', 3.1 * dpr * clamp(box.unit / 192, 0.75, 1.4));
       if (at.uPage) gl.uniform3fv(at.uPage, page); if (at.uEye) gl.uniform3fv(at.uEye, eye); if (at.uDim) gl.uniform4fv(at.uDim, S.dim);
       if (at.uForm) gl.uniform4fv(at.uForm, forms); if (at.uKind) gl.uniform4fv(at.uKind, kinds);
       return at;
     };
     let at = use(pFloor); gl.depthMask(false); draw(mFloor); gl.depthMask(true);
     use(pGround); draw(mGround);
-    at = use(pSides); gl.uniform4fv(at.uRun, runs.run); gl.uniform4fv(at.uRise, runs.rise); draw(mSides);
+    at = use(pSides); gl.uniform4fv(at.uRun, runs.run); gl.uniform4fv(at.uStop, runs.stop); draw(mSides);
     at = use(pSolid); const put = (m, x = 0, y = 0, z = 0, turn = 0) => { gl.uniform4f(at.uAt, x, y, z, turn); draw(m); };
     gl.uniform1f(at.uGrow, 1); put(mTown); gl.uniform1f(at.uGrow, 0);
-    const len = 0.13, trip = (t * 0.085) % (2 * (RAIL.total + len)), d0 = trip > RAIL.total + len ? 2 * (RAIL.total + len) - trip : trip;
-    for (let i = 0; i < 4; i++) { const p = along(RAIL, d0 - i * 0.03), d = d0 - i * 0.03; if (d > 0 && d < RAIL.total && onLand([p.x, p.z], 0.02)) put(mCar, p.x, height(p.x, p.z) + 0.012, p.z, Math.atan2(-p.uz, p.ux)); }
     if (r.arrow > 0.02) { const a = along(ROUTE, r.at * ROUTE.total - 0.018), b = along(ROUTE, r.at * ROUTE.total + 0.018), c = along(ROUTE, r.at * ROUTE.total), k = Math.atan2(-(b.z - a.z || c.uz), b.x - a.x || c.ux); gl.disable(gl.DEPTH_TEST); put(mArrow, c.x, height(c.x, c.z) + 0.018, c.z, k); gl.enable(gl.DEPTH_TEST); }
     gl.uniform1f(at.uPart, 1); put(mSea);
     const bob = (i) => Math.sin(t * 1.1 + i * 2) * 0.003;
@@ -731,15 +801,35 @@
     at = use(pLight); gl.uniform4f(at.uAt, rx, ry, ROV[2], 0); gl.uniform1f(at.uA, night ? 0.34 : 0.46); draw(mCone);
     gl.depthMask(true); gl.bindVertexArray(null);
 
-    // The links and the structures, on top
+    // The links, on top, and the compass
     const to = (p) => { const q = [0, 1, 3].map((k) => M[k] * p[0] + M[4 + k] * p[1] + M[8 + k] * p[2] + M[12 + k]); return [((q[0] / q[2] + 1) / 2) * w, ((1 - q[1] / q[2]) / 2) * h]; };
-    const k = clamp(box.w / 860, 0.5, 1.35);
+    const k = clamp(box.unit / 176, 0.5, 1.6);
     for (const m of marks) { const [x, y] = to(m.at(forms)); m.el.style.setProperty('--at-x', `${x.toFixed(1)}px`); m.el.style.setProperty('--at-y', `${y.toFixed(1)}px`); m.el.style.setProperty('--stem', `${(m.stem * k).toFixed(1)}px`); }
-    runs.stand.forEach((b, i) => {
-      const el = builds[i]; if (!b || b.drawn <= 0) { el.style.opacity = 0; return; }
-      const [x, y] = to([b.x, b.y, Z]); if (el.dataset.d !== b.d) { el.setAttribute('d', b.d); el.dataset.d = b.d; }
-      el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(1.25 * k).toFixed(3)})`); el.style.strokeDashoffset = (1 - b.drawn).toFixed(3); el.style.opacity = (b.a * (1 - 0.8 * S.dim[3])).toFixed(3);
-    });
+    if (compass) {                                   // north is away from you at yaw 0, so on the dial it stands yaw degrees round
+      compass.style.setProperty('--north', `${v.yaw.toFixed(2)}deg`);
+      const way = (360 - Math.round(v.yaw)) % 360, text = `${String(way).padStart(3, '0')}° ${['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(way / 45) % 8]}`;
+      if (heading && heading.textContent !== text) heading.textContent = text;
+    }
+    lastView = { eye, v, box };
+  }
+
+  /* Which depth is under a point of the page: a ray from the eye through it, followed until it is in the water or the
+     ground. 0 the land, 1 the water, 2 the seabed, 3 the ground on a cut side, -1 none */
+  function depthAt(px, py) {
+    if (!lastView || !place) return -1;
+    const { eye, v, box } = lastView, r = place.getBoundingClientRect(), a = (px - r.left - box.cx) / box.unit / v.dist, b = (box.cy - (py - r.top)) / box.unit / v.dist;
+    const y = (v.yaw * Math.PI) / 180, p = (v.pitch * Math.PI) / 180, f = [Math.cos(p) * Math.sin(y), Math.sin(p), Math.cos(p) * Math.cos(y)], s = [Math.cos(y), 0, -Math.sin(y)];
+    const u = [f[1] * s[2] - f[2] * s[1], f[2] * s[0] - f[0] * s[2], f[0] * s[1] - f[1] * s[0]], d = [0, 1, 2].map((i) => a * s[i] + b * u[i] - f[i]);
+    let out = true;
+    for (let t = v.dist - 2.6; t < v.dist + 2.6; t += 0.012) {
+      const x = eye[0] + d[0] * t, h = eye[1] + d[1] * t, z = eye[2] + d[2] * t;
+      if (Math.abs(x) > X || Math.abs(z) > Z || h < FLOOR) { out = true; continue; }
+      const g = height(x, z), sea = x > coast(z);
+      if (h < g + (sea ? 0 : 0.02)) return out && h < g - 0.03 ? 3 : sea ? 2 : 0;
+      if (sea && z < CUT && h < 0.03) return 1;
+      out = false;
+    }
+    return -1;
   }
 
   function frame(ms) {
@@ -747,27 +837,106 @@
     const now = wide.matches ? stage : shot;
     if (document.hidden || !seen[now === stage ? 'stage' : 'shot'] || (still && !dirty)) { last = 0; return; }
     const gap = last ? ms - last : 16; last = ms;
-    if (place !== now) { place = now; now.append(canvas, buildLayer, marksBox); }
+    if (place !== now) { place = now; now.append(canvas, marksBox); if (tools) now.append(tools); }
     const w = now.clientWidth, h = now.clientHeight; if (!w || !h) return;
     // On a slow machine: fewer pixels first, then half the frames
     slow = gap < 200 ? slow * 0.95 + gap * 0.05 : slow; if (slow > 26 && quality > 1 && clock > 3) { quality = Math.max(1, quality - 0.25); slow = 16; }
     if (quality <= 1 && slow > 30 && !dirty && parity++ % 2) return;
     const dt = Math.min(0.05, gap / 1000); if (!still) clock += dt;
-    lean = still ? 0 : lerp(lean, pointer, 0.05); S.dim = S.dim.map((d, i) => (still ? S.want[i] : lerp(d, S.want[i], 1 - Math.exp(-dt * 7))));
+    for (const a of ['yaw', 'pitch']) turn[a] = still ? wantTurn[a] : lerp(turn[a], wantTurn[a], 1 - Math.exp(-dt * (grip ? 12 : 4.2)));   // it follows the hand at once, and turns back slowly
+    const view = { ...VIEW, yaw: VIEW.yaw + turn.yaw, pitch: VIEW.pitch + turn.pitch };
+    S.dim = S.dim.map((d, i) => (still ? S.want[i] : lerp(d, S.want[i], 1 - Math.exp(-dt * 7))));
     moveTraffic(still ? 0 : dt);
     const t = still ? 5.6 : Math.max(0, clock - 1.6);                          // the first route starts when the town stands
     if (now === stage) {
-      const text = Math.max(w * 0.36, lead.getBoundingClientRect().right - stage.getBoundingClientRect().left);   // the words have the left part
-      render({ ...VIEW, yaw: VIEW.yaw + lean * 9, pitch: VIEW.pitch }, w, h, { cx: text + (w - text) / 2 + 4, cy: h * 0.485, w: w - text + 26, h: h * 0.9 }, t);
-    } else render(VIEW, w, h, { cx: w / 2, cy: h * 0.475, w: w * 0.98, h: h * 0.94 }, t);
+      // Right of the words, as big as fits: its top just under the header, and its foot over the bottom edge of the hero
+      const page = root.clientWidth, off = stage.offsetLeft, from = words() + 20, tall = Math.max(innerHeight - hero.offsetTop, 480), room = page - from - 14;
+      const unit = Math.min((Math.min(page - Math.max(page * 0.36, from - 20) + 26, tall * 1.206)) / 4.48, room / SHAPE.w), W = SHAPE.w * unit, H = SHAPE.h * unit;
+      const left = from + (room - W) / 2 - off, top = Math.max(6, hero.clientHeight - 0.88 * H) - stage.offsetTop;
+      render(view, w, h, { cx: left + SHAPE.x * unit, cy: top + SHAPE.y * unit, unit }, t);
+    } else {
+      const unit = Math.min((w * 0.985) / SHAPE.w, (h * 0.8) / SHAPE.h);
+      render(view, w, h, { cx: (w - SHAPE.w * unit) / 2 + SHAPE.x * unit, cy: h * 0.015 + SHAPE.y * unit, unit }, t);
+    }
+    // Over the block the mouse is a move icon (.is-over in styles.css), also while it turns back. On a symbol it is the hand of a link
+    const at = mouse && !grip && mouse.on < 0 ? depthAt(mouse.x, mouse.y) : -1;
+    if (mouse && !grip) root.classList.toggle('is-over', at >= 0);
+    // While the block moves, under the hand or turning back, nothing is picked, so nothing fades
+    if (grip?.moved || Math.hypot(wantTurn.yaw - turn.yaw, wantTurn.pitch - turn.pitch) > 1) point(-1);
+    else if (mouse && !grip && !document.activeElement?.matches('.block-mark:focus-visible')) point(mouse.on >= 0 ? mouse.on : at);
     root.classList.add('has-block'); dirty = false;
+  }
+  // Where the words end, on the right: the longest line of the headline or of the text under it
+  let ends = 0;
+  function words() {
+    if (!ends) { const r = document.createRange(); ends = Math.max(...['h1', '.hero-lead', '.hero-actions'].map((q) => { r.selectNodeContents(hero.querySelector(q)); return Math.max(...[...r.getClientRects()].map((b) => b.right)); })); }
+    return ends;
   }
   const watch = new IntersectionObserver((es) => es.forEach((en) => { seen[en.target === stage ? 'stage' : 'shot'] = en.isIntersecting; dirty = true; }), { rootMargin: '40px' });
   root.classList.add('has-block'); watch.observe(stage); watch.observe(shot);
-  addEventListener('resize', () => { dirty = true; });
-  addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse') pointer = ev.clientX / innerWidth - 0.5; }, { passive: true });
+  addEventListener('resize', () => { ends = 0; dirty = true; });
+  // The block reaches over the section below the hero, so these listen on the whole page and look for the block under the
+  // pointer. Words, links and the header above it always come first
+  const free = (el) => el instanceof Element && root.classList.contains('has-block') && !el.closest('a, button, .site-header, .hero-words, h2, p, li, dialog');
+  // Drag to turn it: sideways goes round, up and down tilts. A finger only goes round, so the page still scrolls
+  const YAW = [-6 - VIEW.yaw, 88 - VIEW.yaw], PITCH = [14 - VIEW.pitch, 50 - VIEW.pitch];       // how far it can go
+  function take(ev, more) {
+    grip = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, yaw: turn.yaw, pitch: turn.pitch, on: -1, moved: false, ...more };
+    root.classList.add('is-turning'); hold?.classList.toggle('is-held', !!grip.hold);
+  }
+  function drop() { if (grip?.moved) mouse = null; grip = null; root.classList.remove('is-turning'); hold?.classList.remove('is-held'); wantTurn.yaw = wantTurn.pitch = 0; dirty = true; }
+  let dropped = null;                                // the press that ended a click on the handle: it opens no page
+  document.addEventListener('pointerdown', (ev) => { if (grip?.follows && !hold.contains(ev.target)) { drop(); dropped = ev; } }, true);
+  document.addEventListener('pointerdown', (ev) => {
+    if (grip || ev.button !== 0 || !free(ev.target)) return;
+    const on = depthAt(ev.clientX, ev.clientY); if (on < 0) return;
+    take(ev, { on: dropped === ev ? -1 : on }); if (ev.pointerType === 'mouse') ev.preventDefault();      // no text is selected on the way
+  });
+  // The handle. follows: it was clicked, not dragged, so the block goes with the mouse until the next click
+  hold?.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0 || (grip && !grip.follows)) return;
+    take(ev, { hold: true, again: !!grip }); hold.setPointerCapture(ev.pointerId);
+  });
+  const nudge = () => { if (still || grip) return; wantTurn.yaw = 18; setTimeout(() => { if (!grip) wantTurn.yaw = 0; }, 650); };   // a tap: it shows that it can turn
+  hold?.addEventListener('click', (ev) => { if (!ev.detail) nudge(); });                       // Enter or space
+  hold?.addEventListener('keydown', (ev) => {
+    const [x, y] = { ArrowLeft: [8, 0], ArrowRight: [-8, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[ev.key] || [];
+    if (x === undefined) { if (ev.key === 'Escape') drop(); return; }
+    ev.preventDefault(); wantTurn.yaw = clamp(wantTurn.yaw + x, ...YAW); wantTurn.pitch = clamp(wantTurn.pitch + y, ...PITCH); dirty = true;
+  });
+  hold?.addEventListener('blur', () => { if (!grip) drop(); });
+  addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && grip?.follows) drop(); });
+  const away = () => { mouse = { x: -9999, y: -9999, on: -1 }; root.classList.remove('is-over'); dirty = true; };       // the mouse is not on the block
+  addEventListener('pointermove', (ev) => {
+    if (grip) {
+      if (ev.pointerId !== grip.id) return;
+      if (Math.hypot(ev.clientX - grip.x, ev.clientY - grip.y) > 5) grip.moved = true;
+      if (!grip.moved) return;
+      if (grip.follows && (ev.clientY < hero.getBoundingClientRect().top || ev.clientY > place.getBoundingClientRect().bottom)) { drop(); return; }   // the mouse went elsewhere
+      wantTurn.yaw = clamp(grip.yaw - (ev.clientX - grip.x) * (grip.hold ? 0.3 : 0.22), ...YAW);   // the handle is near the edge of the page, so it needs less way
+      if (ev.pointerType !== 'touch' || grip.hold) wantTurn.pitch = clamp(grip.pitch + (ev.clientY - grip.y) * 0.16, ...PITCH);
+      dirty = true; return;
+    }
+    if (ev.pointerType !== 'mouse') return;
+    const mark = ev.target instanceof Element && ev.target.closest('.block-mark');
+    if (!mark && !free(ev.target)) { away(); return; }
+    mouse = { x: ev.clientX, y: ev.clientY, on: mark ? marks.findIndex((m) => m.el === mark) : -1 };
+    dirty = true;
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { if (grip?.follows) drop(); away(); });
+  addEventListener('scroll', () => { if (mouse && mouse.on < 0) away(); else root.classList.remove('is-over'); }, { passive: true });
+  // Let go: it turns back to the view it loads with. A click that didn't turn it opens the page of the depth it was on
+  const letGo = (ev) => {
+    if (!grip || (ev.pointerId && ev.pointerId !== grip.id)) return;
+    const { on, moved, again } = grip, click = ev.type === 'pointerup' && !moved, byMouse = ev.pointerType === 'mouse';
+    if (grip.hold && click && byMouse && !again) { grip.follows = true; return; }
+    const tap = grip.hold && click && !byMouse;
+    drop();
+    if (tap) nudge(); else if (click && byMouse && on >= 0) marks[on].el.click();
+  };
+  for (const type of ['pointerup', 'pointercancel', 'blur']) addEventListener(type, letGo);
   window.ASH?.colorMode?.subscribe(() => { dirty = true; });
-  document.fonts?.ready.then(() => { dirty = true; });
-  canvas.addEventListener('webglcontextlost', () => { root.classList.remove('has-block'); shot.append(marksBox); });
+  document.fonts?.ready.then(() => { ends = 0; dirty = true; });
+  canvas.addEventListener('webglcontextlost', () => { root.classList.remove('has-block', 'is-over'); shot.append(marksBox); if (tools) shot.append(tools); });
   requestAnimationFrame(frame);
 })();

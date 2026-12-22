@@ -1,6 +1,6 @@
 # ASH prototype
 
-This is a clickable prototype of the **ASH website**: a home page and a page for each of the four products, reached from the Products menu. It is built with HTML and Tailwind CSS v4, the same way as ARAH, SeabedAI, Smart GeoRisk and AIROV, and is set up so the pages can be moved to Angular later.
+This is a clickable prototype of the **ASH website**: a home page and a page for each of the four products, reached from the Platform menu. It is built with HTML and Tailwind CSS v4, the same way as ARAH, SeabedAI, Smart GeoRisk and AIROV, and is set up so the pages can be moved to Angular later.
 
 ASH, the Advanced Surveillance Hub, is the parent brand. This is a website, not a platform of its own, so it lives in `website/` rather than `platform/`: it has no login form and no workspace. You choose a product, and you sign in there.
 
@@ -12,44 +12,51 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 
 | Page | What is on it |
 | --- | --- |
-| `index.html` | **Home.** The hero, with one block cut out of the coast, modelled in 3D: each depth is drawn in the style of its product's login page and carries that product's brand symbol, which is the link to its product page. Then *How it works*: from raw survey data to a human-approved decision. |
+| `index.html` | **Home.** The hero, with one block cut out of the coast, modelled in 3D: each depth is drawn in the style of its product's login page and carries that product's brand symbol, which is the link to its product page. Then the four platforms, two by two: what each one is worth and its main features. |
 | `arah.html` | **ARAH**, road navigation and live traffic. |
 | `airov.html` | **AIROV**, with the path from the ROV to the vessel, the cloud and HQ. |
 | `seabedai.html` | **SeabedAI**, with the steps from raw data to an approved release, its six modules and the data it reads. |
 | `sgr.html` | **Smart GeoRisk**, with its six modules. |
 
-**A product page** opens with a band on the ground of the product's own depth: the moving graphic of that product's login page on the left, and its logo, one line and *Sign in to …* on the right. Under it: what the product does, who it is built for, and what is special to it.
+**Every page is ASH, and every product header is the product's.** The header, the menus, the type, the button and the footer are ASH's on every page. The band at the top of a product page is the brand panel of that product's login page, only wider: the same drawing, motion, ground, light and colours, by day and at night. Below it the page is ASH's again.
 
-**The header** is the same on every page: one pill, as wide as the content of the page and 71px high on desktop, with the ASH logo on the left, the nav in the middle and the light and dark switch on the right. It moves out of the way when you scroll down and comes back when you scroll up; at the top of the page, and while a menu is open, it is always there. The strip around it has no colour, and the pill itself is see-through with a blur, so the page shows behind it. Over dark ground (the SeabedAI and Smart GeoRisk headers, the footer) it takes the dark colours, so it can be read by day too. It has no Sign in button: people sign in from the product pages, or from the footer.
+**A product page** opens with that band, with the product's logo, one line (no full stop) and *Explore* in the middle of the page. Under it: what the product does, who it is built for, and what is special to it.
 
-- **Products** opens a panel under the pill with the four products side by side, in order of depth: ARAH on the road, AIROV in the water, SeabedAI on the seabed, Smart GeoRisk below it. It opens on a click, and when the mouse rests on it. Each one goes to its product page.
-- **About us** and **Contact** are words without a link, because they have no pages yet. When you make `about.html` and `contact.html`, give each word an `href` in `index.html` (header, small-screen menu and footer), take off its `role` and `aria-disabled`, and run `build/sync-shared.py`.
-- Below 768px wide, Home, Products, About us and Contact are in one menu behind the button on the right.
+**The header** is the same on every page: one pill, as wide as the content of the page and 56px high on desktop (48px below 1024px), with the ASH logo on the left, the nav and the light and dark switch in the middle, and *Talk to an expert* at the right end. The pill is white in light mode; in dark mode it is the navy of the menus (`--color-hull`), with white words. In the switch, the icon of the mode you are in has the accent colour. It moves out of the way when you scroll down and comes back when you scroll up; at the top of the page, and while a menu is open, it is always there. The strip around it has no colour; the pill has no outline and is solid, so nothing shows through it. It has no Sign in button: people sign in from the product pages.
 
-Every page has a light and dark switch. Light is the default; the choice is remembered, and kept in step in every open tab. The SeabedAI and Smart GeoRisk headers and the footer are dark in both modes.
+- The nav has no Home link: the ASH logo goes to the home page.
+- **Platform** opens a small dropdown under the word, its symbols centred one under the other and the widest in line with the P of the word: the four products, one below the other, each its symbol and its name. The symbols are always in their own colours. The row under the mouse and the page you are on have the same light grey, and the rows stand 1px apart. It opens on a click, and when the mouse rests on it. Each one goes to its product page.
+- **About** and **Talk to an expert** have no link yet, because their pages aren't made. When you make `about.html` and `contact.html`, give each an `href` in `index.html` (header and small-screen menu, and *About* and *Contact* in the footer), take off its `role` and `aria-disabled`, and run `build/sync-shared.py`.
+- Below 768px wide, About, Platform and Talk to an expert are in one menu behind the button on the right.
+
+**The footer** is the same on every page: the ASH logo with the address and email under it, and right beside it the sitemap in two columns, each under its heading: *Company* (Home, About, Contact, and AFED Digital, which opens in a new tab) and *Platform* (the four product pages). Under the mouse a link turns brand blue and an arrow comes in at the right end of its column. The copyright line is below. It stands on the same ground as the hero, with the same survey grid, and the section above it is always white. On phones the sitemap goes under the address. When you add a page, give it a line in the sitemap.
+
+**Light and dark.** Every page has the switch. The website opens in light every time. What you choose stays while you look around: on every page, after a reload and with Back, until you change it again. It lasts for that visit: open the website again, or in another tab, and it is light. The Design Docs link here in the mode they are in. The four platforms keep a mode of their own: their login pages always open in dark, whatever mode the website is in. `assets/js/theme.js` is the same script in all five projects (only the name, the default and two colours differ), except that the website's has `VISIT`: with `true` every visit opens in light, with `false` the last choice is kept for good, as in the Design Docs. It keeps the choice in `sessionStorage` (`ash.colorMode`), and every link also takes it along (`sgr.html#dark`), because on claude.ai each project has an address of its own, and browsers don't share storage between addresses.
 
 **Things to try**
-- Move the mouse from side to side over the hero: the block turns a little.
-- Rest the mouse on **Products**, then choose one.
-- Point at a symbol on the block. Its part of the block comes forward, the rest steps back, and the product's name appears. Choose it to go to the product's page.
-- Watch the block for a while: a route is driven through ARAH's city, AIROV pings the ships one at a time, the sand on SeabedAI's seabed lifts over what lies below, and Smart GeoRisk's light runs along a layer, climbs to the seabed and draws a structure there.
+- Over the block the mouse becomes a move icon, four arrows. Drag the block to turn and tilt it: the hand closes while you hold it. The compass turns with it. Let go, and it turns back to the view it loads with.
+- Or use the round button with the four arrows, under the compass. Hold it and drag, or click it once and the block follows the mouse until you click again. With the keyboard on it, use the arrow keys. Below 1024px there is no button: you drag the block itself. A finger only turns it round, so the page still scrolls.
+- Rest the mouse on **Platform**, then choose one.
+- Point anywhere on the land, the water, the seabed or the ground. That depth comes forward, the rest steps back, and the product's name appears in dark blue. Click it to go to the product's page. While the block moves, nothing steps back: all four depths keep their full colour until it is back in place and you point again.
+- Watch the block for a while: a route is driven through ARAH's city, AIROV pings the ships one at a time, the light from the surface plays over SeabedAI's ripples and the sand lifts over what lies below, and Smart GeoRisk's light runs along a layer and stops, and its dot blinks.
 - Switch to dark. The city's windows light up.
 - Watch the product headers. ARAH draws a route through its city and drives it, while ships and ferries cross the harbour; AIROV pings one ship at a time on its contours; the sand on SeabedAI's floor lifts over shapes hidden beneath it; Smart GeoRisk runs lights along its terrain and draws an offshore structure where each one stops. A graphic rests while its header is off screen.
 - Use only the keyboard: Tab moves through the links, Enter opens one, Escape closes a menu.
-- Make the window narrow. Below 1024px the block goes under the words, and a product's graphic goes above its words.
+- Make the window narrow. Below 1024px the block goes under the words. On a product page the words stay in the middle.
 
 **The buttons**
 
 | Button | Where | Goes to |
 | --- | --- | --- |
-| Products | header | the menu with the four product pages |
-| Choose your product | hero | opens the Products menu |
-| A symbol on the block | hero | that product's page |
-| Sign in to ARAH (AIROV, SeabedAI, Smart GeoRisk) | each product page | that product's own login page |
+| Platform | header | the menu with the four product pages |
+| Learn more | hero | the four platforms, further down the page |
+| Explore … | each platform on the home page | that product's page |
+| A symbol, or anywhere on its depth | the block in the hero | that product's page |
+| Explore | each product page | that product's own login page, in a new tab. It always opens in dark |
 
 ## Where the sign-in links go
 
-Each link to a login page (on the product pages and in the footer) has two addresses. `assets/js/app.js` picks one.
+Each link to a login page (*Explore* on the product pages) has two addresses. `assets/js/app.js` picks one. The link opens in a new tab (`target="_blank"`), and `data-own-mode` on it keeps the website's light or dark mode from going along: the login page always opens in dark.
 
 | Product | Opened from this folder (`data-local`) | Online (`href`) |
 | --- | --- | --- |
@@ -61,11 +68,12 @@ Each link to a login page (on the product pages and in the footer) has two addre
 The local links need the five folders side by side, as they are on the Desktop. If you rename or move one, change its `data-local`. For production, replace each `href` with the product's real address.
 
 **Assumptions to confirm**
-- The pages use the words of the portfolio deck and of the four login pages.
+- The pages use the words of the portfolio deck and of the four login pages. The titles and value lines of the four platforms on the home page are new; the features under them come from the deck, the login pages and the prototypes.
+- *Fewer people travel offshore* (AIROV, home page) is the usual gain of remote operating centres in the industry, not a figure measured for AIROV.
 - ARAH is not in the deck, so its page is the shortest: its words come from its login page, where they are still placeholders.
 - The deck gives AIROV's status as "verified scope being established". Check `airov.html` once the scope is agreed.
 - "Eleven geohazard modules at full release" on `sgr.html` is the plan in the deck.
-- The product platforms keep their own light and dark switch, and start in dark.
+- The product platforms start in dark, also when you come from the website in light mode.
 
 ## Folder structure
 
@@ -77,21 +85,21 @@ ASH/
 │  ├─ src/styles.css        ← the single source of styles (design tokens + shared components)
 │  ├─ build/
 │  │  ├─ sync-logins.py     copies the drawings from the login pages into the product pages
+│  │  ├─ extend-graphics.py draws what lies to the right of ARAH's city (mountains, a lake, an airport) and more of AIROV's contours
+│  │  ├─ draw-platforms.py  draws the four pictures of the platforms on the home page
 │  │  ├─ block-data.py      makes assets/js/block-data.js for the block in the hero from the same drawings
-│  │  ├─ shoot-menu.py      takes the stills in the Products menu
 │  │  ├─ sync-shared.py     copies the header and footer from index.html into the product pages
-│  │  ├─ draw-steps.py      draws the three pictures under "From raw survey data…"
+│  │  ├─ draw-steps.py      draws the three survey pictures on SeabedAI's and Smart GeoRisk's pages
 │  │  └─ logins.json        which version of each login graphic is in the page
 │  ├─ assets/
 │  │  ├─ css/ash.css        ← compiled from src/styles.css (don't edit by hand)
 │  │  ├─ fonts/             Archivo (UI), JetBrains Mono (IDs, references, measurements)
 │  │  ├─ img/               ash-logo.svg (light), ash-logo-reversed.svg (dark), favicon.svg,
 │  │  │                     each product's logo and symbol: arah-, airov-, seabedai-, sgr- (light and reversed), and
-│  │  │                     block-home.webp and block-home-dark.webp, stills of the block for browsers without WebGL 2, and
-│  │  │                     menu-*.webp, the stills in the Products menu
+│  │  │                     block-home.webp and block-home-dark.webp, stills of the block for browsers without WebGL 2
 │  │  └─ js/
-│  │     ├─ theme.js           light and dark mode; load it in <head>
-│  │     ├─ app.js             where the sign-in links go, the header over dark ground, and its menus
+│  │     ├─ theme.js           light and dark mode, and taking it along; load it in <head>
+│  │     ├─ app.js             where the sign-in links go, the header that moves away, and its menus
 │  │     ├─ block.js           the picture in the hero: the 3D block
 │  │     ├─ block-data.js      ← ARAH's city and AIROV's contours for the block, made by build/block-data.py (don't edit by hand)
 │  │     ├─ bands.js           is a product header on screen? Its graphic starts and rests in time
@@ -100,7 +108,7 @@ ASH/
 │  │     ├─ scene-seabedai.js  SeabedAI's floor, light, snow and the shapes that rise
 │  │     └─ scene-sgr.js       Smart GeoRisk's lights and structures
 │  └─ package.json          Tailwind build scripts
-├─ designDocs/              the ASH Design Docs, built from this folder
+├─ designDocs/              the ASH Design Docs: the corporate identity of ASH
 ├─ research/                empty for now
 └─ resources/               source files: the ASH logos
 ```
@@ -126,7 +134,7 @@ npm run build   # one-off, minified
 
 ## Design tokens (`src/styles.css`)
 
-ASH uses the same token roles and component classes as ARAH, AIROV, SeabedAI and Smart GeoRisk, so the family looks like one. Signature Blue, Sea Blue, Electric Cyan and Aqua Teal are shared by all five. ASH has its own surfaces, and one ground colour per depth, darker from top to bottom. The two deep grounds always use the dark values (`data-color-mode="dark"`).
+ASH uses the same token roles and component classes as ARAH, AIROV, SeabedAI and Smart GeoRisk, so the family looks like one. Signature Blue, Sea Blue, Electric Cyan and Aqua Teal are shared by all five. ASH has its own surfaces by day; at night they are AIROV's (`airov/platform/src/styles.css`), so the two look the same in dark mode. They are the same on every page; only the band at the top of a product page has the product's own (`.band-arah` and so on). If AIROV's dark colours change, change them here, `THEME_COLOR` in `theme.js` and the night colours in `block.js`, and make `block-home-dark.webp` again.
 
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
@@ -134,20 +142,25 @@ ASH uses the same token roles and component classes as ARAH, AIROV, SeabedAI and
 | `sea` | `#026BE3` | `#026BE3` | The ASH letters by day; primary actions |
 | `electric` | `#00CCFF` | `#0079A8` | The ASH letters at night; focus, selection, signal |
 | `aqua` | `#45D6C5` | `#00857A` | Aqua Teal, an ASH brand colour. Not for status (use `ok`) |
-| `ice` | `#EDF3F8` | `#0A1A25` | Text; hairlines and tints at low opacity |
-| `abyss` | `#10253A` | `#F4F8FA` | Page background |
-| `trench` | `#142C44` | `#FFFFFF` | Panels |
-| `hull` | `#1A3650` | `#FFFFFF` | Raised controls, menus |
-| `road` | `#10253A` | `#F4F8FA` | First depth: ARAH |
-| `water` | `#0C3350` | `#CDEAF7` | Second depth: AIROV |
-| `seabed` | `#03253F` | `#03253F` | Third depth: SeabedAI's header, in the deep ocean blue of its login page |
-| `subsurface` | `#100A07` | `#100A07` | Fourth depth: Smart GeoRisk's header, in the dark chocolate of its login page |
+| `ice` | `#EAF2F5` | `#0A1A25` | Text; hairlines and tints at low opacity |
+| `abyss` | `#020A1C` | `#F4F8FA` | Page background |
+| `trench` | `#051632` | `#FFFFFF` | Panels |
+| `hull` | `#0A2049` | `#FFFFFF` | Raised controls, menus |
+| `ground` | `#020A1C` | `#E6F1F8` | Behind the survey drawings by day |
 
-The status colours (`ok`, `warn`, `alert`, `info`, the `-mark` values), `mist` and `shade` are the family's. Each depth also has an `--ink` (text), a `--soft` (secondary text) and the colours of its button in `src/styles.css`. All text on the depths keeps at least 7:1 contrast.
+The status colours (`ok`, `warn`, `alert`, `info`, the `-mark` values), `mist` and `shade` are the family's. The drawing in a product header uses two colours, set once in `.band-view`: `--line` for what is there (Signature Blue by day, the product's `ice` at night) and `--accent` for what moves (Sea Blue by day, Electric Cyan at night). The button of the website is `.btn-brand`: a pill in Sea Blue.
 
-**Logo sizes.** The product logos have different shapes, so each depth sets its own height in `--logo` (ARAH 38px, AIROV 22px, SeabedAI 25px, Smart GeoRisk 44px). A product header shows it at 170%, or 125% below 1024px; the Products menu at 95%. The ASH logo is 27px high in the header (22px below 1024px, 19px on phones) and 40px in the footer. The four product logos look the same size.
+**Logo sizes.** The product logos and symbols have different shapes, so each has its own height, and the four look the same size: `.menu-arah` and so on for the logos at the top of the product pages, `.app-arah` and so on for the symbols in the menus. The ASH logo is 27px high in the header (22px below 1024px, 19px on phones) and 36px in the footer.
 
-The stylesheet also holds the family's shared component classes (buttons, fields, panels, pills, tables and so on), ready for ASH's next pages. The Design Docs show them all.
+**Titles.** Every title on the website but the home headline has one size: 48px on a desktop, 32px on a phone, line height 1.06, SemiBold at a width of 112%. It is set in one rule, `.hero h1, .sheet h2` in `src/styles.css`, so a new section with an `h2` in a `.sheet` gets it by itself. Only the headline of the home page is larger (`.hero h1`): 72px on a desktop, 40px on a phone, line height 1. *Four platforms, one view from road to seabed* is a little smaller where the space beside the block is narrow, so that it stays on two lines (`.platforms-head h2`). The product headers show the product's logo in its place.
+
+The stylesheet also holds the family's shared component classes (buttons, fields, panels, pills, tables and so on), ready for ASH's next pages. The platforms' Design Docs show them.
+
+## The survey grid behind the hero and the footer
+
+`.hero-grid` covers the whole hero, from edge to edge and up behind the header, on the page's own colour in both modes. It is drawn in CSS: thin lines, a small cross where they meet, and ticks along the edges. `--cell` is the size of a square (112px, 80px below 1024px). `opacity` on `.hero-grid` sets how strong all of it is, coordinates included, here and in the footer: 0.6 by day, 0.75 at night, where the page is nearly black. The lines are measured from the bottom right corner, so the coordinates stay on their lines at every window size. The coordinates are only decoration, off the coast of Terengganu, and screen readers skip them.
+
+The footer has the same grid, on every page: `.foot-grid` on top of `.hero-grid`. It is measured from the top right corner, its coordinates go on south of the hero's, and from 1280px wide its squares are 120px.
 
 ## The block in the hero
 
@@ -155,21 +168,24 @@ The stylesheet also holds the family's shared component classes (buttons, fields
 
 | Depth | Product | What it takes from the login page |
 | --- | --- | --- |
-| The land | ARAH | The login city itself, turned back from the flat drawing into 3D: its river, bridges, stadium and every building, with the traffic, the train and one of its routes |
+| The land | ARAH | The login city itself, turned back from the flat drawing into 3D: its river, main roads, bridge, stadium and larger buildings, with a few cars and one of its routes. Small streets, the railway and most trees are left out, so it stays calm |
 | The water | AIROV | The contours, on the surface of the sea, and one sonar contact at a time |
 | The seabed | SeabedAI | The sand ripples, the light on them, and the shapes that lift under the sand |
-| The ground | Smart GeoRisk | The relief lines, on the cut face, and the lights that stop and draw a structure |
+| The ground | Smart GeoRisk | The relief lines, on the cut face, and a light that runs along one and stops as a blinking dot |
 
 - **The city and the contours are the login drawings**, in `assets/js/block-data.js`. After `sync-logins.py` copies a new drawing in, run `python3 website/build/block-data.py` and the block shows it too. `ROUTE` in that script is the route that is driven. The seabed and the ground are drawn by code in `block.js`.
-- **The symbols** are the links in `.block-marks` in `index.html`, each to its product's page. `MARKS` in `block.js` says where each one stands and how long its pole is.
-- **`VIEW`** sets where the camera stands. `BUILDS` and `SITES` are the structures and the places they are drawn.
-- Pointing at a symbol, or reaching it with the keyboard, fades the other depths.
+- **In dark mode the block has the exact colours of the four login pages in dark mode**, drawing and movement alike: ARAH's `#040C17` ground with its lines in ice white and its water in Sea Blue; AIROV's `#020A1C` sea with contours in Sea Blue and Electric Cyan; SeabedAI's `#0B4F79`, `#073B60` and `#03253F` with pale crests and cyan glints; Smart GeoRisk's `#100A07` with ice-white relief. Everything that moves is Electric Cyan, except ARAH's traffic, which is ice white. The ships and the platform are drawn like the ships in ARAH's harbour. They are the constants at the top of the shaders in `block.js` (`ARAH`, `AIROV`, `SAND1` to `SAND3`, `ROCK`). When a login page changes its dark colours, change them there and make `block-home-dark.webp` again. Light mode has its own colours.
+- **The symbols** are the links in `.block-marks` in `index.html`, each to its product's page. With nothing picked they stand a little lower, all one size; the one that is picked rises to its full height and size, and the other three go down (`--lift` and `scale` on `.block-mark`). `MARKS` in `block.js` says where each one stands and how long its pole is.
+- **`VIEW`** is the view it loads with and turns back to: 30° round and 31° up. `SHAPE` is the outline of the block in that view. `SITES` are the places where Smart GeoRisk's light stops, and `ROOM` is the space between ARAH's buildings (more room, fewer buildings). On phones and tablets the block fills the width.
+- **It stands over the edge of the hero.** The hero ends 5.5rem under the button; `.block-stage` reaches further down, so the foot of the block and its shadow lie over the section below.
+- **The compass** (`.compass`) gets its angle from the block. North on it is north on the survey grid. It is in `.block-tools`, which `block.js` keeps with the picture. The handle that moves the block (`.block-hold`) is a round button under it, from 1024px wide up. It needs the 3D block, so it doesn't show on the still picture.
+- Pointing at a depth, or reaching its symbol with the keyboard, fades the others, with their symbols: `step_` in the shaders for the land, the water and the ground, `stepSea` for the seabed, which goes pale blue. On top of that `fade` takes all of them 20% further into the page in light mode and 40% in dark mode; the symbols fade as much (`.is-picking` in `src/styles.css`). `depthAt` in `block.js` finds the depth under the mouse.
 - On a slow computer it draws fewer pixels, then fewer frames. It rests while it is off screen. With reduced motion it is a still picture.
 - If the block changes, make the two stills again: they stand in for it where WebGL 2 is missing.
 
 ## The login graphics
 
-The header of each product page carries the graphic behind the headline of that product's login page: the same drawing, colours and movement, cropped to the header. ARAH and AIROV follow the light and dark switch; SeabedAI and Smart GeoRisk always use its night colours.
+The header of each product page carries the graphic behind the headline of that product's login page: the same drawing, movement and colours, by day and at night, only wider. The ground, the light and the text colour of each are in `.band-arah`, `.band-airov`, `.band-seabedai` and `.band-sgr`.
 
 | Product | Drawing | Movement | Styles |
 | --- | --- | --- | --- |
@@ -178,23 +194,25 @@ The header of each product page carries the graphic behind the headline of that 
 | SeabedAI | none, code draws it | `scene-seabedai.js` | "SeabedAI's login graphic" |
 | Smart GeoRisk | copied into `sgr.html` | `scene-sgr.js` | "Smart GeoRisk's login graphic" |
 
-**When a login graphic changes**, run these from anywhere. The first copies the graphic and only reads the product folders; the second brings ARAH's city and AIROV's contours to the block on the home page; the third takes the stills in the Products menu again (it needs Playwright with Chromium):
+**When a login graphic changes**, run these from anywhere. The first copies the graphic and only reads the product folders; the second draws what lies to the right of it (look at the seam afterwards: ARAH's roads are placed by hand in that script); the third brings ARAH's city and AIROV's contours to the block on the home page:
 
 ```bash
 python3 website/build/sync-logins.py
+python3 website/build/extend-graphics.py
 python3 website/build/block-data.py
-python3 website/build/shoot-menu.py
 ```
 
 If the code or the styles of a graphic changed too, it says which one: bring that over by hand, then run it again with `--accept`. The top of each `scene-*.js` file lists what differs from the login page.
 
-- The box a graphic lives in (`.scene`) runs from the left edge of the page to the logos and fades out before them. Below 1024px it fills the header and fades out above the words. `--pan-x` and `--pan-y` choose the part of the drawing that shows.
+- The box a graphic lives in (`.scene`) is the whole header, and nothing fades or covers it behind the words: it is as strong there as everywhere else. From 1024px wide the login drawing keeps its size, about 70% of the page (`--view`), and goes on to the right edge: ARAH and AIROV with more drawing, in the "more to the right" block of their pages; SeabedAI and Smart GeoRisk in their code. What happens in it stays clear of the words: where a route runs, a contact pings, a shape rises or a structure is drawn. `--pan-x` and `--pan-y` choose the part of the drawing that shows.
 - The header of a product page starts at the top of the page, behind the pill. `--over` moves a drawing down, clear of it.
+- **ARAH's header shows the whole city**, from the harbour to the stadium, in the same height as the other three (`.band-arah`). `--map`, the width of the login drawing, follows from the height of the header (`--tall`), and `--shown` is how much of the drawing's height shows. To the right of it `extend-graphics.py` draws the country beyond the city, up to 2.4 times that width: the expressway and the railway go into tunnels under a mountain, and in front of it are a lake, woods and an airport. The drawing stands on the bottom edge: where a very wide page makes it bigger, the harbour goes and the stadium stays.
+- **AIROV's header is the top of its login page, only wider** (`.band-airov`, `.scene-airov`). From 1024px wide the contours have the size and the place they have there, where they fill a panel as wide as the page less 34rem and as high as the window (`--map`); `extend-graphics.py` draws them on to the right edge. The fade towards the floor, the light and the dots with their ships are the login's too: Sea Blue by day, Electric Cyan at night, in the login's own sizes. Three things differ: the contacts stand clear of the words, by day both blues of the ground are a little lighter (`--depth-floor`, `--depth-ping`), and the ship has no glow at night.
 - With reduced motion turned on, every graphic holds still.
 
-## The three pictures in How it works
+## The pictures of the platforms
 
-The three pictures under *From raw survey data to a human-approved decision* are drawings made by `python3 website/build/draw-steps.py`. The first two are also on SeabedAI's page and the last on Smart GeoRisk's. Change the script and run it again; don't edit the drawings in the pages.
+The four pictures on the home page are one set, made by `python3 website/build/draw-platforms.py`. The three survey pictures on SeabedAI's and Smart GeoRisk's pages are made by `python3 website/build/draw-steps.py`. Change the script and run it again; don't edit the drawings in the pages.
 
 ## Browsers and devices
 
@@ -225,6 +243,6 @@ Checked in the three browser engines, Chromium (Chrome, Edge, Samsung Internet),
 Every change to the website reaches four places, the same as the products. The local folder comes first, after every change:
 
 1. **Local folder:** `~/Desktop/ASH/website/`, next to `arah`, `airov`, `seabedAI` and `SmartGeoRisk`.
-2. **Design Docs:** rebuilt from this folder with `python3 designDocs/build/build.py`.
+2. **Design Docs** (ASH's corporate identity): when the logo, the block or the look of a page changes, run `python3 designDocs/build/build_pictures.py`, then `python3 designDocs/build/build.py`.
 3. **Artifacts on claude.ai:** the ASH website and the ASH `designDocs`, republished.
 4. **Git:** `limptat/ASH` (this folder) and `limptat/ASH-DesignDocs` on GitHub, pushed.

@@ -6,8 +6,9 @@
    same one twice in a row; the first goes with the map sweep. The contours and
    the ship are in airov.html, the styles in src/styles.css.
    Changes for the header: the parts of a contact are added here, so airov.html only
-   holds the positions, the contours are revealed from the first contact, and it
-   waits while the header is off screen (bands.js).
+   holds the positions, the contours are revealed from the first contact, a contact
+   behind the logo or the words is left out, and it waits while the header is off
+   screen (bands.js).
    When the login page changes, build/sync-logins.py says so.
 
    Angular mapping
@@ -26,11 +27,25 @@
   }
 
   // The sweep's centre, measured on the contours (they are larger than the header)
-  const map = scene.querySelector('.bathymetry'), box = map.getBoundingClientRect(), sweep = scene.querySelector('.sonar-sweep').getBoundingClientRect();
-  map.style.setProperty('--sweep-x', `${sweep.left - box.left}px`);
-  map.style.setProperty('--sweep-y', `${sweep.top - box.top}px`);
+  const sweep = scene.querySelector('.sonar-sweep').getBoundingClientRect();
+  scene.querySelectorAll('.bathymetry').forEach((map) => {     // the login drawing, and more of it to the right
+    const box = map.getBoundingClientRect();
+    map.style.setProperty('--sweep-x', `${sweep.left - box.left}px`);
+    map.style.setProperty('--sweep-y', `${sweep.top - box.top}px`);
+  });
 
-  if (!contacts.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // the contacts then show still
+  const clear = (el) => {                // room for the dot and its ship beside the logo and the words
+    const c = el.getBoundingClientRect(), w = ASH.bands.words(scene);
+    return c.left < w.left - 64 || c.left > w.right + 24 || c.top < w.top - 32 || c.top > w.bottom + 32;
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {   // the contacts then show still, all but the ones behind the words
+    const place = () => contacts.forEach((el) => { el.style.visibility = clear(el) ? '' : 'hidden'; });
+    place();
+    document.fonts?.ready.then(place);
+    addEventListener('resize', place);
+    return;
+  }
+  if (!contacts.length) return;
   let last = -1;
   const ping = (i) => {
     const el = contacts[i];
@@ -41,9 +56,8 @@
   };
   const pingRandom = () => {
     if (ASH.bands.away(scene)) return;
-    let i = Math.floor(Math.random() * contacts.length);
-    if (contacts.length > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (contacts.length - 1))) % contacts.length;
-    ping(i);
+    const pool = contacts.map((_, i) => i).filter((i) => i !== last && clear(contacts[i]));
+    if (pool.length) ping(pool[Math.floor(Math.random() * pool.length)]);
   };
   ASH.bands.start(scene, () => setTimeout(() => { ping(0); setInterval(pingRandom, PING_EVERY); }, 250));
 })();

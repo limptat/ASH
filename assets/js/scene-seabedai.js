@@ -5,10 +5,10 @@
    draws everything on the two canvases in seabedai.html; the colours are the
    --floor-* values in src/styles.css.
    Changes for the header: the floor starts just under its top edge
-   (floorEdge); the view and the size of a shape follow the header; shapes rise only
-   left of the fade before the logo, or above the words on small screens
-   (measureRoom); there is no colour mode to follow; it waits while the header is off
-   screen (bands.js).
+   (floorEdge); the view keeps the size it has on the login page (V) and the floor goes on
+   from there to the right edge of the page; shapes rise clear
+   of the logo and the words (measureRoom); it follows ASH's colour mode (theme.js); it
+   waits while the header is off screen (bands.js).
    When the login page changes, build/sync-logins.py says so.
 
    Angular mapping
@@ -73,23 +73,26 @@
   /* The view: a camera just above the floor, looking down over it, so the ripples run up the panel to just below the logo.
      World units: x across, z away from the viewer, y up. Ripples are LAM apart. */
   const CAM = 2.2, LAM = 0.25;
-  let W = 0, H = 0, dpr = 1, f = 0, hz = 0, zNear = 0, zFar = 0, ripples = [];
-  const ground = (x, z) => 1.6 * (noise(x * 0.09 + 3.1, z * 0.09) - 0.5) + 0.3 * Math.sin(x * 0.21 + z * 0.13);   // the floor's gentle rise and fall
-  const screen = (x, z, y) => [W / 2 + (f * x) / z, hz + (f * (CAM - y)) / z];
+  let W = 0, V = 0, H = 0, dpr = 1, f = 0, hz = 0, zNear = 0, zFar = 0, ripples = [];
+  // The floor's gentle rise and fall; beyond the login's view, on the right, it lies flatter, so no ridge hides what is behind it
+  const ground = (x, z) => (1.6 * (noise(x * 0.09 + 3.1, z * 0.09) - 0.5) + 0.3 * Math.sin(x * 0.21 + z * 0.13)) * (1 - 0.6 * smooth(V * 0.7, V * 1.5, V / 2 + (f * x) / z));
+  const screen = (x, z, y) => [V / 2 + (f * x) / z, hz + (f * (CAM - y)) / z];
 
   const floorEdge = () => clamp(H * 0.24, 50, 100);   // how far down the last ripples lie
   function layout() {
     W = panel.clientWidth; H = panel.clientHeight;
+    // From 1024px the view is as wide as --view in src/styles.css; the rest is more floor
+    V = innerWidth < 1024 ? W : W - 15.5 * parseFloat(getComputedStyle(panel.closest('.band').querySelector('.band-about')).fontSize) - (innerWidth < 1280 ? 40 : 64);
     dpr = Math.min(2, devicePixelRatio || 1);
-    f = Math.max(H * 0.9, W * 0.55);           // the header can be wide and low, so the view follows its width
+    f = Math.max(H * 0.9, V * 0.55);           // the header can be wide and low, so the view follows its width
     zFar = Math.sqrt((f * CAM * LAM) / 3);     // past here two ripples are under 3px apart: deep water takes over
     hz = floorEdge() - (f * CAM) / zFar;       // the horizon itself lies above the last ripple, out of sight
     zNear = (f * CAM) / (H - hz) * 0.85;
     ripples = [];
     for (let k = 0; zNear + k * LAM < zFar; k++) {
-      const c = crest(k), pts = [], N = 110;
-      const half = ((W / 2 + 40) * (c.zc + LAM * 1.9)) / f;   // wide enough at the furthest a crest wanders back
-      for (let i = 0; i <= N; i++) { const x = -half + (2 * half * i) / N, z = c.z(x); pts.push(screen(x, z, ground(x, z))); }
+      const c = crest(k), pts = [], N = Math.round((110 * W) / V);
+      const from = ((-V / 2 - 40) * (c.zc + LAM * 1.9)) / f, to = ((W - V / 2 + 40) * (c.zc + LAM * 1.9)) / f;   // wide enough at the furthest a crest wanders back
+      for (let i = 0; i <= N; i++) { const x = from + ((to - from) * i) / N, z = c.z(x); pts.push(screen(x, z, ground(x, z))); }
       ripples.push({ pts, z: c.zc, a: c.a, w: c.w });
     }
   }
@@ -152,7 +155,7 @@
   // Marine snow: a few flakes sinking slowly, nearer ones larger and quicker
   let snow = [];
   function makeSnow() {
-    const r = rng(99), count = Math.round(clamp((W * H) / 16000, 18, 70));
+    const r = rng(99), count = Math.round(clamp((W * H) / 16000, 18, 100));
     snow = Array.from({ length: count }, () => {
       const near = r() ** 2;
       return { x: r() * W, y: r() * H, s: 0.5 + near * 1.3, v: 4 + near * 9, a: 0.3 + 0.7 * r(), ph: r() * 6.28, sw: 3 + r() * 6 };
@@ -173,7 +176,7 @@
       const y1 = Math.min(H, y0 + BAND), z0 = (f * CAM) / (y0 - hz), z1 = (f * CAM) / (y1 - hz);
       const z = (z0 + z1) / 2, s = (f * TILE) / (z * TEX);        // screen px per texel, across
       const v0 = (z0 / TILE + dv) * TEX, v1 = (z1 / TILE + dv) * TEX, dy = (y1 - y0) / (v1 - v0);
-      pat.setTransform(new DOMMatrix([s, 0, 0, dy, W / 2 - (f / z) * TILE * du, y0 - dy * v0]));
+      pat.setTransform(new DOMMatrix([s, 0, 0, dy, V / 2 - (f / z) * TILE * du, y0 - dy * v0]));
       l.fillStyle = pat;
       l.fillRect(0, y0, W, y1 - y0);
     }
@@ -230,14 +233,13 @@
   const formCv = document.createElement('canvas');
   const fadeAt = (z) => 1 - smooth(zFar * 0.45, zFar * 1.1, z);   // deep water swallows the far floor
   const rgba = (a) => `rgba(${C.rgb[0]},${C.rgb[1]},${C.rgb[2]},${a})`;
-  let right = 0, foot = 0;                                 // how far across and down shapes may rise
+  let words = [0, 0, 0, 0], foot = 0;                      // the box of the logo and the words, and how far down shapes may rise
   let places = null;
   const up = new Set();                                    // the places where the ripples are lifted now
-  function measureRoom() {                                 // left of the fade before the logo (--clear), or above the words
-    const p = panel.getBoundingClientRect(), w = panel.closest('.band').querySelector('.band-body').getBoundingClientRect();
-    const under = w.left < p.left + p.width / 2;           // small screens: the words are under the graphic
-    right = W * (parseFloat(getComputedStyle(panel).getPropertyValue('--clear')) || 100) / 100;
-    foot = under ? w.top - p.top - 12 : H * 0.86;
+  function measureRoom() {
+    const p = panel.getBoundingClientRect(), w = ASH.bands.words(panel);
+    words = [w.left - p.left - 16, w.top - p.top - 12, w.right - p.left + 16, w.bottom - p.top + 12];
+    foot = H * 0.86;
     up.forEach((q) => { lift(lines, q, 0); lift(mask, q, 0); });
     up.clear(); places = null;
   }
@@ -263,18 +265,19 @@
       let hit = null;
       for (let tries = 0; tries < 600 && !hit; tries++) {
         const fr = 0.15 + 0.47 * r(), z = 1 / (1 / zFar + ((H - hz) / (f * CAM) - 1 / zFar) * fr);   // even steps down the screen
-        const x = ((right * (0.06 + 0.88 * r()) - W / 2) * z) / f;
-        const R = Math.min(1.5, (0.23 * Math.min(W * 1.4, H * 2) * z) / f) * (0.85 + 0.25 * r()) * (tries < 200 ? 1 : tries < 400 ? 0.6 : 0.4);   // smaller where there's little room
+        const x = ((W * (0.06 + 0.88 * r()) - V / 2) * z) / f;
+        const R = Math.min(1.5, (0.23 * Math.min(V * 1.4, H * 2) * z) / f) * (0.85 + 0.25 * r()) * (tries < 200 ? 1 : tries < 400 ? 0.6 : 0.4);   // smaller where there's little room
         const p = { shape, x, z, Rx: R, Rz: Math.min(R * 0.8, z * 0.3), A: shape.h * R, a: 0.4 + 0.6 * fadeAt(z) };
         const [cx, cy] = screen(x, z, ground(x, z)), half = (0.6 * f * R) / z;   // a quick look first, then the real outline
-        if (cx - half < 0 || cx + half > right || cy > foot) continue;
+        if (cx - half < 0 || cx + half > W || cy > foot) continue;
         const core = spread(p, 0.75);
-        if (core[0] < 4 || core[2] > right - 4 || core[1] < 34 || core[3] > foot) continue;   // 34: under the wavy edge
+        if (core[0] < 4 || core[2] > W - 4 || core[1] < 34 || core[3] > foot || meet(core, words)) continue;
         p.box = spread(p, 1);
-        p.box = [Math.max(0, p.box[0]), Math.max(0, p.box[1]), Math.min(W, p.box[2]), Math.min(H, p.box[3])];
+        // On whole pixels of the screen: a box that ends between two is only half cleared there each time, and the ends of the lines build up into dark dots
+        p.box = [Math.floor(Math.max(0, p.box[0]) * dpr) / dpr, Math.floor(Math.max(0, p.box[1]) * dpr) / dpr, Math.ceil(Math.min(W, p.box[2]) * dpr) / dpr, Math.ceil(Math.min(H, p.box[3]) * dpr) / dpr];
         const others = [];
         for (let q = 1; q <= back; q++) { others.push(places[k - q]); if (k + q >= PLACES) others.push(places[k + q - PLACES]); }
-        if (others.some((q) => q && meet(p.box, q.box, tries < 200 ? W * 0.05 : 0))) continue;
+        if (others.some((q) => q && meet(p.box, q.box, tries < 200 ? V * 0.05 : 0))) continue;
         hit = p;
       }
       places.push(hit);
@@ -290,7 +293,7 @@
       const c = crest(n / fine), own = n % fine === 0;       // own: one of the floor's own ripples
       if (c.zc >= zFar || (!own && Math.abs(c.zc - p.z) > p.Rz + LAM * 2)) continue;
       const N = Math.ceil((r - l) / 5), pts = [];
-      const xl = ((l - 12 - W / 2) * c.zc) / f, xr = ((r + 12 - W / 2) * c.zc) / f, m = 1 + (LAM * 2) / c.zc;
+      const xl = ((l - 12 - V / 2) * c.zc) / f, xr = ((r + 12 - V / 2) * c.zc) / f, m = 1 + (LAM * 2) / c.zc;
       const from = xl < 0 ? xl * m : xl / m, to = xr > 0 ? xr * m : xr / m;
       const lit = new Float32Array(17);                    // how brightly each stretch is lit: by how far it stands out
       let seen = false, lifts = false;
@@ -402,6 +405,9 @@
   if (!still) raf = requestAnimationFrame(frame);
   document.fonts?.ready.then(() => { measureRoom(); if (still) draw(stillTime()); });   // the words may move once the fonts load
   panel.classList.add('is-ready');
+
+  // Colour mode: recolour the floor where it is
+  window.ASH?.colorMode?.subscribe(() => requestAnimationFrame(build));
 
   // A new size: lay the floor out again (after the window settles)
   let size = [panel.clientWidth, panel.clientHeight], timer = 0;

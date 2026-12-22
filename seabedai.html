@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="format-detection" content="telephone=no" />
-  <title>SeabedAI, ASH</title>
+  <title>SeabedAI | Advanced Surveillance Hub</title>
   <meta name="claude:search" content="The SeabedAI page on the website of ASH, the Advanced Surveillance Hub. SeabedAI interprets side-scan, sub-bottom and multibeam survey data with AI, and releases only what specialists approve. The header shows a moving seabed whose sand lifts over hidden shapes. Below it: what it does, the steps from raw data to approved release, its six modules and the data it reads, with a link to sign in." />
   <meta name="description" content="AI interprets side-scan, sub-bottom and multibeam data. Only what your specialists approve is released." />
   <meta name="theme-color" content="#F4F8FA" />
@@ -25,76 +25,56 @@
         <img src="assets/img/ash-logo.svg" alt="ASH, Advanced Surveillance Hub" class="hidden light:block" />
         <img src="assets/img/ash-logo-reversed.svg" alt="ASH, Advanced Surveillance Hub" class="light:hidden" />
       </a>
-      <!-- About us and Contact have no link yet. When about.html and contact.html are made, give each an href and take off role and aria-disabled. -->
+      <!-- About and Talk to our team have no link yet. When their pages are made, give each an href and take off role and aria-disabled. -->
       <nav class="site-nav" aria-label="Main">
-        <a class="nav-link" href="index.html">Home</a>
-        <button type="button" class="nav-link" aria-current="true" data-opens="products-menu" data-hover aria-expanded="false" aria-controls="products-menu">Products <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-        <!-- ▼ app-products-menu: the four products, in order of depth. The pictures are stills of the login graphics (build/shoot-menu.py) -->
-        <div id="products-menu" class="mega" role="group" aria-label="Products" hidden>
-          <a class="mega-item band-road" href="arah.html" data-product="arah">
-            <span class="mega-pic" aria-hidden="true"><img src="assets/img/menu-arah.webp" alt="" class="hidden light:block" /><img src="assets/img/menu-arah-dark.webp" alt="" class="light:hidden" /></span>
-            <span class="mega-logo"><img src="assets/img/arah-logo.svg" alt="ARAH" class="hidden light:block" /><img src="assets/img/arah-logo-reversed.svg" alt="ARAH" class="light:hidden" /></span>
-            <span class="mega-about"><span>Road navigation</span> <span>and live traffic.</span></span>
-            <span class="mega-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </a>
-          <a class="mega-item band-water" href="airov.html" data-product="airov">
-            <span class="mega-pic" aria-hidden="true"><img src="assets/img/menu-airov.webp" alt="" class="hidden light:block" /><img src="assets/img/menu-airov-dark.webp" alt="" class="light:hidden" /></span>
-            <span class="mega-logo"><img src="assets/img/airov-logo.svg" alt="AIROV" class="hidden light:block" /><img src="assets/img/airov-logo-reversed.svg" alt="AIROV" class="light:hidden" /></span>
-            <span class="mega-about"><span>Run offshore missions</span> <span>from shore.</span></span>
-            <span class="mega-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </a>
-          <a class="mega-item band-seabed" data-color-mode="dark" href="seabedai.html" aria-current="page" data-product="seabedai">
-            <span class="mega-pic" aria-hidden="true"><img src="assets/img/menu-seabedai.webp" alt="" /></span>
-            <span class="mega-logo"><img src="assets/img/seabedai-logo-reversed.svg" alt="SeabedAI" /></span>
-            <span class="mega-about"><span>Seabed intelligence</span> <span>from every survey line.</span></span>
-            <span class="mega-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </a>
-          <a class="mega-item band-subsurface" data-color-mode="dark" href="sgr.html" data-product="sgr">
-            <span class="mega-pic" aria-hidden="true"><img src="assets/img/menu-sgr.webp" alt="" /></span>
-            <span class="mega-logo"><img src="assets/img/sgr-logo-reversed.svg" alt="Smart GeoRisk" /></span>
-            <span class="mega-about"><span>Offshore geohazard risk</span> <span>in one GIS-native platform.</span></span>
-            <span class="mega-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </a>
+        <a class="nav-link" role="link" aria-disabled="true">About</a>
+        <div class="nav-drop">
+          <button type="button" class="nav-link" aria-current="true" data-opens="products-menu" data-hover aria-expanded="false" aria-controls="products-menu">Platform <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <!-- ▼ app-products-menu: the four products, each its symbol and its name -->
+          <div id="products-menu" class="drop" role="group" aria-label="Platform" hidden>
+            <a class="app-link app-arah" href="arah.html" data-product="arah"><span class="app-symbol"><img src="assets/img/arah-symbol.svg" alt="" class="hidden light:block" /><img src="assets/img/arah-symbol-reversed.svg" alt="" class="light:hidden" /></span>ARAH</a>
+            <a class="app-link app-airov" href="airov.html" data-product="airov"><span class="app-symbol"><img src="assets/img/airov-symbol.svg" alt="" class="hidden light:block" /><img src="assets/img/airov-symbol-reversed.svg" alt="" class="light:hidden" /></span>AIROV</a>
+            <a class="app-link app-seabedai" href="seabedai.html" aria-current="page" data-product="seabedai"><span class="app-symbol"><img src="assets/img/seabedai-symbol.svg" alt="" class="hidden light:block" /><img src="assets/img/seabedai-symbol-reversed.svg" alt="" class="light:hidden" /></span>SeabedAI</a>
+            <a class="app-link app-sgr" href="sgr.html" data-product="sgr"><span class="app-symbol"><img src="assets/img/sgr-symbol.svg" alt="" class="hidden light:block" /><img src="assets/img/sgr-symbol-reversed.svg" alt="" class="light:hidden" /></span>Smart GeoRisk</a>
+          </div>
+          <!-- ▲ app-products-menu -->
         </div>
-        <!-- ▲ app-products-menu -->
-        <a class="nav-link" role="link" aria-disabled="true">About us</a>
-        <a class="nav-link" role="link" aria-disabled="true">Contact</a>
       </nav>
-      <div class="mode-switch" role="group" aria-label="Colour mode">
+      <div class="site-end"><div class="mode-switch" role="group" aria-label="Colour mode">
         <button type="button" data-set-mode="light" aria-pressed="true" aria-label="Light mode" data-tip="Light mode"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
         <button type="button" data-set-mode="dark" aria-pressed="false" aria-label="Dark mode" data-tip="Dark mode"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
       </div>
+      <a class="btn btn-brand talk" role="link" aria-disabled="true">Talk to an expert <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
       <button type="button" class="btn btn-ghost btn-icon site-menu-button" data-opens="site-menu" aria-expanded="false" aria-controls="site-menu" aria-label="Menu"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="menu-open" d="M4 7h16M4 12h16M4 17h16"/><path class="menu-close" d="M6 6l12 12M18 6L6 18"/></svg></button>
       <nav id="site-menu" class="site-menu" aria-label="Menu" hidden>
-        <a class="menu-link" href="index.html">Home</a>
-        <p class="menu-title">Products</p>
-        <a class="menu-product menu-arah" href="arah.html" data-product="arah"><span class="menu-logo"><img src="assets/img/arah-logo.svg" alt="ARAH" class="hidden light:block" /><img src="assets/img/arah-logo-reversed.svg" alt="ARAH" class="light:hidden" /></span><span class="menu-about">Road navigation and live traffic.</span></a>
-        <a class="menu-product menu-airov" href="airov.html" data-product="airov"><span class="menu-logo"><img src="assets/img/airov-logo.svg" alt="AIROV" class="hidden light:block" /><img src="assets/img/airov-logo-reversed.svg" alt="AIROV" class="light:hidden" /></span><span class="menu-about">Run offshore missions from shore.</span></a>
-        <a class="menu-product menu-seabedai" href="seabedai.html" aria-current="page" data-product="seabedai"><span class="menu-logo"><img src="assets/img/seabedai-logo.svg" alt="SeabedAI" class="hidden light:block" /><img src="assets/img/seabedai-logo-reversed.svg" alt="SeabedAI" class="light:hidden" /></span><span class="menu-about">Seabed intelligence from every survey line.</span></a>
-        <a class="menu-product menu-sgr" href="sgr.html" data-product="sgr"><span class="menu-logo"><img src="assets/img/sgr-logo.svg" alt="Smart GeoRisk" class="hidden light:block" /><img src="assets/img/sgr-logo-reversed.svg" alt="Smart GeoRisk" class="light:hidden" /></span><span class="menu-about">Offshore geohazard risk in one GIS-native platform.</span></a>
-        <a class="menu-link" role="link" aria-disabled="true">About us</a>
-        <a class="menu-link" role="link" aria-disabled="true">Contact</a>
+        <a class="menu-link" role="link" aria-disabled="true">About</a>
+        <p class="menu-title">Platform</p>
+        <a class="app-link app-arah" href="arah.html" data-product="arah"><span class="app-symbol"><img src="assets/img/arah-symbol.svg" alt="" class="hidden light:block" /><img src="assets/img/arah-symbol-reversed.svg" alt="" class="light:hidden" /></span>ARAH</a>
+        <a class="app-link app-airov" href="airov.html" data-product="airov"><span class="app-symbol"><img src="assets/img/airov-symbol.svg" alt="" class="hidden light:block" /><img src="assets/img/airov-symbol-reversed.svg" alt="" class="light:hidden" /></span>AIROV</a>
+        <a class="app-link app-seabedai" href="seabedai.html" aria-current="page" data-product="seabedai"><span class="app-symbol"><img src="assets/img/seabedai-symbol.svg" alt="" class="hidden light:block" /><img src="assets/img/seabedai-symbol-reversed.svg" alt="" class="light:hidden" /></span>SeabedAI</a>
+        <a class="app-link app-sgr" href="sgr.html" data-product="sgr"><span class="app-symbol"><img src="assets/img/sgr-symbol.svg" alt="" class="hidden light:block" /><img src="assets/img/sgr-symbol-reversed.svg" alt="" class="light:hidden" /></span>Smart GeoRisk</a>
+        <a class="btn btn-lg btn-brand talk" role="link" aria-disabled="true">Talk to an expert <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </nav>
     </div>
   </header>
   <!-- ▲ app-site-header -->
 
   <main id="main">
-    <!-- ▼ app-product-header: the graphic behind the headline on the product's login page, its logo and one line.
+    <!-- ▼ app-product-header: the brand panel of the product's login page, wider: its drawing, motion and colours, with the logo and one line in the middle.
          build/sync-logins.py copies the drawing from the login page into the "login graphic" block; don't edit that block by hand. -->
-    <section class="band band-seabed" data-color-mode="dark" aria-label="SeabedAI">
+    <section class="band band-seabedai" aria-labelledby="product-name">
       <span class="band-view" aria-hidden="true">
       <!-- The seabed floor, its light, the snow and the shapes that rise under the sand: drawn on two canvases by scene-seabedai.js -->
       <span class="scene scene-seabedai">
-        <span class="floor-sky absolute inset-0"></span>
         <canvas class="floor-lines absolute inset-0 h-full w-full"></canvas>
         <canvas class="floor-light absolute inset-0 h-full w-full"></canvas>
       </span>
       </span>
       <div class="band-body">
-        <h1 class="band-logo"><img src="assets/img/seabedai-logo-reversed.svg" alt="SeabedAI" /></h1>
-        <p class="band-about"><span>Seabed intelligence</span> <span>from every survey line.</span></p>
-        <a class="btn btn-lg btn-depth" href="https://claude.ai/artifact/32PUatrHxzX1rciMPrEEbR" data-local="../../seabedAI/platform/login.html">Sign in to SeabedAI</a>
+        <h1 id="product-name" class="band-name menu-seabedai"><img src="assets/img/seabedai-logo.svg" alt="SeabedAI" class="hidden light:block" /><img src="assets/img/seabedai-logo-reversed.svg" alt="SeabedAI" class="light:hidden" /></h1>
+        <p class="band-about"><span>Seabed intelligence</span> <span>from every survey line</span></p>
+        <a class="btn btn-lg btn-brand" href="https://claude.ai/artifact/32PUatrHxzX1rciMPrEEbR" data-local="../../seabedAI/platform/login.html" data-own-mode target="_blank" rel="noopener">Explore</a>
       </div>
     </section>
     <!-- ▲ app-product-header -->
@@ -172,53 +152,45 @@
   </main>
 
   <!-- ▼ app-site-footer -->
-  <footer class="site-footer" data-color-mode="dark">
-    <div class="site-map">
-      <div class="map-brand">
-        <a href="index.html" aria-label="ASH home"><img src="assets/img/ash-logo-reversed.svg" alt="ASH, Advanced Surveillance Hub" /></a>
-        <p>From maps to offshore spatial intelligence.</p>
+  <footer class="site-footer">
+    <!-- The survey grid of the hero goes on here. The coordinates are only part of the drawing. -->
+    <div class="hero-grid foot-grid" aria-hidden="true"><span style="--e:0">104°20′E</span><span style="--e:1">104°16′E</span><span style="--e:2">104°12′E</span><span style="--e:3">104°08′E</span><span style="--e:4">104°04′E</span><span style="--e:5">104°00′E</span><span style="--e:6">103°56′E</span><span style="--e:7">103°52′E</span><span style="--e:8">103°48′E</span><span style="--e:9">103°44′E</span><span style="--e:10">103°40′E</span><span style="--e:11">103°36′E</span><span class="north" style="--n:0">5°28′N</span><span class="north" style="--n:1">5°24′N</span></div>
+    <div class="foot-main">
+      <div class="foot-home">
+        <a class="foot-logo" href="index.html" aria-label="ASH home">
+          <img src="assets/img/ash-logo.svg" alt="ASH, Advanced Surveillance Hub" class="hidden light:block" />
+          <img src="assets/img/ash-logo-reversed.svg" alt="ASH, Advanced Surveillance Hub" class="light:hidden" />
+        </a>
+        <address>
+          Level G, CoPlace 8,<br />
+          Jalan Usahawan,<br />
+          63000 Cyberjaya, Selangor<br />
+          <a href="mailto:hi@ash.io">hi@ash.io</a>
+        </address>
       </div>
-      <div class="map-groups">
-        <nav class="map-group" aria-label="Products">
-          <h2>Products</h2>
-          <ul>
-            <li><a href="arah.html">ARAH <span>Road navigation and live traffic</span></a></li>
-            <li><a href="airov.html">AIROV <span>Run offshore missions from shore</span></a></li>
-            <li><a href="seabedai.html">SeabedAI <span>Seabed intelligence from every survey line</span></a></li>
-            <li><a href="sgr.html">Smart GeoRisk <span>Offshore geohazard risk in one GIS-native platform</span></a></li>
-          </ul>
-        </nav>
-        <nav class="map-group" aria-label="Sign in">
-          <h2>Sign in</h2>
-          <ul>
-            <li><a href="https://claude.ai/artifact/7RkAVEU4krvfDZyyYFt32P" data-local="../../arah/platform/login.html">ARAH</a></li>
-            <li><a href="https://claude.ai/artifact/3Mn1zh1DAtaY2NHKCy4gbL" data-local="../../airov/platform/login.html">AIROV</a></li>
-            <li><a href="https://claude.ai/artifact/32PUatrHxzX1rciMPrEEbR" data-local="../../seabedAI/platform/login.html">SeabedAI</a></li>
-            <li><a href="https://claude.ai/artifact/8NJFoPw3Mmx7MckRrV2ZHY" data-local="../../SmartGeoRisk/platform/login.html">Smart GeoRisk</a></li>
-          </ul>
-        </nav>
-        <nav class="map-group" aria-label="ASH">
-          <h2>ASH</h2>
-          <ul>
+      <!-- The sitemap: every page of the site, in two columns under a heading. A new page gets its line here. -->
+      <nav class="foot-map" aria-label="Sitemap">
+        <div class="foot-group">
+          <h2 id="foot-company">Company</h2>
+          <ul aria-labelledby="foot-company">
             <li><a href="index.html">Home</a></li>
-            <li><a href="index.html#how">How it works</a></li>
-            <li><a role="link" aria-disabled="true">About us</a></li>
+            <li><a role="link" aria-disabled="true">About</a></li>
             <li><a role="link" aria-disabled="true">Contact</a></li>
+            <li><a href="https://afeddigital.com/" target="_blank" rel="noopener">AFED Digital</a></li>
           </ul>
-        </nav>
-        <nav class="map-group" aria-label="AFED Digital">
-          <h2>AFED Digital</h2>
-          <ul>
-            <li><a href="https://afeddigital.com/">AFED Digital website&nbsp;<svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
-            <li><a href="https://www.linkedin.com/company/afed-digital">LinkedIn&nbsp;<svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
+        </div>
+        <div class="foot-group">
+          <h2 id="foot-products">Platform</h2>
+          <ul aria-labelledby="foot-products">
+            <li><a href="arah.html">ARAH</a></li>
+            <li><a href="airov.html">AIROV</a></li>
+            <li><a href="seabedai.html">SeabedAI</a></li>
+            <li><a href="sgr.html">Smart GeoRisk</a></li>
           </ul>
-        </nav>
-      </div>
+        </div>
+      </nav>
     </div>
-    <div class="site-legal">
-      <p>© 2026 ASH, Advanced Surveillance Hub. All rights reserved.</p>
-      <p>Part of <a href="https://afeddigital.com/">AFED Digital&nbsp;<svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></p>
-    </div>
+    <p class="foot-legal">© 2026 Advanced Surveillance Hub. All rights reserved.</p>
   </footer>
   <!-- ▲ app-site-footer -->
 

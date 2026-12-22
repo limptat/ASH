@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Draw the "raw survey data to a decision" picture, for the home page and two product pages.
+"""Draw the "raw survey data to a decision" picture, for two product pages.
 
     python3 website/build/draw-steps.py
 
 One seabed profile runs through three panels: the raw survey (every sonar trace), the same traces with the layers
 picked and one find approved, and the finished ground with its risk along the seabed and a rig anchored clear of the
-gas. It writes the three drawings into the "steps: …" blocks of index.html, seabedai.html and sgr.html; colours are the .step-* classes in
+gas. It writes the three drawings into the "steps: …" blocks of seabedai.html and sgr.html; colours are the .step-* classes in
 src/styles.css, so light and dark mode need one drawing only.
 """
 import math
@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
-PAGES = ["index.html", "seabedai.html", "sgr.html"]
+PAGES = ["seabedai.html", "sgr.html"]
 W, H = 400, 300
 rnd = random.Random(12)
 
@@ -89,7 +89,7 @@ def decide():
 
 
 drawings = {"acquire": acquire(), "interpret": interpret(), "decide": decide()}
-for file in PAGES:                      # the home page has all three; SeabedAI's page the first two, Smart GeoRisk's the last
+for file in PAGES:                      # SeabedAI's page has the first two, Smart GeoRisk's the last
     page = (SITE / file).read_text()
     for key, drawing in drawings.items():
         page = re.sub(rf"(<!-- ▼ steps: {key} -->).*?(\s*<!-- ▲ steps: {key} -->)", lambda m: m.group(1) + "\n          " + drawing + m.group(2), page, flags=re.S)

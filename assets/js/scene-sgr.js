@@ -3,8 +3,8 @@
 
    Copied from the glints() function in SmartGeoRisk/platform/assets/js/login.js.
    The relief is in sgr.html, its styles are in src/styles.css.
-   Changes for the header: the lights use the part of the terrain that shows, and stop left of the fade before the logo (--clear), clear of each other.
-   They wait while the header is off screen (bands.js).
+   Changes for the header: the lights use the part of the terrain that shows, and stop clear of the logo, the words and each other.
+   Every profile goes on to the right, as far as a wide header needs (extend). They wait while the header is off screen (bands.js).
    When the login page changes, build/sync-logins.py says so.
 
    Angular mapping
@@ -22,7 +22,28 @@
   const MAX = 10;
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.querySelector('svg.relief'), scene = svg?.parentElement;
-  if (!svg || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!svg) return;
+
+  // The login drawing stops at 1075 of its 1000 units, and the header is wider. So every profile goes on with the same
+  // relief: from FROM it turns smoothly into its own mirror image, and the nearer ones still hide the ones behind
+  (function extend() {
+    const FROM = 930, TO = 1070, MIRROR = 1660, END = 1570;
+    svg.querySelectorAll('.profile').forEach((line) => {
+      const n = line.getAttribute('d').slice(1).trim().split(/\s+/).map(Number), pts = [];
+      for (let i = 0; i < n.length; i += 2) pts.push([n[i], n[i + 1]]);
+      if (pts[pts.length - 1][0] > END) return;             // the near ones are long enough
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), step = xs[1] - xs[0], out = [];
+      for (let x = xs[0]; x <= END; x += step) {
+        const t = Math.min(1, Math.max(0, (x - FROM) / (TO - FROM))), k = t * t * (3 - 2 * t);
+        const y = (k < 1 ? at(xs, ys, x) * (1 - k) : 0) + (k > 0 ? at(xs, ys, MIRROR - x) * k : 0);
+        out.push(`${x.toFixed(1)} ${y.toFixed(1)}`);
+      }
+      const d = `M${out.join(' ')}`, fill = line.previousElementSibling;
+      line.setAttribute('d', d);
+      if (fill?.classList.contains('occlude')) fill.setAttribute('d', `${d} L${END} 1100 L${xs[0]} 1100Z`);
+    });
+  })();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   // Each profile's points, length along the line, and height at the centre, read once
   const lines = [...svg.querySelectorAll('.profile')].map((el) => {
@@ -179,11 +200,11 @@
     const r = svg.getBoundingClientRect(), f = scene.getBoundingClientRect();
     if (!r.width || !r.height || document.hidden || ASH.bands.away(scene)) return false;
     // The part of the viewBox that shows in the band
-    const s = r.width / 1000, clear = parseFloat(getComputedStyle(scene).getPropertyValue('--clear')) / 100;
-    const x0 = (f.left - r.left) / s, x1 = (f.right - r.left) / s, xc = x0 + (x1 - x0) * clear;
+    const s = r.width / 1000;
+    const x0 = (f.left - r.left) / s, x1 = (f.right - r.left) / s;
     const y0 = (f.top - r.top) / s, h = f.height / s;
-    const words = scene.closest('.band').querySelector('.band-body').getBoundingClientRect();
-    const y1 = words.left < f.left + f.width / 2 ? (words.top - 8 - r.top) / s : y0 + h * 0.94;   // small screens: the words are under the graphic
+    const words = ASH.bands.words(scene);
+    const y1 = y0 + h * 0.94;
     // A free profile with room above it for the structure (44 px, under the 25 px of the wavy edge), spread evenly over the height of the terrain,
     // not over the profiles (the far ones are close together)
     const pool = lines.filter((l) => !l.busy && l.mid > y0 + 69 / s && l.mid < y1);
@@ -192,13 +213,17 @@
     const want = lo + Math.random() * (hi - lo);
     const l = pool.reduce((best, p) => (Math.abs(p.mid - want) < Math.abs(best.mid - want) ? p : best));
 
-    // Where the head stops: a spot left of the fade before the logo that nearer profiles don't hide, and away from
-    // the structures already standing (the band is low, so they would overlap)
+    // Where the head stops: a spot that nearer profiles don't hide, with room for its structure clear of the logo and
+    // the words, and away from the structures already standing (the band is low, so they would overlap)
+    const open = (x) => {
+      const px = r.left + x * s, py = r.top + at(l.x, l.y, x) * s;
+      return px < words.left - 36 || px > words.right + 36 || py < words.top - 12 || py > words.bottom + 56;
+    };
     let sx = null;
     const taken = [...active].map((a) => a.sx);
     for (let t = 0; t < 14 && sx === null; t++) {
-      const x = x0 + 30 / s + (xc - x0 - 50 / s) * Math.random();
-      if (seen(l, x) && taken.every((o) => Math.abs(o - x) > 70 / s)) sx = x;
+      const x = x0 + 30 / s + (x1 - x0 - 60 / s) * Math.random();
+      if (open(x) && seen(l, x) && taken.every((o) => Math.abs(o - x) > 70 / s)) sx = x;
     }
     if (sx === null) return false;
     l.busy = true; light.running = true;
