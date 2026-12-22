@@ -3,7 +3,7 @@
 
    Where a product's sign-in link (Explore, on the product pages) goes. It opens in a new tab,
    and the login page opens in dark whatever mode the website is in (data-own-mode, see theme.js):
-     online              the href in the page (the product's login page on claude.ai)
+     online              the href in the page (the product's login page on its git page)
      opened from disk    data-local, the login page in the product's folder next to ASH
                          (~/Desktop/ASH, arah, airov, seabedAI, SmartGeoRisk), so the
                          whole set works offline

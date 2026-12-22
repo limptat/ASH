@@ -56,14 +56,14 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 
 ## Where the sign-in links go
 
-Each link to a login page (*Explore* on the product pages) has two addresses. `assets/js/app.js` picks one. The link opens in a new tab (`target="_blank"`), and `data-own-mode` on it keeps the website's light or dark mode from going along: the login page always opens in dark.
+Each link to a login page (*Explore* on the product pages) has two addresses. `assets/js/app.js` picks one. The link opens in a new tab (`target="_blank"`), and `data-own-mode` on it keeps the website's light or dark mode from going along: the login page always opens in dark (`#dark` on the address). Online, every link goes to the products' git pages (GitHub Pages, from the `limptat` repositories), never to a Claude artifact.
 
 | Product | Opened from this folder (`data-local`) | Online (`href`) |
 | --- | --- | --- |
-| ARAH | `../../arah/platform/login.html` | https://claude.ai/artifact/7RkAVEU4krvfDZyyYFt32P |
-| AIROV | `../../airov/platform/login.html` | https://claude.ai/artifact/3Mn1zh1DAtaY2NHKCy4gbL |
-| SeabedAI | `../../seabedAI/platform/login.html` | https://claude.ai/artifact/32PUatrHxzX1rciMPrEEbR |
-| Smart GeoRisk | `../../SmartGeoRisk/platform/login.html` | https://claude.ai/artifact/8NJFoPw3Mmx7MckRrV2ZHY |
+| ARAH | `../../arah/platform/login.html` | https://limptat.github.io/Arah/login.html#dark |
+| AIROV | `../../airov/platform/login.html` | https://limptat.github.io/AIROV/login.html#dark |
+| SeabedAI | `../../seabedAI/platform/login.html` | https://limptat.github.io/SeabedAI/login.html#dark |
+| Smart GeoRisk | `../../SmartGeoRisk/platform/login.html` | https://limptat.github.io/SmartGeoRisk/login.html#dark |
 
 The local links need the five folders side by side, as they are on the Desktop. If you rename or move one, change its `data-local`. For production, replace each `href` with the product's real address.
 
