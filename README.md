@@ -16,14 +16,14 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 | --- | --- |
 | `index.html` | **Home.** The hero, with one block cut out of the coast, modelled in 3D: each depth is drawn in the style of its product's login page and carries that product's brand symbol, which is the link to its product page. Then the four solutions, two by two: what each one is worth and its main features. |
 | `arah.html` | **ARAH**, road navigation and live traffic. |
-| `airov.html` | **AIROV**, with the path from the ROV to the vessel, the cloud and HQ. |
-| `seabedai.html` | **SeabedAI**, with the steps from raw data to an approved release, its six modules and the data it reads. |
-| `sgr.html` | **Smart GeoRisk**, with its six modules. |
-| `about.html` | **About**, under construction: a gantry builds the letters ASH layer by layer, over *Under construction* and a button back to the home page. |
+| `airov.html` | **AIROV**, remote operations from shore. |
+| `seabedai.html` | **SeabedAI**, seabed surveys read by AI. |
+| `sgr.html` | **Smart GeoRisk**, offshore geohazard risk. |
+| `about.html` | **About**, under construction: a title, one line and a button back to the home page. |
 
 **Every page is ASH, and every product header is the product's.** The header, the menus, the type, the button and the footer are ASH's on every page. The band at the top of a product page is the brand panel of that product's login page, only wider: the same drawing, motion, ground, light and colours, by day and at night. Below it the page is ASH's again.
 
-**A product page** opens with that band, with the product's logo, one line (no full stop) and *Explore* in the middle of the page. Under it: what the product does, who it is built for, and what is special to it. Each of its three main features has an outline icon at the left of its title, on a rounded tile (`.feature-icon`). By day the section is white (`trench`) and the tile has the colour of the footer (`abyss`); at night the section has the colour of the footer and the tile is `trench` (`.sheet-intro`). The icon is Sea Blue by day and at night, the same as the buttons. The icons are Material Symbols, Rounded, outline (Google, Apache 2.0).
+**A product page** opens with that band, with the product's logo, one line (no full stop) and *Explore* in the middle of the page. Under it is one section, then the footer, the same on all four pages: what the product does, who it is built for and its three main features. Each feature has an outline icon at the left of its title, on a rounded tile (`.feature-icon`). By day the section is white (`trench`) and the tile has the colour of the footer (`abyss`); at night the section has the colour of the footer and the tile is `trench` (`.sheet-intro`). The icon is Sea Blue by day and at night, the same as the buttons. The icons are Material Symbols, Rounded, outline (Google, Apache 2.0).
 
 **The header** is the same on every page: one pill, as wide as the content of the page and 56px high on desktop (48px below 1024px), with the ASH logo on the left, the nav and the light and dark switch in the middle, and *Talk to an expert* at the right end. The pill is white in light mode; in dark mode it is the navy of the menus (`--color-hull`), with white words. In the switch, the icon of the mode you are in has the accent colour. It moves out of the way when you scroll down and comes back when you scroll up; at the top of the page, and while a menu is open, it is always there. The strip around it has no colour; the pill has no outline and is solid, so nothing shows through it. It has no Sign in button: people sign in from the product pages.
 
@@ -81,9 +81,8 @@ The local links need the five folders side by side, as they are on the Desktop. 
 **Assumptions to confirm**
 - The pages use the words of the portfolio deck and of the four login pages. The titles and value lines of the four solutions on the home page are new; the features under them come from the deck, the login pages and the prototypes.
 - *Fewer people travel offshore* (AIROV, home page) is the usual gain of remote operating centres in the industry, not a figure measured for AIROV.
-- ARAH is not in the deck, so its page is the shortest: its words come from its login page, where they are still placeholders.
+- ARAH is not in the deck: its words come from its login page, where they are still placeholders.
 - The deck gives AIROV's status as "verified scope being established". Check `airov.html` once the scope is agreed.
-- "Eleven geohazard modules at full release" on `sgr.html` is the plan in the deck.
 - The product platforms start in dark, also when you come from the website in light mode.
 
 ## Folder structure
@@ -101,7 +100,7 @@ ASH/
 │  │  ├─ draw-platforms.py  draws the four pictures of the platforms on the home page
 │  │  ├─ block-data.py      makes assets/js/block-data.js for the block in the hero from the same drawings
 │  │  ├─ sync-shared.py     copies the header and footer from index.html into the other pages
-│  │  ├─ draw-steps.py      draws the three survey pictures on SeabedAI's and Smart GeoRisk's pages
+│  │  ├─ draw-steps.py      not in use: drew the survey pictures that were on SeabedAI's and Smart GeoRisk's pages
 │  │  └─ logins.json        which version of each login graphic is in the page
 │  ├─ assets/
 │  │  ├─ css/ash.css        ← compiled from src/styles.css (don't edit by hand)
@@ -228,7 +227,7 @@ If the code or the styles of a graphic changed too, it says which one: bring tha
 
 ## The pictures of the platforms
 
-The four pictures on the home page are one set, made by `python3 website/build/draw-platforms.py`. The three survey pictures on SeabedAI's and Smart GeoRisk's pages are made by `python3 website/build/draw-steps.py`. Change the script and run it again; don't edit the drawings in the pages.
+The four pictures on the home page are one set, made by `python3 website/build/draw-platforms.py`. Change the script and run it again; don't edit the drawings in the page.
 
 ## Browsers and devices
 

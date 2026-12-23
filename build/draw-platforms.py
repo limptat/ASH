@@ -9,7 +9,7 @@
   sgr        the ground under the sea: a pocket of gas with high risk over it, and a rig anchored on clear seabed
 
 It writes them into the "platform: …" blocks of index.html. The colours are the .step-*, .pic-* and .map-* classes in src/styles.css,
-so light and dark mode need one drawing only. The product pages have their own drawings (draw-steps.py).
+so light and dark mode need one drawing only.
 """
 import math
 import random
