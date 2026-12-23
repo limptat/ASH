@@ -8,7 +8,7 @@
    (floorEdge); the view keeps the size it has on the login page (V) and the floor goes on
    from there to the right edge of the page; shapes rise clear
    of the logo and the words (measureRoom); it follows ASH's colour mode (theme.js); it
-   waits while the header is off screen (bands.js).
+   waits while the header is off screen (bands.js); its pace is PACE, the same as SPEED on the login page.
    When the login page changes, build/sync-logins.py says so.
 
    Angular mapping
@@ -383,6 +383,7 @@
   }
 
   /* Run */
+  const PACE = 1.3;                                        // the light, the shapes and the snow: the same as SPEED in the login page's login.js. 1 is the original pace
   let raf = 0, t0 = performance.now(), prev = t0;
   function build() {
     readColours();
@@ -393,11 +394,11 @@
     litA.width = litB.width = litC.width = lines.width; litA.height = litB.height = litC.height = lines.height; lightAge = 0;
     formCv.width = lines.width; formCv.height = lines.height;
     makeCaustic(); makeSnow(); measureRoom();
-    draw(still ? stillTime() : (performance.now() - t0) / 1000);
+    draw(still ? stillTime() : (PACE * (performance.now() - t0)) / 1000);
   }
   function draw(t) { const now = active(t); moveFloor(now); drawLight(t); drawForms(now); drawSnow(t); }
   function frame(now) {
-    if (ASH.bands.away(panel)) t0 += now - prev; else draw((now - t0) / 1000);   // off screen its clock stops
+    if (ASH.bands.away(panel)) t0 += now - prev; else draw((PACE * (now - t0)) / 1000);   // off screen its clock stops
     prev = now; raf = requestAnimationFrame(frame);
   }
 

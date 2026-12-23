@@ -75,7 +75,7 @@
     const d = x - coast(z);                          // how far out from the shore
     const peak = (px, pz, w, l) => Math.exp(-(((x - px) / w) ** 2) - ((z - pz) / l) ** 2);
     const hills = z > 0 ? 0 : 0.42 * peak(-1.4, -0.84, 0.27, 0.27) + 0.25 * peak(-0.98, -0.99, 0.24, 0.2) + 0.13 * peak(-0.58, -1.02, 0.2, 0.16);
-    let y = 0.036 * smooth(0, -0.09, d) + hills * (0.62 + 0.5 * fbm(x * 4.2 + 11.4, z * 4.2 + 3.2) + 0.34 * Math.abs(noise(x * 5 + 3, z * 5 + 9) - 0.5));
+    let y = 0.036 * smooth(0, -0.09, d) + hills * (0.64 + 0.36 * noise(x * 4.2 + 11.4, z * 4.2 + 3.2) + 0.14 * noise(x * 8.8 + 29.2, z * 8.8 + 5));
     if (d > 0) y = -0.02 * smooth(0, 0.03, d) - 0.43 * smooth(-0.02, 0.62, d) - 0.1 * smooth(0.5, 1.5, d) + 0.11 * smooth(0.08, 0.5, d) * (fbm(x * 1.7 + 2, z * 1.7 + 6) - 0.5);
     return y;
   }
@@ -101,7 +101,7 @@
   const onLand = ([x, z], m = 0) => x > -X + m && z < Z - m && z > -Z + m && x < coast(z) - m;
 
   // Buildings: a roof outline and the wall that goes with it, in the same order
-  const houses = [], ROOM = 0.03;                    // ROOM: the least space between two
+  const houses = [], ROOM = 0.043;                    // ROOM: the least space between two
   {
     const walls = drawn('wall');
     drawn('roof').forEach((roof, i) => {
@@ -123,6 +123,7 @@
       const [cx, cz] = mid(h), r = Math.sqrt(h.size);
       if (kept.every((k) => Math.hypot(k.cx - cx, k.cz - cz) > (k.r + r) * 0.5 + ROOM)) kept.push({ ...h, cx, cz, r });
     }
+    kept.length = Math.round(kept.length * 0.82);                            // and without the very smallest
     houses.length = 0; houses.push(...kept);
   }
 
@@ -260,10 +261,10 @@
   const town = solid();
   for (const { pts, y, h } of houses) town.prism(pts, y - 0.004, y + h, C.white, 1);
   for (const [i, [p]] of [...drawn('tree'), ...drawn('tree-far')].entries()) {
-    if (i % 4) continue;                             // one tree in four
+    if (i % 9) continue;                             // one tree in nine
     const [x, z] = flat(p); if (!onLand([x, z], 0.02)) continue;
-    const g = height(x, z), r = 0.0065, h = 0.02 + rnd() * 0.012; if (g > 0.4) continue;
-    for (let k = 0; k < 5; k++) { const a = (k / 5) * 6.283, b = ((k + 1) / 5) * 6.283; town.tri([x + r * Math.cos(b), g, z + r * Math.sin(b)], [x + r * Math.cos(a), g, z + r * Math.sin(a)], [x, g + h, z], C.white, 2, g, [0, 0, 0]); }
+    const g = height(x, z), r = 0.0072, h = 0.017 + rnd() * 0.007; if (g > 0.4) continue;
+    for (let k = 0; k < 9; k++) { const a = (k / 9) * 6.283, b = ((k + 1) / 9) * 6.283; town.tri([x + r * Math.cos(b), g, z + r * Math.sin(b)], [x + r * Math.cos(a), g, z + r * Math.sin(a)], [x, g + h, z], C.white, 2, g, [0, 0, 0]); }
   }
   for (const [cls, y, t] of [['deck', 0.043, 0.008], ['express', 0.052, 0.008]]) for (const s of drawn(cls)) {
     const pts = s.map((p) => flat(p)).filter((p, i, a) => { const q = a[(i + 1) % a.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.002; });
@@ -331,7 +332,7 @@
   const cargo = solid();                                                     // a container ship
   {
     const hull = hullOf(1.3, 0.95); cargo.prism(hull, -0.02, 0.03, C.sign, 0, C.steel, hull.map(([x, z]) => [x * 0.95, z * 0.75]));
-    for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) cargo.box(-0.1 + i * 0.038, 0.03, -0.026 + j * 0.026, 0.034, 0.012 + 0.011 * Math.floor(rnd() * 2.7), 0.023, [C.white, C.sea, C.steel, C.white, C.cyan][Math.floor(rnd() * 5)]);
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) cargo.box(-0.1 + i * 0.038, 0.03, -0.026 + j * 0.026, 0.034, 0.012 + 0.011 * Math.floor(rnd() * 2.2), 0.023, [C.white, C.hull, C.steel, C.white, C.sea][Math.floor(rnd() * 5)]);
     cargo.box(-0.165, 0.03, 0, 0.026, 0.066, 0.07, C.white); cargo.box(-0.158, 0.096, 0, 0.018, 0.008, 0.088, C.white);
   }
   const rov = solid(), ROV = [0.42, -0.2, 0.0];
@@ -389,11 +390,14 @@
     return h*smoothstep(1.,.72,r); }
   float lift(vec2 p){ return uForm[0].w*shape((p-uForm[0].xy)/uForm[0].z, uKind.x) + uForm[1].w*shape((p-uForm[1].xy)/uForm[1].z, uKind.y); }
   `;
+  const SHADE = Math.min(wide.matches ? 4096 : 2048, gl.getParameter(gl.MAX_TEXTURE_SIZE)), SOFT = SHADE > 2048 ? '.00042' : '.00062';   // the size of the picture the shade is read from, and how soft its edge is
+  const BLUR = '1.7';                                // how soft SeabedAI's light is: 0 draws short sharp glints, 1.7 long soft ones
   const FRAG = `uniform sampler2DShadow uShadow;
   float lit(vec3 p){                                                                          // 0 in the shade, 1 in the light
     vec3 s = (uS*vec4(p,1.)).xyz*.5+.5; if (s.x<0.||s.x>1.||s.y<0.||s.y>1.) return 1.; float a = 0.;
-    for (int i=-1;i<=1;i++) for (int j=-1;j<=1;j++) a += texture(uShadow, vec3(s.xy+vec2(i,j)*.00062, s.z-.0011)); return mix(1., a/9., smoothstep(1.1,2.2,uIn)); }
+    for (int i=-1;i<=1;i++) for (int j=-1;j<=1;j++) a += texture(uShadow, vec3(s.xy+vec2(i,j)*${SOFT}, s.z-.0011)); return mix(1., a/9., smoothstep(1.1,2.2,uIn)); }
   float lin(float v, float w){ float f = max(fwidth(v),1e-5); return (1.-smoothstep(w*.5,w*.5+1.,abs(fract(v-.5)-.5)/f))*smoothstep(1.1,.35,f); }   // a hairline at every whole number of v
+  float grain(){ return (fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.; }        // a touch of noise, less than one step of colour: without it the soft gradients show rings
   float fade(float d){ return min(d/.7,1.)*mix(.20,.40,uNight); }                              // how much further what is not picked goes into the page: 20% by day, 40% at night
   vec3 step_(vec3 c, float d){ return mix(mix(c, mix(dot(c,vec3(.3,.59,.11))*vec3(.80,.98,1.16), uPage, .72), d*.82), uPage, fade(d)); }                                             // step back
   vec3 stepSea(vec3 c, float d){ return mix(mix(c, mix(vec3(.66,.82,.91), vec3(.016,.066,.150), uNight), d*.78), uPage, fade(d)); }                                          // the seabed steps back into pale water, not into grey
@@ -409,7 +413,7 @@
     const at = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
     for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(p, i), k = u.name.replace('[0]', ''); at[k] = gl.getUniformLocation(p, k); }
     gl.useProgram(p);
-    for (const [k, v] of [['uMap', 0], ['uCrowd', 1], ['uSonar', 2], ['uWeb', 3], ['uShadow', 4]]) if (at[k]) gl.uniform1i(at[k], v);
+    for (const [k, v] of [['uMap', 0], ['uCrowd', 1], ['uSonar', 2], ['uWeb', 3], ['uShadow', 4], ['uShade', 5]]) if (at[k]) gl.uniform1i(at[k], v);
     return { p, at };
   };
 
@@ -419,46 +423,48 @@
     vec3 q = p; vN = n; vB = 0.; vH = p.y;
     if (p.y < -.1) { float e = .008, h = lift(p.xz); q.y += h; vB = h; vN = normalize(n + vec3(lift(p.xz-vec2(e,0.))-lift(p.xz+vec2(e,0.)), 0., lift(p.xz-vec2(0.,e))-lift(p.xz+vec2(0.,e)))/(2.*e)); }
     vP = q; gl_Position = uM*vec4(q,1.); }`, `
-  in vec3 vP, vN; in float vB, vH; out vec4 o; uniform sampler2D uMap, uCrowd, uWeb;
+  in vec3 vP, vN; in float vB, vH; out vec4 o; uniform sampler2D uMap, uCrowd, uWeb, uShade;
   void main(){
-    vec3 n = normalize(vN); float dif = max(dot(n,normalize(L)),0.), h = vH; vec3 col; float dim;
-    if (h > -.004) {                                                                            // ARAH: the land
+    vec3 n = normalize(vN); float dif = max(dot(n,normalize(L)),0.), h = vH; vec3 col, onLand; float dim;
+    float px = max(fwidth(h),1e-5), shore = clamp((h+.004)/px+.5,0.,1.);                         // 1 on the land, 0 on the seabed: they meet over one pixel, so both are worked out there and the edge is smooth
+    if (h > -.004-2.*px) {                                                                            // ARAH: the land
       vec2 uv = vec2((vP.x+${X})/${(LAND_X + X).toFixed(3)}, (vP.z+${Z})/${(2 * Z).toFixed(2)}); vec3 t = texture(uMap, uv).rgb; float crowd = texture(uCrowd, uv).r;
-      vec3 land = mix(vec3(.862,.904,.948), vec3(.030,.092,.212), uNight), road = mix(vec3(.985,.992,1.), vec3(.070,.172,.360), uNight), water = mix(vec3(.72,.875,.965), vec3(.008,.190,.470), uNight), ink = mix(vec3(0.,.2,.56), vec3(.80,.90,1.), uNight);
+      vec3 land = mix(vec3(.886,.921,.958), vec3(.030,.092,.212), uNight), road = mix(vec3(.985,.992,1.), vec3(.070,.172,.360), uNight), water = mix(vec3(.725,.868,.955), vec3(.008,.190,.470), uNight), ink = mix(vec3(0.,.2,.56), vec3(.80,.90,1.), uNight);
       float hill = smoothstep(.05,.16,h); land = mix(land, mix(vec3(.965,.98,.995), vec3(.048,.136,.300), uNight), hill);
       col = mix(land, road, t.b); col = mix(col, water, t.g*step(h,.06));
-      col = mix(col, ink, t.r*mix(.28,.23,uNight)*(1.-hill*.55));
-      col = mix(col, ink, max(lin(h*34.,1.)*.13, lin(h*6.8,1.)*.23)*smoothstep(.055,.09,h));      // contours on the hills
-      float light = mix(.45, 1., smoothstep(.2,.82,dif))*mix(.60,1.,lit(vP+n*.002));
-      col *= mix(mix(vec3(.60,.70,.86), vec3(.42,.49,.64), uNight), vec3(1.03), light);
-      col *= 1. - crowd*mix(.24,.34,uNight)*(1.-t.g)*smoothstep(.4,1.6,uIn);
+      col = mix(col, ink, t.r*mix(.16,.23,uNight)*(1.-hill*.55));
+      col = mix(col, ink, max(lin(h*20.4,1.)*.085, lin(h*6.8,1.)*.17)*smoothstep(.055,.10,h));      // contours on the hills
+      float shade = mix(1., texture(uShade, uv).r, smoothstep(1.1,2.2,uIn)), light = mix(.50, 1., smoothstep(.15,.86,dif))*mix(.60,1.,shade);
+      col *= mix(mix(vec3(.625,.715,.862), vec3(.42,.49,.64), uNight), vec3(1.03), light);
+      col *= 1. - crowd*mix(.17,.34,uNight)*(1.-t.g)*smoothstep(.4,1.6,uIn);
       col = mix(col, mix(vec3(1.), vec3(.170,.370,.660), uNight), 1.-smoothstep(-.002,.007,h));     // the beach
       if (uNight > .5) {                                                                         // at night: the login page's black ground, its lines in ice white and its water in Sea Blue
         float bank = smoothstep(.18,.50,t.r)*(1.-smoothstep(.2,.7,t.b)), kerb = smoothstep(.02,.24,t.r)*smoothstep(.05,.45,t.b), park = step(.02,t.r)*(1.-bank)*(1.-t.b);
         col = mix(ARAH, ICE, mix(.010+.018*park, .015+.075*smoothstep(.2,.9,dif), hill));
         col = mix(col, ARAH, t.b); col = mix(col, SEA, .19*t.g*step(h,.06));
         col = mix(col, ICE, .34*kerb*(1.-hill*.6)); col = mix(col, SEA, .5*bank*step(h,.06));
-        col = mix(col, ICE, max(lin(h*34.,1.)*.09, lin(h*6.8,1.)*.17)*smoothstep(.055,.09,h));
+        col = mix(col, ICE, max(lin(h*20.4,1.)*.08, lin(h*6.8,1.)*.17)*smoothstep(.055,.10,h));
         col = mix(col, SEA, .10*smoothstep(-.35,-1.05,vP.z)); col = mix(col, SIGN, .12*smoothstep(1.5,.0,length(vP.xz-vec2(-1.7,1.1))));   // .roads-glow: a haze far off, blue rising from the street
         col *= mix(.80,1.,light)*(1.-crowd*.16*(1.-t.g)*smoothstep(.4,1.6,uIn));
         col = mix(col, mix(ARAH,SEA,.5), 1.-smoothstep(-.002,.006,h));
       }
-      dim = uDim.x;
-    } else {                                                                                     // SeabedAI: the seabed, always at night
+      onLand = step_(col,uDim.x);
+    }
+    if (h < -.004+2.*px) {                                                                                 // SeabedAI: the seabed, always at night
       float d = -h, open = smoothstep(${(CUT - 0.02).toFixed(2)},${(CUT + 0.02).toFixed(2)},vP.z);
       vec3 shal = vec3(.32,.70,.88), mid = vec3(.035,.33,.51), deep = vec3(.012,.155,.265);
       col = d < .16 ? mix(shal, mid, smoothstep(.0,.16,d)) : mix(mid, deep, smoothstep(.16,.56,d));
       float up = clamp(vB*11.,0.,1.); dif = smoothstep(.35,1.05,dif);
       col *= mix(.62,1.28,dif); col += vec3(0.,.17,.24)*up*mix(.5,1.25,dif);
       vec2 p = vP.xz; float r = (p.y + .042*sin(p.x*3.1+p.y*2.3) + .026*sin(p.x*7.3-p.y*4.1+1.3) + .010*sin(p.x*17.+p.y*9.))/.038;
-      float a = texture(uWeb, p/.62+vec2(.017,.011)*uTime).r, b = texture(uWeb, p/.55+vec2(.37,.21)+vec2(-.013,.015)*uTime).r, sun = a*b*3.4;
-      float seen = smoothstep(.035,.12,d)*smoothstep(0.,.25,uIn*1.3-(p.x+.2)), fine = lin(r,.75), extra = lin(r*2.,.6)*up;
+      float a = texture(uWeb, p/.62+vec2(.017,.011)*uTime, ${BLUR}).r, b = texture(uWeb, p/.55+vec2(.37,.21)+vec2(-.013,.015)*uTime, ${BLUR}).r, sun = a*b*4.6;
+      float sun0 = sun, seen = smoothstep(.035,.12,d)*smoothstep(0.,.25,uIn*1.3-(p.x+.2)), fine = lin(r,.75), extra = lin(r*2.,.6)*up;
       col += vec3(.0,.16,.22)*sun*.22*seen;
       col = mix(col, vec3(.72,.90,.98), (fine*(.18+.18*up)+extra*.14)*seen);
       sun = smoothstep(.12,1.5,sun); col += vec3(.10,.54,.68)*(fine*(sun*.8+up*.36)+extra*(sun*.35+up*.12))*seen;
       col = mix(col, mix(vec3(.16,.48,.66), vec3(.02,.16,.27), smoothstep(0.,.5,d)), (1.-open)*.45);
       if (uNight > .5) {                                                                         // its login page: three blues, crests in ice white, glints in Electric Cyan
-        float s0 = texture(uWeb, p/.62+vec2(.017,.011)*uTime).r*texture(uWeb, p/.55+vec2(.37,.21)+vec2(-.013,.015)*uTime).r*3.4, glint = smoothstep(.26,1.5,s0);
+        float s0 = sun0, glint = smoothstep(.26,1.5,s0);
         col = d < .16 ? mix(mix(SAND1,CYAN,.06), SAND1, smoothstep(0.,.16,d)) : d < .34 ? mix(SAND1, SAND2, smoothstep(.16,.34,d)) : mix(SAND2, SAND3, smoothstep(.34,.60,d));
         col *= mix(.86,1.10,dif);
         col = mix(col, CYAN, (.08*min(s0,1.)+.13*up*mix(.4,1.,dif))*seen);
@@ -467,9 +473,9 @@
         col = mix(col, mix(SAND1, SAND3, smoothstep(0.,.5,d)), (1.-open)*.45);
       }
       col *= 1.-.3*open*bell(vP.z-${CUT.toFixed(2)},.035);                                       // the foot of the water
-      col = stepSea(col, uDim.z*open); dim = (1.-open)*uDim.y;
+      col = stepSea(col, uDim.z*open); dim = (1.-open)*uDim.y; col = step_(col,dim);
     }
-    o = vec4(step_(col,dim),1.);
+    o = vec4(shore <= 0. ? col : shore >= 1. ? onLand : mix(col,onLand,shore), 1.); o.rgb += grain();
   }`);
 
   // Smart GeoRisk's relief lines on the cut face. level: how deep a line lies before the ground was folded and broken.
@@ -486,10 +492,10 @@
     float d = max(-l,0.), n = 27.*log(1.+2.1*d+.06), g = fract(n), k = floor(n);
     float slope = (fold(u+.03)-fold(u-.03))/.06;
     vec3 col = mix(vec3(.205,.128,.088), vec3(.075,.046,.032), smoothstep(.0,.85,d));             // chocolate, darker with depth
-    col *= .86 + .3*hash(vec2(k,3.)) ; col *= mix(1.16,.80,g);                                     // each bed a little different, and lit from above
+    col *= .95 + .10*hash(vec2(k,3.)); col *= mix(1.07,.92,g);                                     // each bed a little different, and lit from above
     col += vec3(.004,.075,.17)*(bell(u+.92,.62)*bell(y+.5,.42)*1.15 + bell(u-1.05,.5)*bell(y+.8,.3)*.7);   // the blue light behind the relief
     float in_ = smoothstep(0.,.5,uIn*1.7-(u+1.7)*.8), a = mix(.15,.40,smoothstep(.05,.95,d))*(.55+1.05*clamp(-slope*1.6+.35,0.,1.));
-    float ln = lin(n,.8); col = mix(col, vec3(.93,.90,.87), ln*a*.68*in_*step(.03,below));
+    float ln = lin(n,.8); col = mix(col, vec3(.95,.90,.85), ln*a*.58*in_*step(.03,below));
     float ff = 1e3; { float a1 = u+.30-(y+.6)*.42, a2 = u-.56+(y+.6)*.34, a3 = u-2.35-(y+.6)*.3; ff = min(min(abs(a1)/fwidth(a1),abs(a2)/fwidth(a2)),abs(a3)/fwidth(a3)); }
     for (int i=0;i<3;i++) {                                                                        // a light on its line: x = level, y = head, z = length, w = strength
       vec4 r = uRun[i]; if (r.w <= 0.) continue; float e = abs(n-r.x)/max(fwidth(n),1e-5), b = r.y-u;
@@ -500,7 +506,7 @@
       float q = length(vP-vec3(v.x,v.y,vP.z))/max(length(fwidth(vP)),1e-5)*1.25;
       col += (1.-right)*v.w*(vec3(.34,.82,.94)*(1.-smoothstep(v.z*3.4,v.z*3.4+1.4,q)) + vec3(.10,.56,.70)*exp(-q*q*.0045/(v.z*v.z))*.7);
     }
-    col = mix(col, vec3(.026,.015,.011), (1.-smoothstep(.9,2.8,ff))*.94);                          // the faults
+    col = mix(col, vec3(.026,.015,.011), (1.-smoothstep(.5,2.1,ff))*.72);                          // the faults
     if (uNight > .5) {                                                                             // its login page: dark chocolate, hairlines in ice white, the lights in Electric Cyan with a Sea Blue glow
       col = mix(ROCK, SEA, .20*bell(u+.92,.62)*bell(y+.5,.42)+.10*bell(u-1.05,.5)*bell(y+.8,.3));
       col = mix(col, RELIEF, ln*mix(.09,.22,smoothstep(.05,.95,d))*(.55+.75*clamp(-slope*1.6+.35,0.,1.))*in_*step(.03,below));
@@ -513,10 +519,12 @@
         float q = length(vP-vec3(v.x,v.y,vP.z))/max(length(fwidth(vP)),1e-5)*1.25;
         col = mix(col, SEA, (1.-right)*v.w*exp(-q*q*.0045/(v.z*v.z))*.55); col = mix(col, CYAN, (1.-right)*v.w*(1.-smoothstep(v.z*3.4,v.z*3.4+1.4,q)));
       }
-      col = mix(col, ROCK*.55, (1.-smoothstep(.9,2.8,ff))*.94);
+      col = mix(col, ROCK*.55, (1.-smoothstep(.5,2.1,ff))*.80);
     }
     float hot = clamp(min(min(uDim.x,uDim.y),uDim.z)*2.,0.,1.);                                    // 1 when it is pointed at: its lines and beds lighter, both sides alike
     col = col*(1.+mix(.30,.14,uNight)*hot) + vec3(.80,.90,1.)*ln*a*mix(.20,.05,uNight)*hot*in_*step(.03,below); col *= right > .5 ? mix(mix(.74,.84,uNight),1.,hot) : 1.;
+    float corner = 1.-smoothstep(.3,1.7,(right > .5 ? u-${X} : ${X}-u)/max(fwidth(u),1e-5));                       // light caught on the corner, and less of it near the floor
+    col *= mix(.80,1.,smoothstep(0.,.30,y+${(-FLOOR).toFixed(2)})); col = mix(col, vec3(.86,.90,.95), corner*mix(.17,.13,uNight));
     float dim = uDim.w, fy = fwidth(y), fb = max(fwidth(below),1e-5);                              // before the branch: inside it they are undefined where the land meets the seabed, and draw a dashed line there
     if (vH > -.004) {                                                                              // the edge of the land
       float cap = 1.-smoothstep(.030,.030+fy,below); vec3 c = mix(vec3(.80,.86,.92), mix(mix(ARAH,ICE,.055), mix(ARAH,ICE,.45), 1.-smoothstep(.5,1.7,below/fb)), uNight)*mix(1.,.9,smoothstep(0.,.03,below));
@@ -525,24 +533,24 @@
       float cap = 1.-smoothstep(.022,.022+fy,below), rim = (1.-smoothstep(.6,1.8,below/fb))*step(below,.03); vec3 c = mix(mix(vec3(.05,.42,.62),SAND1,uNight), mix(vec3(.02,.22,.36),SAND2,uNight), smoothstep(.05,.5,-vH));
       c *= right > .5 ? .8 : 1.; col = mix(col, c, cap); col = mix(col, mix(vec3(.35,.86,1.),CYAN,uNight), rim*mix(.45,.55,uNight)); bool wet = right > .5 && vP.z < ${CUT}; if (!wet) col = mix(col, stepSea(col,uDim.z), cap); dim = mix(dim, wet ? uDim.y : 0., cap);
     }
-    o = vec4(step_(col,dim),1.);
+    o = vec4(step_(col,dim)+grain(),1.);
   }`);
 
   const pSea = program(`
   layout(location=0) in vec3 p; out vec3 vP; out float vD;
-  void main(){ vD = -p.y; vP = vec3(p.x, 0., p.z); gl_Position = uM*vec4(vP,1.); }`, `
+  void main(){ vD = -p.y; vP = vec3(p.x, 0., min(p.z,${CUT})); gl_Position = uM*vec4(vP,1.); }`, `                 // the mesh itself ends at CUT, so its front edge is smooth
   in vec3 vP; in float vD; out vec4 o; uniform sampler2D uSonar; uniform vec4 uPing, uHulls[3];
   void main(){
-    if (vD < .004 || vP.z > ${CUT}) discard;
+    float shore = clamp((vD-.004)/max(fwidth(vD),1e-5)+.5,0.,1.); if (shore <= 0.) discard;
     vec2 uv = vec2((vP.x-(${(X - SEA_W).toFixed(3)}))/${SEA_W.toFixed(3)}, (vP.z+${Z})/${SEA_D.toFixed(3)}); vec2 c = texture(uSonar, uv).rg;
     float t = uTime, off = smoothstep(.0,.5,vD);
     vec3 col = mix(mix(vec3(.80,.925,.972), vec3(.615,.832,.955), off), mix(vec3(.018,.165,.370), vec3(.010,.080,.205), off), uNight);
     float w = sin(vP.x*46.+t*.9+sin(vP.z*21.+t*.6)*2.2)*sin(vP.z*63.-t*.8+sin(vP.x*17.)*1.8);
-    col += mix(.035,.022,uNight)*smoothstep(.45,1.,w);
+    col += .010*(1.-uNight)*w;
     vec3 v = normalize(uEye-vP); col = mix(col, mix(vec3(.93,.98,1.), vec3(.045,.220,.480), uNight), .34*smoothstep(-.1,-1.05,vP.z));   // the far water takes the light of the sky
     float from = length(vP.xz-vec2(${SHIP.x.toFixed(3)},${SHIP.z.toFixed(3)})), in_ = smoothstep(0.,.18,uIn*1.05-from-.1), edge = smoothstep(.004,.07,vD);   // one sweep reveals the contours
-    col = mix(col, mix(vec3(.16,.48,.78), vec3(.34,.60,.84), uNight), c.r*mix(.30,.32,uNight)*in_*edge);
-    col = mix(col, mix(vec3(.14,.38,.66), vec3(.24,.66,.82), uNight), c.g*mix(.42,.48,uNight)*in_*edge);
+    col = mix(col, mix(vec3(.16,.48,.78), vec3(.34,.60,.84), uNight), c.r*mix(.20,.32,uNight)*in_*edge);
+    col = mix(col, mix(vec3(.14,.38,.66), vec3(.24,.66,.82), uNight), c.g*mix(.31,.48,uNight)*in_*edge);
     float px = max(fwidth(vP.x),1e-5)*1.3;
     float sweep = (1.-smoothstep(.8,2.2,abs(from-uIn*1.05+.1)/px))*smoothstep(1.7,.4,uIn);
     float q = length(vP.xz-uPing.xy), ring = 1.-smoothstep(.7,2.,abs(q-uPing.z*.46)/px), pulse = 1.-smoothstep(uPing.z*.11,uPing.z*.11+px*2.,q);
@@ -551,36 +559,35 @@
     if (uNight > .5) {                                                                             // its login page: #020A1C with a Sea Blue light in the middle, contours in Sea Blue and every fifth in Electric Cyan
       vec2 m = vec2((vP.x-(${LAND_X.toFixed(3)}))/${(X - LAND_X).toFixed(3)}, uv.y);
       col = mix(AIROV, SIGN, .30*clamp(1.-length((m-vec2(.1,1.1))/vec2(.9,.7))/.7,0.,1.)); col = mix(col, SEA, .18*clamp(1.-length((m-vec2(.60,.42))/vec2(.62,.62))/.8,0.,1.));
-      col = mix(col, SEA, .05*smoothstep(.45,1.,w));
       col = mix(col, SEA, min(c.r*.37,.32)*in_*edge); col = mix(col, CYAN, min(c.g*.47,.42)*in_*edge);
       col = mix(col, CYAN, max(max(sweep*.7, ring*uPing.w*(1.-uPing.z)*.9), .34*(1.-smoothstep(.5,1.9,(vP.z+${Z})/max(fwidth(vP.z),1e-5)))));   // the last: its far edge, or it would melt into the page
       col = mix(col, CYAN, pulse*uPing.w*(1.-uPing.z)*.5);
     }
     for (int i=0;i<3;i++) { vec2 d = vP.xz-uHulls[i].xy; float s = sin(uHulls[i].z), k = cos(uHulls[i].z); d = vec2(k*d.x-s*d.y, s*d.x+k*d.y)/uHulls[i].w; col *= 1.-.34*exp(-(d.x*d.x*34.+d.y*d.y*420.)); }
-    float a = mix(.92,.97,off), foam = (1.-smoothstep(.006,.02,vD)); a = mix(a, .985, uNight); col = mix(col, mix(vec3(1.),SEA,uNight), foam*mix(.9,.62,uNight)); a = mix(a,1.,foam);
-    col = step_(col,uDim.y); o = vec4(col*a,a);
+    float a = .988, foam = (1.-smoothstep(.006,.02,vD)); a = mix(a, .985, uNight); col = mix(col, mix(vec3(1.),SEA,uNight), foam*mix(.9,.62,uNight)); a = mix(a,1.,foam)*shore;
+    col = step_(col,uDim.y)+grain(); o = vec4(col*a,a);
   }`);
   const pGlass = program(`
   layout(location=0) in vec4 q; layout(location=1) in float s; out vec3 vP; out float vH, vR;
-  void main(){ vP = vec3(q.x, q.w > .5 ? 0. : q.z, q.y); vH = q.z; vR = s; gl_Position = uM*vec4(vP,1.); }`, `
+  void main(){ vP = vec3(q.x, q.w > .5 ? .0012 : q.z, q.y); vH = q.z; vR = s; gl_Position = uM*vec4(vP,1.); }`, `
   in vec3 vP; in float vH, vR; out vec4 o;
   void main(){
-    if (vH > -.004) discard;
+    float shore = clamp((-.004-vH)/max(fwidth(vH),1e-5)+.5,0.,1.); if (shore <= 0.) discard;
     float d = -vP.y, u = vR > .5 ? vP.z : vP.x;
     vec3 top = mix(vec3(.60,.86,.96), vec3(.030,.265,.530), uNight), mid = mix(vec3(.13,.55,.78), vec3(.014,.155,.370), uNight), deep = vec3(.015,.19,.32);
     vec3 col = d < .2 ? mix(top, mid, smoothstep(0.,.2,d)) : mix(mid, deep, smoothstep(.2,.52,d));
     float ray = .5+.5*sin((u+d*.35)*17.+sin(u*6.+uTime*.22)*2.4+uTime*.12), ray2 = .5+.5*sin((u+d*.35)*41.-uTime*.17+sin(u*9.)*2.);
-    col += vec3(.10,.20,.22)*pow(ray,3.)*pow(ray2,1.5)*(1.-smoothstep(0.,.42,d))*.9;                 // light from the surface
+    col += vec3(.10,.20,.22)*pow(ray,2.)*mix(.35,1.,ray2)*(1.-smoothstep(0.,.42,d))*.55;                 // light from the surface
     col *= vR > .5 ? .80 : 1.;
     if (uNight > .5) {                                                                             // .brand-depth on its login page: Signature Blue rising from the floor, darker towards the surface
       col = mix(AIROV, SIGN, mix(.10,.46,smoothstep(0.,.55,d))); col = mix(col, SEA, .22*pow(ray,3.)*pow(ray2,1.5)*(1.-smoothstep(0.,.42,d))); col *= vR > .5 ? .86 : 1.;
     }
     float a = mix(.60,.86,smoothstep(.02,.45,d)), rim = 1.-smoothstep(.5,1.9,d/max(fwidth(d),1e-5)); if (vR > .5) a = mix(a,1.,.55);
-    vec2 g = floor(vec2(u,d+uTime*.006)*vec2(34.)); float fl = hash(g); vec2 s = fract(vec2(u,d+uTime*.006)*34.)-.5-(vec2(hash(g+3.),hash(g+7.))-.5)*.7;
-    col += mix(vec3(.7,.9,1.)*.5, CREST*.32, uNight)*step(.82,fl)*(1.-smoothstep(.03,.085,length(s)));                       // marine snow
+    vec2 g = floor(vec2(u,d+uTime*.006)*vec2(26.)); float fl = hash(g); vec2 s = fract(vec2(u,d+uTime*.006)*26.)-.5-(vec2(hash(g+3.),hash(g+7.))-.5)*.7;
+    col += mix(vec3(.7,.9,1.)*.34, CREST*.26, uNight)*step(.86,fl)*(1.-smoothstep(.01,.075,length(s)));                       // marine snow
     col = mix(col, mix(vec3(1.),CYAN,uNight), rim*mix(.65,.42,uNight)); a = mix(a,1.,rim*.9);
     float side = vR > .5 ? 0. : 1.-smoothstep(.4,1.6,(${X.toFixed(3)}-vP.x)/max(fwidth(vP.x),1e-5)); col = mix(col, mix(vec3(.8,.95,1.),CYAN,uNight), side*.28);
-    col = step_(col,uDim.y); o = vec4(col*a,a);
+    a *= shore; col = step_(col,uDim.y)+grain(); o = vec4(col*a,a);
   }`);
 
   const pSolid = program(`
@@ -595,14 +602,14 @@
     float sh = mix(.5,1.,lit(vP+n*.003)), l = clamp(dif*.95+.08,0.,1.)*sh;
     vec3 w = vE/max(fwidth(vE),vec3(1e-5)); float edge = 1.-smoothstep(.35,1.35,min(w.x,min(w.y,w.z)));
     if (k > 2.5) { if (uNight > .5 && c.b > .8 && c.r < .1) c = CYAN; }
-    else if (k > 1.5) c = mix(mix(vec3(.55,.68,.83), vec3(.80,.88,.95), l), mix(mix(ARAH,ICE,.09), mix(ARAH,ICE,.20), l), uNight);
+    else if (k > 1.5) c = mix(mix(vec3(.66,.76,.88), vec3(.84,.905,.965), l), mix(mix(ARAH,ICE,.09), mix(ARAH,ICE,.20), l), uNight);
     else if (k > .5) {                                                                              // ARAH's buildings: paper white by day, dark with drawn edges at night
       bool pitch = c.r < .1, way = c.b < .7; float up = smoothstep(.5,.9,n.y), foot = smoothstep(0.,.016,vL.y);
-      vec3 day = mix(vec3(.70,.785,.895), vec3(1.), smoothstep(.02,.70,l)), night = mix(ARAH, ICE, (way ? .012 : mix(.020,.075,up))+.030*smoothstep(.02,.85,l));
-      day *= mix(.86,1.,foot); c = pitch ? mix(vec3(.55,.80,.96), mix(ARAH,ICE,.10), uNight) : mix(day, night, uNight);
-      c = mix(c, mix(vec3(0.,.2,.56), ICE, uNight), edge*mix(.10, way ? .50 : .19, uNight));
+      vec3 day = mix(vec3(.745,.815,.910), vec3(1.), smoothstep(.02,.72,l)), night = mix(ARAH, ICE, (way ? .012 : mix(.020,.075,up))+.030*smoothstep(.02,.85,l));
+      day *= mix(.90,1.,foot); c = pitch ? mix(vec3(.55,.80,.96), mix(ARAH,ICE,.10), uNight) : mix(day, night, uNight);
+      c = mix(c, mix(vec3(0.,.2,.56), ICE, uNight), edge*mix(.035, way ? .42 : .19, uNight));
       if (up < .5 && !pitch) { vec2 g = vec2((vL.x+vL.z)*210., vL.y*150.); vec2 f = fract(g); float win = step(.3,f.x)*step(.42,f.y)*step(.022,vL.y), on = hash(floor(g)+floor(vP.xz*30.));
-        c = mix(c, mix(vec3(.45,.60,.80), ICE, uNight), win*mix(.20, way ? 0. : step(.62,on)*.17, uNight)*smoothstep(1.2,.5,max(fwidth(g.x),fwidth(g.y)))); }
+        c = mix(c, mix(vec3(.45,.60,.80), ICE, uNight), win*mix(0., way ? 0. : step(.70,on)*.12, uNight)*smoothstep(1.2,.5,max(fwidth(g.x),fwidth(g.y)))); }
     } else if (uNight > .5) {                                                                       // what stands on the quay and sails, as in ARAH's harbour: dark, drawn in ice white, a Sea Blue hull; AIROV's vehicle in Electric Cyan
       bool blue = c.b-c.r > .5, amber = c.r-c.b > .5, sky = blue && c.g > .7; float up = smoothstep(.5,.9,n.y);
       if (k > .01) c = mix(ARAH, ICE, 2.*k*mix(.72,1.,l));
@@ -610,7 +617,7 @@
       else if (blue) c = (c.g > .3 ? SEA : SIGN)*mix(.62,1.,l);
       else c = mix(ARAH, ICE, mix(mix(.10,.16,l), .24, up)*(c.r < .3 ? .4 : 1.));
       c = mix(c, ICE, edge*.40);
-    } else { c *= mix(vec3(.55,.63,.76), vec3(1.05), l); c = mix(c, c*.6, edge*.2); }
+    } else { c *= mix(vec3(.62,.70,.82), vec3(1.04), l); c = mix(c, c*.7, edge*.10); }
     float under = smoothstep(0.,-.35,vP.y); c = mix(c, c*vec3(.45,.78,.95)+vec3(0.,.05,.09), under*.7);
     float dim = uPart < .5 ? uDim.x : uDim.y; o = vec4(step_(c,dim),1.);
   }`);
@@ -633,8 +640,17 @@
   in vec2 vP; out vec4 o; float away(vec2 p){ return length(max(abs(p)-vec2(${X},${Z})+.10,0.)); }
   void main(){                                                                                     // the shadow of the whole block: dark where it stands, and a wide soft one that falls to the front and right
     float near = away(vP), wide = away(vP-vec2(.10,.07)), a = exp(-near*11.)*mix(.19,.42,uNight) + exp(-wide*wide*9.)*mix(.11,.34,uNight);
-    a *= 1.-smoothstep(.35,.80,wide); o = vec4(mix(vec3(.035,.115,.255), vec3(0.,.012,.035), uNight)*a,a); }`);
+    a *= 1.-smoothstep(.35,.80,wide); o = vec4(mix(vec3(.035,.115,.255), vec3(0.,.012,.035), uNight)*a,a+grain()*smoothstep(0.,.01,a)); }`);
   const pShadow = program(`layout(location=0) in vec3 p; uniform vec4 uAt; void main(){ float s = sin(uAt.w), k = cos(uAt.w); gl_Position = uS*vec4(mat3(k,0.,-s, 0.,1.,0., s,0.,k)*p+uAt.xyz,1.); }`, `out vec4 o; void main(){ o = vec4(1.); }`);
+
+  const pShade = program(`
+  layout(location=0) in vec3 p; layout(location=1) in vec3 n; out vec3 vP, vN;
+  void main(){ vP = p; vN = n; gl_Position = vec4((p.x+${X})/${(LAND_X + X).toFixed(3)}*2.-1., (p.z+${Z})/${(2 * Z).toFixed(2)}*2.-1., 0., 1.); }`, `
+  in vec3 vP, vN; out vec4 o;
+  void main(){
+    vec3 s = (uS*vec4(vP+normalize(vN)*.002,1.)).xyz*.5+.5; float a = 0., b = 0.;
+    for (int i=0;i<64;i++) { float k = sqrt((float(i)+.5)/64.), g = float(i)*2.39996; vec2 d = k*vec2(cos(g),sin(g)); a += texture(uShadow, vec3(s.xy+d*.0009, s.z-.0014)); b += texture(uShadow, vec3(s.xy+d*.0036, s.z-.0034)); }
+    o = vec4(mix(a,b,.55)/64.); }`);
 
   const mesh = (data, layout, index, usage = gl.STATIC_DRAW) => {
     const vao = gl.createVertexArray(), buffer = gl.createBuffer(); gl.bindVertexArray(vao);
@@ -659,7 +675,7 @@
   }
   const FLEET = [{ m: mShip, ...SHIP, k: 1 }, { m: mCargo, x: 0.9, z: -0.9, turn: -0.1, k: 1.15 }, { m: mCargo, x: coast(QUAY) + 0.152, z: QUAY + 0.03, turn: Math.PI / 2 - 0.02, k: 1.15 }];
   {
-    const N = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE)), t = gl.createTexture(); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, t);
+    const N = SHADE, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, N, N);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.bindTexture(gl.TEXTURE_2D, null);                                     // not read while it is being drawn
@@ -667,7 +683,16 @@
     gl.viewport(0, 0, N, N); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
     gl.useProgram(pShadow.p); gl.uniformMatrix4fv(pShadow.at.uS, false, SUN); gl.uniform4f(pShadow.at.uAt, 0, 0, 0, 0);
     [mGround, mTown, mSea].forEach((m) => draw(m)); FLEET.forEach((s) => { gl.uniform4f(pShadow.at.uAt, s.x, 0, s.z, s.turn); draw(s.m); });
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, t);
+    // The shade that falls on the land, seen from above and also drawn once: firm where a building stands, soft further
+    // away. Every frame then only looks it up, which is quicker than working it out for each pixel
+    const w = TEX, h = Math.round((TEX * 2 * Z) / (LAND_X + X)), m = gl.createTexture(); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, m);
+    gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(w, h))) + 1, gl.R8, w, h); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    if (anis) gl.texParameterf(gl.TEXTURE_2D, anis.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer()); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, m, 0);
+    gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, w, h); gl.useProgram(pShade.p); gl.uniformMatrix4fv(pShade.at.uS, false, SUN); draw(mGround);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.generateMipmap(gl.TEXTURE_2D);
   }
 
   /* ── 5 The view ───────────────────────────────────────────────────────────
@@ -689,7 +714,7 @@
   }
 
   /* ── 6 What moves ─────────────────────────────────────────────────────────
-     Each keeps the rhythm of its login page. S is the state of one moment. */
+     Each keeps the rhythm of its login page, except the seabed, which is faster (PACE). S is the state of one moment. */
   const S = { dim: [0, 0, 0, 0], want: [0, 0, 0, 0] };
 
   // ARAH: a few cars both ways on the main roads, each keeping left; and the route, plotted, driven, then again
@@ -709,6 +734,9 @@
     return { to: inOut(u / 1.6), at: driven, line: (1 - 0.35 * smooth(2, 5, u)) * out, trail: smooth(2, 2.3, u) * (1 - smooth(8.4, 9.2, u)), arrow: smooth(1.7, 2, u) * (1 - smooth(8.3, 8.7, u)) };
   }
 
+  // How fast everything under the surface moves: the sand that lifts, the light on the ripples and in the water, and the
+  // snow. SeabedAI's login page is at 1.3 (SPEED in its login.js)
+  const PACE = 2.25;
   // SeabedAI: the knoll its symbol stands on breathes; every few seconds something else lifts the sand nearby
   const KNOLL = [1.06, 0.52, 0.32, 0.09], PLACES = [[0.5, 0.72, 0.24, 3], [1.44, 0.76, 0.2, 2], [0.56, 0.44, 0.2, 4], [1.45, 0.42, 0.2, 1], [0.6, 0.62, 0.24, 1], [1.4, 0.72, 0.22, 3]];
   const ease = (v) => { const t = clamp(v); return t * t * t * (t * (6 * t - 15) + 10); };
@@ -762,21 +790,45 @@
   });
 
   /* ── 7 The loop ───────────────────────────────────────────────────────── */
-  const turn = { yaw: 0, pitch: 0 }, wantTurn = { yaw: 0, pitch: 0 };   // how far it has been dragged, in degrees
+  const turn = { yaw: 0, pitch: 0 }, wantTurn = { yaw: 0, pitch: 0 }, speed = { yaw: 0, pitch: 0 };   // how far it has been dragged, in degrees, and how fast it turns
   let grip = null, lastView = null, mouse = null;    // mouse: where it rests, so the depth under it is found again as the block turns
   const heading = compass?.querySelector('.compass-heading');
-  let quality = 2, dirty = true, place = null, seen = { stage: false, shot: false }, last = 0, clock = 0, slow = 0, parity = 0;
+  let dirty = true, place = null, seen = { stage: false, shot: false }, last = 0, clock = 0, held = 0, parity = 0;
+
+  /* How many pixels it is drawn with, for each pixel of the page. A sharp screen gets every pixel it has; an ordinary one
+     gets twice as many, which the browser brings together again, so edges and hairlines are smooth there too.
+     On a slow machine: fewer pixels, in two steps, and back up when it has time again. If fewer pixels don't make it
+     faster, something else holds it up (a browser that saves power, say), and it stays sharp. */
+  const LEVELS = [1, 0.75, 0.5], MOST = 12e6;
+  let level = 0, slow = 16, since = 0, first = 0, climbs = 0, settled = false;
+  function density(w, h) {
+    const own = devicePixelRatio || 1, most = Math.sqrt(MOST / (w * h)), full = own < 1.5 ? (own * 2 <= most ? own * 2 : own) : Math.min(own, 3);
+    return Math.min(full * LEVELS[level], most);
+  }
+  function pace(gap) {
+    if (gap < 200) slow = slow * 0.95 + gap * 0.05;
+    since += gap; if (settled || clock < 3 || since < 3000) return;
+    const to = (k) => { level = k; since = 0; slow = 16; };
+    if (slow > 26) {
+      if (!level) first = slow;
+      if (level < LEVELS.length - 1) to(level + 1);
+      else if (slow > first * 0.85) { settled = true; to(0); }
+    } else if (level && slow < 18.5 && since > 9000 && climbs < 2) { climbs++; to(level - 1); }
+  }
   function render(v, w, h, box, t) {
-    const dpr = Math.min(devicePixelRatio || 1, quality, Math.sqrt(7.5e6 / (w * h))), W = Math.round(w * dpr), H = Math.round(h * dpr);
+    const dpr = density(w, h), W = Math.round(w * dpr), H = Math.round(h * dpr);
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-    const { M, eye } = camera(v, w, h, box), night = root.dataset.colorMode === 'dark' ? 1 : 0, page = night ? [0.008, 0.039, 0.110] : [0.957, 0.973, 0.98];
-    const { forms, kinds } = formsAt(t), runs = runsAt(t), r = routeAt(t);
+    // On whole pixels of the screen, or the browser would blur it a little
+    const own = devicePixelRatio || 1, at0 = place.getBoundingClientRect(), whole = (v) => (Math.round(v * own) / own - v).toFixed(3), fit = `left:${whole(at0.left)}px;top:${whole(at0.top + scrollY)}px;width:${(W / dpr).toFixed(3)}px;height:${(H / dpr).toFixed(3)}px`;
+    if (canvas.fit !== fit) canvas.style.cssText = canvas.fit = fit;
+    const { M, eye } = camera(v, w, h, box), night = root.dataset.colorMode === 'dark' ? 1 : 0, deep = still ? t : t * PACE, page = night ? [0.008, 0.039, 0.110] : [0.957, 0.973, 0.98];
+    const { forms, kinds } = formsAt(deep), runs = runsAt(t), r = routeAt(t);
     gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const use = (g) => {
       gl.useProgram(g.p); const { at } = g, f = (k, x) => { if (at[k]) gl.uniform1f(at[k], x); };
       gl.uniformMatrix4fv(at.uM, false, M); if (at.uS) gl.uniformMatrix4fv(at.uS, false, SUN);
-      f('uNight', night); f('uTime', t); f('uIn', still ? 99 : clock); f('uGrow', 0); f('uPart', 0); f('uA', 1); f('uSize', 3.1 * dpr * clamp(box.unit / 192, 0.75, 1.4));
+      f('uNight', night); f('uTime', g === pGround || g === pGlass ? deep : t); f('uIn', still ? 99 : clock); f('uGrow', 0); f('uPart', 0); f('uA', 1); f('uSize', 3.1 * dpr * clamp(box.unit / 192, 0.75, 1.4));
       if (at.uPage) gl.uniform3fv(at.uPage, page); if (at.uEye) gl.uniform3fv(at.uEye, eye); if (at.uDim) gl.uniform4fv(at.uDim, S.dim);
       if (at.uForm) gl.uniform4fv(at.uForm, forms); if (at.uKind) gl.uniform4fv(at.uKind, kinds);
       return at;
@@ -837,11 +889,14 @@
     const gap = last ? ms - last : 16; last = ms;
     if (place !== now) { place = now; now.append(canvas, marksBox); if (tools) now.append(tools); }
     const w = now.clientWidth, h = now.clientHeight; if (!w || !h) return;
-    // On a slow machine: fewer pixels first, then half the frames
-    slow = gap < 200 ? slow * 0.95 + gap * 0.05 : slow; if (slow > 26 && quality > 1 && clock > 3) { quality = Math.max(1, quality - 0.25); slow = 16; }
-    if (quality <= 1 && slow > 30 && !dirty && parity++ % 2) return;
-    const dt = Math.min(0.05, gap / 1000); if (!still) clock += dt;
-    for (const a of ['yaw', 'pitch']) turn[a] = still ? wantTurn[a] : lerp(turn[a], wantTurn[a], 1 - Math.exp(-dt * (grip ? 12 : 4.2)));   // it follows the hand at once, and turns back slowly
+    pace(gap);
+    if (level === LEVELS.length - 1 && slow > 45 && !dirty && parity++ % 2) { held = gap; return; }   // a very slow machine: half the frames
+    const dt = Math.min(0.1, (gap + held) / 1000); held = 0; if (!still) clock += dt;
+    for (const a of ['yaw', 'pitch']) {              // like something with weight on a spring that never overshoots: close behind the hand, and easing away and in when it turns back
+      if (still) { turn[a] = wantTurn[a]; continue; }
+      const w = grip ? 24 : 5.2, off = turn[a] - wantTurn[a], c = (speed[a] + w * off) * dt, e = Math.exp(-w * dt);
+      turn[a] = wantTurn[a] + (off + c) * e; speed[a] = (speed[a] - w * c) * e;
+    }
     const view = { ...VIEW, yaw: VIEW.yaw + turn.yaw, pitch: VIEW.pitch + turn.pitch };
     S.dim = S.dim.map((d, i) => (still ? S.want[i] : lerp(d, S.want[i], 1 - Math.exp(-dt * 7))));
     moveTraffic(still ? 0 : dt);

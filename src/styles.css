@@ -1060,7 +1060,7 @@
   /* Top right in the hero: the compass */
   .block-tools { @apply pointer-events-none absolute top-2 right-5 flex flex-col items-center gap-2.5 max-sm:left-5 max-sm:flex-row-reverse max-sm:items-start max-sm:justify-between sm:right-10 lg:top-6 lg:right-14 lg:gap-3.5 xl:right-20; }
   /* The dial of the compass turns with the block; its letters stay upright */
-  .compass { @apply pointer-events-none flex w-[2.25rem] flex-col items-center gap-1 sm:w-[2.9rem] lg:w-[3.5rem]; --north: 30deg; }
+  .compass { @apply pointer-events-none flex w-[1.8rem] flex-col items-center gap-1 sm:w-[2.32rem] lg:w-[2.8rem]; --north: 30deg; }
   .compass > svg { @apply block w-full; filter: drop-shadow(0 6px 14px rgb(10 38 70 / 0.14)); }
   .compass-face { fill: var(--color-hull); stroke: color-mix(in srgb, var(--color-ice) 12%, transparent); }
   .compass-dial { transform: rotate(var(--north)); transform-origin: 48px 48px; }

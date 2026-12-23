@@ -34,7 +34,7 @@ def arah():
     route = "M100 212L136.8 210L136 188L132 87L214 85.4L214 31L294.6 29L292.4 84.4L369 84.2L365.8 138"
     slow = "M214 85.4L292.4 84.4"
     pin = f'<g class="map-pin" transform="translate(365.6 142)"><path d="M0 0C-4 -7 -17 -16 -17 -29a17 17 0 1 1 34 0C17 -16 4 -7 0 0Z"/><circle cx="0" cy="-29" r="13"/>' \
-          + "".join(f'<path class="map-pin-{i}" d="{d}" transform="translate(0 -29) scale(.54) translate(-17 -17.1)"/>' for i, d in enumerate(symbol)) + "</g>"
+          + "".join(f'<path class="map-pin-{i}" d="{d}" transform="translate(0 -29) scale(.439) translate(-21 -21.1)"/>' for i, d in enumerate(symbol)) + "</g>"
     chip = '<g class="map-chip" transform="translate(390 98)"><rect width="78" height="28" rx="8"/><text x="39" y="18.6" text-anchor="middle">09:42</text></g>'
     return svg("\n            ".join([
         f'<path class="map-park" d="M144 92H208V126C186 118 164 118 142 124ZM300 150L356 152L357 190L296 188Z"/>',
