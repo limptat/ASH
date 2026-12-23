@@ -864,7 +864,7 @@
     .site-header .mode-switch > button { @apply size-11 aria-pressed:hidden; }
     .site-header .mode-switch > [data-tip]::after { display: none; }
   }
-  /* An open menu drops in. .nav-link is a button when it opens one: Platform */
+  /* An open menu drops in. .nav-link is a button when it opens one: Solutions */
   .site-menu, .drop { @apply shadow-2xl shadow-shade/40 transition-[opacity,translate] duration-200 ease-out starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none light:shadow-shade/25; }
   button.nav-link { @apply cursor-pointer gap-1; }
   .nav-chevron { @apply size-4 transition-transform motion-reduce:transition-none; }
@@ -872,7 +872,7 @@
   .nav-link[aria-expanded="true"] .nav-chevron { @apply rotate-180; }
   .nav-link[aria-current="true"] { @apply text-ice; }   /* you are in this part of the site */
 
-  /* The Platform menu: a small dropdown under its word, with the widest symbol in line with the P of the word (left: the padding of .nav-link, less what lies between the edge of the menu and a symbol), with the four products one below the other, each its symbol and its
+  /* The Solutions menu: a small dropdown under its word, with the widest symbol in line with the S of the word (left: the padding of .nav-link, less what lies between the edge of the menu and a symbol), with the four products one below the other, each its symbol and its
      name. --s is the height of each symbol, so the four look the same size. The
      symbols are always in their own colours. The row under the mouse and the page you are on have a grey ground. */
   .nav-drop { @apply relative; }
@@ -904,19 +904,19 @@
   [data-color-mode="dark"] :is(.site-nav .nav-link, .site-menu .menu-link) { @apply text-white; }
 
   /* The footer, the same on every page: the ASH logo with the address under it, the sitemap right beside it (the company's
-     pages in one column, the products in the other, each under a heading), and the copyright line. It follows the colour
+     pages in one column, the products in the other, each under a heading), the way to ASH at the right, and the copyright line. It follows the colour
      mode, on the same ground as the hero, with a hairline on top. The section above it is always white (.sheet:last-child),
      so it looks the same wherever it stands. Below md the sitemap stands under the address. */
   .site-footer { @apply relative isolate bg-abyss px-5 pt-14 pb-8 text-ice sm:px-10 lg:px-14 lg:pt-18 xl:px-20; }
   .site-footer { box-shadow: inset 0 1px color-mix(in srgb, var(--color-ice) 9%, transparent); }
-  main > .sheet:last-child, main > .sheet:last-child::before { @apply bg-trench; }
-  .foot-main { @apply grid gap-x-16 gap-y-12 md:grid-cols-[auto_1fr] lg:gap-x-24 xl:gap-x-32; }
+  main > .sheet:last-child:not(.sheet-intro), main > .sheet:last-child:not(.sheet-intro)::before { @apply bg-trench; }
+  .foot-main { @apply grid gap-y-12; }
   .foot-home address { @apply mt-6 text-ice/80 not-italic leading-relaxed; }
   .foot-home address a { @apply inline-block rounded py-0.5 font-medium text-ice outline-offset-2 transition-colors hover:text-sea focus-visible:outline-2 focus-visible:outline-electric; }
   [data-color-mode="dark"] .foot-home address a:hover { color: var(--color-electric); }
   .foot-logo { @apply inline-block rounded outline-offset-4 focus-visible:outline-2 focus-visible:outline-electric; }
   .foot-logo img { @apply h-9 w-auto; }
-  .foot-map { @apply grid grid-cols-2 content-start gap-x-6 sm:grid-cols-[repeat(2,10.5rem)] sm:justify-start sm:gap-x-12 lg:gap-x-16; }
+  .foot-map { @apply grid grid-cols-2 content-start gap-x-6 sm:grid-cols-[repeat(2,10.5rem)] sm:justify-start sm:gap-x-12; }
   .foot-group h2 { @apply mb-2 text-base font-semibold; }
   /* A link fills its column. Under the mouse it takes the brand's blue and the site's arrow comes in at the right end */
   .foot-map a { @apply flex items-center justify-between gap-3 rounded py-1.5 text-ice/80 no-underline outline-offset-2 transition-colors focus-visible:outline-2 focus-visible:outline-electric pointer-coarse:py-2.5; }
@@ -924,6 +924,104 @@
   .foot-map a:is(:hover, :focus-visible) { @apply text-signature; }
   [data-color-mode="dark"] .foot-map a:is(:hover, :focus-visible) { @apply text-electric; }
   .foot-map a:is(:hover, :focus-visible)::after { @apply translate-x-0 opacity-100; }
+  /* The way to ASH, with ARAH: one route along the lines of the survey grid, from the top edge of the footer to the door, at
+     every width. Everything is measured from the pin: --pin is how far it stands from the right edge, --pad the margin of
+     the footer, --foot-cell one square of the grid (.foot-grid takes both). The route has four shapes:
+       .way-small    phones: under the sitemap. From 43rem up: right of the address and the sitemap, which stand in one column
+       .way-tall     from 55.5rem up: the same place, two squares longer and one deeper
+       .way-wide     from 76.5rem up: right of the sitemap, all in one row. The spaces between the columns grow with the page
+       .way-wider    from 105rem up: a longer first stretch
+     The names of the roads are captions, smaller and lighter than the sitemap; only the door is strong. */
+  .site-footer { container-type: inline-size; --pad: 1.25rem; --pin: 9.75rem; --foot-cell: 5rem; }
+  .foot-way { --way: var(--color-sea); --way-hole: #FFFFFF; --way-up: #026BE3; --drive: path("M-160 0V176A16 16 0 0 0-144 192H-96A16 16 0 0 1-80 208V336A16 16 0 0 0-64 352H0"); }
+  [data-color-mode="dark"] .foot-way { --way: var(--color-electric); --way-hole: var(--color-abyss); --way-up: #F7F7F7; }
+
+  .way-go { @apply absolute flex items-center justify-between gap-5 sm:gap-6; right: var(--pad); }
+  .way-go img { @apply h-8 w-auto; }
+  .way-go .btn { @apply h-11 px-5 text-[15px]; }
+  .way-stops li { @apply absolute text-[13px] leading-5 whitespace-nowrap text-ice/80; left: calc(100% - var(--pin) + var(--x)); }
+  .way-stops b { @apply font-medium; }
+  .way-stops span { @apply block text-xs text-ice/70; }
+  .way-stops li:last-child { @apply text-ice; --x: 2.25rem; }
+  .way-stops li:last-child b { @apply text-sm font-semibold; }
+  .way-pin { @apply absolute h-[3.5625rem] w-auto; right: calc(100% + 0.84375rem); top: -0.53125rem; }   /* its point stands on the crossing */
+  .way-pin-body { fill: var(--way); stroke: var(--color-abyss); stroke-width: 2; paint-order: stroke; }
+  .way-pin-hole { fill: var(--way-hole); }
+  .way-pin-up { fill: var(--way-up); }
+  .way-pin-down { fill: #00CCFF; }
+
+  .way-map { @apply pointer-events-none absolute top-0 -z-[5] h-96 w-190; right: calc(var(--pin) - 2.5rem); }   /* its height, here and below, stops just under the pin: past the end of the footer it would leave a gap under the page */
+  .way-map path, .way-ping { fill: none; stroke: var(--way); stroke-linejoin: round; }
+  .way-glow { stroke-width: 16; stroke-opacity: 0.12; }
+  .way-line { stroke-width: 4; stroke-dasharray: 1 1; }
+  .way-dot { fill: var(--way-hole); stroke: var(--way); stroke-width: 3; }
+  .way-ping { stroke-width: 1.5; opacity: 0.4; transform-box: fill-box; transform-origin: center; }
+  .way-map .way-arrow { display: none; fill: var(--way); stroke: var(--way-hole); stroke-width: 2; offset-distance: 12%; }
+  @supports (offset-path: path("M0 0H1")) { .way-map .way-arrow { display: inline; offset-path: var(--drive); } }
+  .way-tall, .way-wide, .way-wider { display: none; }
+
+  .way-go { top: 24.5rem; left: calc(100% - var(--pin) - 10.5rem); }
+  .way-stops li:nth-child(1) { --x: -8.75rem; top: 3.5rem; }
+  .way-stops li:nth-child(2) { --x: -8.75rem; top: 10.125rem; }
+  .way-stops li:nth-child(3) { --x: -3.75rem; top: 16.375rem; }
+  .way-stops li:nth-child(4) { top: 19.0625rem; }
+  @media (max-width: 42.98rem) {   /* under the sitemap, from edge to edge. The route comes in out of nothing, not over the words */
+    .foot-way { @apply relative h-[27.25rem]; margin: -1.4375rem calc(var(--pad) * -1) 0; }
+    .way-map { mask: linear-gradient(transparent, #000 4rem); }
+  }
+  @media (max-width: 21.98rem) { .site-footer { --pin: 8.25rem; } .way-stops li:last-child span { @apply whitespace-normal; } }
+  @media (min-width: 40rem) { .site-footer { --pad: 2.5rem; --pin: 11.75rem; } }
+  @media (min-width: 43rem) {
+    .foot-main { grid-template-columns: auto 1fr; }
+    .foot-map { grid-area: 2 / 1; grid-template-columns: auto auto; column-gap: 2rem; }
+    .foot-map a::after { margin-right: -1.75rem; }   /* the arrow stands in the space beside the column */
+    .foot-way { grid-area: 1 / 2; }
+  }
+  @media (min-width: 55.5rem) {
+    .site-footer { --pin: 12rem; --foot-cell: 7.5rem; padding-top: 4.5rem; }
+    .foot-way { --drive: path("M-360 0V136A16 16 0 0 0-344 152H-136A16 16 0 0 1-120 168V376A16 16 0 0 0-104 392H0"); }
+    .way-small { display: none; } .way-tall { display: inline; }
+    .way-map { @apply h-106; }
+    .way-go { top: 4.25rem; left: auto; }
+    .way-stops li:nth-child(1) { --x: -21rem; top: 4.625rem; }
+    .way-stops li:nth-child(2) { --x: -15rem; top: 10.4375rem; translate: -50% 0; }
+    .way-stops li:nth-child(3) { --x: -6.25rem; top: 16.375rem; }
+    .way-stops li:nth-child(4) { top: 21.5625rem; }
+    .foot-grid > span:nth-child(3) { display: none; }   /* the route comes in along this line, over its coordinate */
+  }
+  @media (min-width: 64rem) { .site-footer { --pad: 3.5rem; --pin: 13rem; } }
+  @media (min-width: 76.5rem) {
+    /* --more: how much wider than 80rem the page is, up to 90rem. The spaces and the columns of the sitemap share it, so that at 90rem they
+       have their full size and the route never meets the words */
+    .foot-main { --more: clamp(0rem, 100cqw - 68.9375rem, 11.0625rem); grid-template-columns: auto auto 1fr; column-gap: calc(4rem + var(--more) * 0.3616); }
+    .foot-map { grid-area: 1 / 2; grid-template-columns: calc(7.5rem + var(--more) * 0.2712) calc(8.625rem + var(--more) * 0.1695); column-gap: calc(2.5rem + var(--more) * 0.1356); }
+    .foot-map a::after { margin-right: 0; }
+    .foot-way { grid-area: 1 / 3; --drive: path("M-360 0V136A16 16 0 0 0-344 152H-136A16 16 0 0 1-120 168V256A16 16 0 0 0-104 272H0"); }
+    .way-tall { display: none; } .way-wide { display: inline; }
+    .way-map { @apply h-76; }
+    .way-stops li:nth-child(3) { top: 11.875rem; }
+    .way-stops li:nth-child(4) { top: 14.0625rem; }
+  }
+  @media (min-width: 80rem) { .site-footer { --pad: 5rem; --pin: 14.5rem; } }
+  @media (min-width: 105rem) {
+    .foot-way { --drive: path("M-600 0V136A16 16 0 0 0-584 152H-136A16 16 0 0 1-120 168V256A16 16 0 0 0-104 272H0"); }
+    .way-wide { display: none; } .way-wider { display: inline; }
+    .way-stops li:nth-child(1) { --x: -36rem; }
+    .way-stops li:nth-child(2) { --x: -22.5rem; }
+    .foot-grid > span:nth-child(3) { display: block; }
+    .foot-grid > span:nth-child(4) { display: none; }
+  }
+
+  /* When the footer comes into view (data-on, app.js) the route is drawn, then the arrow drives it, and drives it again. Without
+     a script, or with Reduce Motion on, the whole route simply stands there. */
+  @media (prefers-reduced-motion: no-preference) {
+    .foot-way[data-on] .way-line { animation: way-draw 2.2s cubic-bezier(0.5, 0, 0.2, 1) 0.35s backwards; }
+    .foot-way[data-on] .way-arrow { animation: way-drive 8s cubic-bezier(0.45, 0, 0.4, 1) 2.6s infinite backwards; }
+    .foot-way[data-on] .way-ping { animation: way-ping 2.4s ease-out infinite; }
+  }
+  @keyframes way-draw { from { stroke-dashoffset: 1; } }
+  @keyframes way-drive { 0% { offset-distance: 0%; opacity: 0; } 8%, 88% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+  @keyframes way-ping { from { transform: scale(0.4); opacity: 0.7; } to { transform: scale(1.7); opacity: 0; } }
   .foot-legal { @apply mt-12 text-sm text-ice/70 lg:mt-14; }
 }
 
@@ -976,11 +1074,11 @@
   .hero-grid > span { @apply absolute; bottom: calc(var(--oy) + var(--n, 0) * 2 * var(--cell) + 0.2rem); right: calc(var(--ox) + var(--e, 0) * 2 * var(--cell) - 0.45rem); translate: 100% 0; }
   .hero-grid > .north { @apply hidden xl:block; right: auto; left: 1.25rem; translate: none; }
   /* The same grid behind the footer. Here it is measured from the top, because the copyright line is
-     at the bottom: east stands along the top edge. From xl up the lines run between the columns of the sitemap, not through them. */
+     at the bottom: east stands along the top edge. The route to ASH lies on its lines. */
   .foot-grid { --from: top; --up: -6px; --oy: 2rem; top: 0; }
-  @media (min-width: 80rem) { .foot-grid { --cell: 7.5rem; --ox: 7rem; } }
+  .foot-grid.foot-grid { --cell: var(--foot-cell); --ox: calc(var(--pin) - var(--foot-cell)); }   /* one line of it goes through the pin of the route */
   .foot-grid > span { bottom: auto; top: calc(var(--oy) + var(--n, 0) * 2 * var(--cell) - 1.2rem); }
-  .site-footer :is(.foot-map, .foot-legal, address) { --halo: 0 0 3px var(--color-abyss); text-shadow: var(--halo), var(--halo); }   /* keeps the lines off the letters */
+  .site-footer :is(.foot-map, .way-stops, .foot-legal, address) { --halo: 0 0 3px var(--color-abyss); text-shadow: var(--halo), var(--halo); }   /* keeps the lines off the letters */
   /* Every title on the website has this one size: 48px on a desktop, 32px on a phone. Change it here and it changes on every page.
      Only the headline of the home page is larger: 72px on a desktop, 40px on a phone */
   .hero h1, .sheet h2 { @apply font-semibold tracking-[-0.022em] text-balance [font-stretch:112%]; font-size: clamp(2rem, 1.5rem + 1.7vw, 3rem); line-height: 1.06; }
@@ -1151,15 +1249,19 @@
 
 /* ── The rest of a product page ───────────────────────────────────────────── */
 @layer components {
-  /* What it does: laps over the header with a gentle wave */
-  .sheet-intro { @apply z-[1] grid gap-x-20 gap-y-12 bg-abyss pt-14 lg:grid-cols-2 lg:pt-20 lg:pb-24; }
-  .sheet-intro::before { content: ""; @apply absolute inset-x-0 -top-[39px] h-10 bg-abyss; clip-path: polygon(0% 26.0px, 3.571% 27.3px, 7.143% 27.5px, 10.71% 26.8px, 14.29% 25.4px, 17.86% 23.8px, 21.43% 22.3px, 25% 21.3px, 28.57% 20.8px, 32.14% 20.7px, 35.71% 20.7px, 39.29% 20.6px, 42.86% 20.0px, 46.43% 18.7px, 50% 16.8px, 53.57% 14.5px, 57.14% 12.1px, 60.71% 10.2px, 64.29% 9.2px, 67.86% 9.3px, 71.43% 10.5px, 75% 12.8px, 78.57% 15.8px, 82.14% 18.9px, 85.71% 21.6px, 89.29% 23.6px, 92.86% 24.7px, 96.43% 25.0px, 100% 24.5px, 100% 100%, 0% 100%); }
+  /* What it does: laps over the header with a gentle wave. White by day, and the colour of
+     the footer at night, on every product page. The icon tiles are the other way round, so they stand out in both */
+  .sheet-intro { @apply z-[1] grid gap-x-20 gap-y-12 bg-abyss light:bg-trench pt-14 lg:grid-cols-2 lg:pt-20 lg:pb-24; }
+  .sheet-intro::before { content: ""; @apply absolute inset-x-0 -top-[39px] h-10 bg-inherit; clip-path: polygon(0% 26.0px, 3.571% 27.3px, 7.143% 27.5px, 10.71% 26.8px, 14.29% 25.4px, 17.86% 23.8px, 21.43% 22.3px, 25% 21.3px, 28.57% 20.8px, 32.14% 20.7px, 35.71% 20.7px, 39.29% 20.6px, 42.86% 20.0px, 46.43% 18.7px, 50% 16.8px, 53.57% 14.5px, 57.14% 12.1px, 60.71% 10.2px, 64.29% 9.2px, 67.86% 9.3px, 71.43% 10.5px, 75% 12.8px, 78.57% 15.8px, 82.14% 18.9px, 85.71% 21.6px, 89.29% 23.6px, 92.86% 24.7px, 96.43% 25.0px, 100% 24.5px, 100% 100%, 0% 100%); }
   .intro-lead { @apply mt-6 max-w-[34rem] text-lg leading-[1.55] text-pretty text-ice/80; }
   .intro-who { @apply mt-8 max-w-[34rem] text-pretty text-ice/80; }
   .intro-who b { @apply block font-semibold text-ice; }
   .features { @apply self-start border-t border-ice/15; }
-  .features > div { @apply border-b border-ice/15 py-5; }
+  .features > div { @apply relative border-b border-ice/15 py-5 pl-16; }
   .features dt { @apply text-xl font-semibold; }
+  /* The outline icon at the left of each title: 24.6px, on a 48px rounded tile, in the colour of the footer by day and lighter navy at night.
+     The icon is Sea Blue by day and at night, the same as the buttons */
+  .feature-icon { @apply absolute top-6 left-0 size-12 rounded-xl bg-trench p-[0.73rem] text-sea light:bg-abyss; }
   .features dd { @apply mt-1 text-pretty text-ice/80; }
 
   .sheet-more { @apply bg-trench; }

@@ -1,6 +1,6 @@
 # ASH prototype
 
-This is a clickable prototype of the **ASH website**: a home page and a page for each of the four products, reached from the Platform menu. It is built with HTML and Tailwind CSS v4, the same way as ARAH, SeabedAI, Smart GeoRisk and AIROV, and is set up so the pages can be moved to Angular later.
+This is a clickable prototype of the **ASH website**: a home page and a page for each of the four products, reached from the Solutions menu. It is built with HTML and Tailwind CSS v4, the same way as ARAH, SeabedAI, Smart GeoRisk and AIROV, and is set up so the pages can be moved to Angular later.
 
 ASH, the Advanced Surveillance Hub, is the parent brand. This is a website, not a platform of its own, so it lives in `website/` rather than `platform/`: it has no login form and no workspace. You choose a product, and you sign in there.
 
@@ -12,7 +12,7 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 
 | Page | What is on it |
 | --- | --- |
-| `index.html` | **Home.** The hero, with one block cut out of the coast, modelled in 3D: each depth is drawn in the style of its product's login page and carries that product's brand symbol, which is the link to its product page. Then the four platforms, two by two: what each one is worth and its main features. |
+| `index.html` | **Home.** The hero, with one block cut out of the coast, modelled in 3D: each depth is drawn in the style of its product's login page and carries that product's brand symbol, which is the link to its product page. Then the four solutions, two by two: what each one is worth and its main features. |
 | `arah.html` | **ARAH**, road navigation and live traffic. |
 | `airov.html` | **AIROV**, with the path from the ROV to the vessel, the cloud and HQ. |
 | `seabedai.html` | **SeabedAI**, with the steps from raw data to an approved release, its six modules and the data it reads. |
@@ -20,23 +20,25 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 
 **Every page is ASH, and every product header is the product's.** The header, the menus, the type, the button and the footer are ASH's on every page. The band at the top of a product page is the brand panel of that product's login page, only wider: the same drawing, motion, ground, light and colours, by day and at night. Below it the page is ASH's again.
 
-**A product page** opens with that band, with the product's logo, one line (no full stop) and *Explore* in the middle of the page. Under it: what the product does, who it is built for, and what is special to it.
+**A product page** opens with that band, with the product's logo, one line (no full stop) and *Explore* in the middle of the page. Under it: what the product does, who it is built for, and what is special to it. Each of its three main features has an outline icon at the left of its title, on a rounded tile (`.feature-icon`). By day the section is white (`trench`) and the tile has the colour of the footer (`abyss`); at night the section has the colour of the footer and the tile is `trench` (`.sheet-intro`). The icon is Sea Blue by day and at night, the same as the buttons. The icons are Material Symbols, Rounded, outline (Google, Apache 2.0).
 
 **The header** is the same on every page: one pill, as wide as the content of the page and 56px high on desktop (48px below 1024px), with the ASH logo on the left, the nav and the light and dark switch in the middle, and *Talk to an expert* at the right end. The pill is white in light mode; in dark mode it is the navy of the menus (`--color-hull`), with white words. In the switch, the icon of the mode you are in has the accent colour. It moves out of the way when you scroll down and comes back when you scroll up; at the top of the page, and while a menu is open, it is always there. The strip around it has no colour; the pill has no outline and is solid, so nothing shows through it. It has no Sign in button: people sign in from the product pages.
 
 - The nav has no Home link: the ASH logo goes to the home page.
-- **Platform** opens a small dropdown under the word, its symbols centred one under the other and the widest in line with the P of the word: the four products, one below the other, each its symbol and its name. The symbols are always in their own colours. The row under the mouse and the page you are on have the same light grey, and the rows stand 1px apart. It opens on a click, and when the mouse rests on it. Each one goes to its product page.
+- **Solutions** opens a small dropdown under the word, its symbols centred one under the other and the widest in line with the S of the word: the four products, one below the other, each its symbol and its name. The symbols are always in their own colours. The row under the mouse and the page you are on have the same light grey, and the rows stand 1px apart. It opens on a click, and when the mouse rests on it. Each one goes to its product page.
 - **About** and **Talk to an expert** have no link yet, because their pages aren't made. When you make `about.html` and `contact.html`, give each an `href` in `index.html` (header and small-screen menu, and *About* and *Contact* in the footer), take off its `role` and `aria-disabled`, and run `build/sync-shared.py`.
-- Below 768px wide, About, Platform and Talk to an expert are in one menu behind the button on the right.
+- Below 768px wide, About, Solutions and Talk to an expert are in one menu behind the button on the right.
 
-**The footer** is the same on every page: the ASH logo with the address and email under it, and right beside it the sitemap in two columns, each under its heading: *Company* (Home, About, Contact, and AFED Digital, which opens in a new tab) and *Platform* (the four product pages). Under the mouse a link turns brand blue and an arrow comes in at the right end of its column. The copyright line is below. It stands on the same ground as the hero, with the same survey grid, and the section above it is always white. On phones the sitemap goes under the address. When you add a page, give it a line in the sitemap.
+**The footer** is the same on every page: the ASH logo with the address and email under it, and right beside it the sitemap in two columns, each under its heading: *Company* (Home, About, Contact, and AFED Digital, which opens in a new tab) and *Solutions* (the four product pages). Under the mouse a link turns brand blue and an arrow comes in at the right end of its column. The copyright line is below. It stands on the same ground as the hero, with the same survey grid, and the section above it is always white. Below 1224px wide the sitemap goes under the address. When you add a page, give it a line in the sitemap.
+
+**The way to ASH** is in the footer, with ARAH: a route along the lines of the survey grid, from the MEX expressway to CoPlace 8, and *Get directions*, which opens ARAH. It is the same drawing at every width, in four shapes: from 1224px wide it stands right of the sitemap, all in one row (from 1680px its first stretch is longer); below that the address and the sitemap stand in one column with the route beside them; on phones it is under the sitemap. The names of the roads are small captions, so they stay under the headings and the sitemap; only *CoPlace 8* is strong. When the footer comes into view the route is drawn and an arrow drives it. With Reduce Motion on, it stands still. The stops are a guide, not a live route: check them if the office moves or the roads change. The measures are in `src/styles.css` (*The way to ASH, with ARAH*); the drawing is in `index.html`, so run `build/sync-shared.py` after a change.
 
 **Light and dark.** Every page has the switch. The website opens in light every time. What you choose stays while you look around: on every page, after a reload and with Back, until you change it again. It lasts for that visit: open the website again, or in another tab, and it is light. The Design Docs link here in the mode they are in. The four platforms keep a mode of their own: their login pages always open in dark, whatever mode the website is in. `assets/js/theme.js` is the same script in all five projects (only the name, the default and two colours differ), except that the website's has `VISIT`: with `true` every visit opens in light, with `false` the last choice is kept for good, as in the Design Docs. It keeps the choice in `sessionStorage` (`ash.colorMode`), and every link also takes it along (`sgr.html#dark`), because on claude.ai each project has an address of its own, and browsers don't share storage between addresses.
 
 **Things to try**
 - Over the block the mouse becomes a move icon, four arrows. Drag the block to turn and tilt it: the hand closes while you hold it. The compass turns with it. Let go, and it turns back to the view it loads with.
 - On a phone or tablet a finger only turns it round, so the page still scrolls.
-- Rest the mouse on **Platform**, then choose one.
+- Rest the mouse on **Solutions**, then choose one.
 - Point anywhere on the land, the water, the seabed or the ground. That depth comes forward, the rest steps back, and the product's name appears in dark blue. Click it to go to the product's page. While the block moves, nothing steps back: all four depths keep their full colour until it is back in place and you point again.
 - Watch the block for a while: a route is driven through ARAH's city, AIROV pings the ships one at a time, the light from the surface plays over SeabedAI's ripples and the sand lifts over what lies below, and Smart GeoRisk's light runs along a layer and stops, and its dot blinks.
 - Switch to dark. The city's windows light up.
@@ -48,15 +50,16 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 
 | Button | Where | Goes to |
 | --- | --- | --- |
-| Platform | header | the menu with the four product pages |
-| Learn more | hero | the four platforms, further down the page |
-| Explore … | each platform on the home page | that product's page |
+| Solutions | header | the menu with the four product pages |
+| Learn more | hero | the four solutions, further down the page |
+| Explore … | each solution on the home page | that product's page |
 | A symbol, or anywhere on its depth | the block in the hero | that product's page |
 | Explore | each product page | that product's own login page, in a new tab. It always opens in dark |
+| Get directions | footer | ARAH's login page, in a new tab, until ARAH has a page that can open a route to ASH |
 
 ## Where the sign-in links go
 
-Each link to a login page (*Explore* on the product pages) has two addresses. `assets/js/app.js` picks one. The link opens in a new tab (`target="_blank"`), and `data-own-mode` on it keeps the website's light or dark mode from going along: the login page always opens in dark (`#dark` on the address). Online, every link goes to the products' git pages (GitHub Pages, from the `limptat` repositories), never to a Claude artifact.
+Each link to a login page (*Explore* on the product pages, *Get directions* in the footer) has two addresses. `assets/js/app.js` picks one. The link opens in a new tab (`target="_blank"`), and `data-own-mode` on it keeps the website's light or dark mode from going along: the login page always opens in dark (`#dark` on the address). Online, every link goes to the products' git pages (GitHub Pages, from the `limptat` repositories), never to a Claude artifact.
 
 | Product | Opened from this folder (`data-local`) | Online (`href`) |
 | --- | --- | --- |
@@ -68,7 +71,7 @@ Each link to a login page (*Explore* on the product pages) has two addresses. `a
 The local links need the five folders side by side, as they are on the Desktop. If you rename or move one, change its `data-local`. For production, replace each `href` with the product's real address.
 
 **Assumptions to confirm**
-- The pages use the words of the portfolio deck and of the four login pages. The titles and value lines of the four platforms on the home page are new; the features under them come from the deck, the login pages and the prototypes.
+- The pages use the words of the portfolio deck and of the four login pages. The titles and value lines of the four solutions on the home page are new; the features under them come from the deck, the login pages and the prototypes.
 - *Fewer people travel offshore* (AIROV, home page) is the usual gain of remote operating centres in the industry, not a figure measured for AIROV.
 - ARAH is not in the deck, so its page is the shortest: its words come from its login page, where they are still placeholders.
 - The deck gives AIROV's status as "verified scope being established". Check `airov.html` once the scope is agreed.
@@ -152,7 +155,7 @@ The status colours (`ok`, `warn`, `alert`, `info`, the `-mark` values), `mist` a
 
 **Logo sizes.** The product logos and symbols have different shapes, so each has its own height, and the four look the same size: `.menu-arah` and so on for the logos at the top of the product pages, `.app-arah` and so on for the symbols in the menus. The ASH logo is 27px high in the header (22px below 1024px, 19px on phones) and 36px in the footer.
 
-**Titles.** Every title on the website but the home headline has one size: 48px on a desktop, 32px on a phone, line height 1.06, SemiBold at a width of 112%. It is set in one rule, `.hero h1, .sheet h2` in `src/styles.css`, so a new section with an `h2` in a `.sheet` gets it by itself. Only the headline of the home page is larger (`.hero h1`): 72px on a desktop, 40px on a phone, line height 1. *Four platforms, one view from road to seabed* is a little smaller where the space beside the block is narrow, so that it stays on two lines (`.platforms-head h2`). The product headers show the product's logo in its place.
+**Titles.** Every title on the website but the home headline has one size: 48px on a desktop, 32px on a phone, line height 1.06, SemiBold at a width of 112%. It is set in one rule, `.hero h1, .sheet h2` in `src/styles.css`, so a new section with an `h2` in a `.sheet` gets it by itself. Only the headline of the home page is larger (`.hero h1`): 72px on a desktop, 40px on a phone, line height 1. *Four solutions, one view from road to seabed* is a little smaller where the space beside the block is narrow, so that it stays on two lines (`.platforms-head h2`). The product headers show the product's logo in its place.
 
 The stylesheet also holds the family's shared component classes (buttons, fields, panels, pills, tables and so on), ready for ASH's next pages. The platforms' Design Docs show them.
 
@@ -160,7 +163,7 @@ The stylesheet also holds the family's shared component classes (buttons, fields
 
 `.hero-grid` covers the whole hero, from edge to edge and up behind the header, on the page's own colour in both modes. It is drawn in CSS: thin lines, a small cross where they meet, and ticks along the edges. `--cell` is the size of a square (112px, 80px below 1024px). `opacity` on `.hero-grid` sets how strong all of it is, coordinates included, here and in the footer: 0.6 by day, 0.75 at night, where the page is nearly black. The lines are measured from the bottom right corner, so the coordinates stay on their lines at every window size. The coordinates are only decoration, off the coast of Terengganu, and screen readers skip them.
 
-The footer has the same grid, on every page: `.foot-grid` on top of `.hero-grid`. It is measured from the top right corner, its coordinates go on south of the hero's, and from 1280px wide its squares are 120px.
+The footer has the same grid, on every page: `.foot-grid` on top of `.hero-grid`. It is measured from the pin of the route (`--pin`), so the route always lies on its lines. Its coordinates go on south of the hero's, and from 888px wide its squares are 120px.
 
 ## The block in the hero
 

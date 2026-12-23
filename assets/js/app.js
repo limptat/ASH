@@ -10,10 +10,12 @@
 
    The menus in the header. A button with data-opens="<id>" opens the menu with that id:
      #products-menu      the four products, under the word. It also opens when the mouse
-                         rests on Platform, and closes when it leaves
+                         rests on Solutions, and closes when it leaves
      #site-menu          everything, on small screens
    One menu is open at a time. Escape, a click outside, a chosen link or tabbing out
    closes it. A button with data-choose opens the products from anywhere on the page.
+
+   The way to ASH in the footer (.foot-way) gets data-on while the footer is in view: that starts its movement.
 
    The header moves out of the way when you scroll down (data-away) and comes back when you scroll
      up, or tab into it. At the top of the page, and while a menu is open, it is always there.
@@ -25,6 +27,10 @@
    ────────────────────────────────────────────────────────────────────────── */
 (() => {
   if (location.protocol === 'file:') document.querySelectorAll('a[data-local]').forEach((link) => { link.href = link.dataset.local; });
+
+  // The way to ASH, in the footer: the route is drawn and driven only while you can see it
+  const way = document.querySelector('.foot-way');
+  if (way && 'IntersectionObserver' in window) new IntersectionObserver(([seen]) => way.toggleAttribute('data-on', seen.isIntersecting)).observe(way.closest('footer'));
 
   let open = null, pinned = false, timer = 0;       // the button of the open menu. pinned: opened by a click, so the mouse may leave it
 
@@ -67,7 +73,7 @@
     menuOf(button).addEventListener('click', (event) => { if (event.target.closest('a[href]')) hide(); });
   });
 
-  // Platform also opens on hover, with a short wait so passing over it does nothing
+  // Solutions also opens on hover, with a short wait so passing over it does nothing
   document.querySelectorAll('[data-hover]').forEach((button) => [button, menuOf(button)].forEach((el) => {
     el.addEventListener('pointerenter', (event) => {
       if (event.pointerType !== 'mouse') return;
