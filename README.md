@@ -1,12 +1,14 @@
 # ASH prototype
 
-This is a clickable prototype of the **ASH website**: a home page and a page for each of the four products, reached from the Solutions menu. It is built with HTML and Tailwind CSS v4, the same way as ARAH, SeabedAI, Smart GeoRisk and AIROV, and is set up so the pages can be moved to Angular later.
+This is a clickable prototype of the **ASH website**: a home page, a page for each of the four products, reached from the Solutions menu, and an About page that is still under construction. It is built with HTML and Tailwind CSS v4, the same way as ARAH, SeabedAI, Smart GeoRisk and AIROV, and is set up so the pages can be moved to Angular later.
 
 ASH, the Advanced Surveillance Hub, is the parent brand. This is a website, not a platform of its own, so it lives in `website/` rather than `platform/`: it has no login form and no workspace. You choose a product, and you sign in there.
 
 ## Open it
 
 Double-click `index.html`. Everything works offline from the folder. You don't need a server, internet access or a build step.
+
+**Addresses without `.html`.** Online, the pages are at `/ASH/arah`, `/ASH/about` and so on, and the login pages at `/Arah/login`. The files and the links in the HTML keep `.html`, because a page opened from this folder needs it. `assets/js/app.js` takes it off online, only on the hosts in its `CLEAN` list. Old links with `.html` still open, and their address is tidied. When the website gets its own domain, add it to `CLEAN`, after checking that the new host opens `/arah` as `arah.html`: GitHub Pages does this by itself, other hosts may need it switched on.
 
 ## The pages
 
@@ -17,6 +19,7 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 | `airov.html` | **AIROV**, with the path from the ROV to the vessel, the cloud and HQ. |
 | `seabedai.html` | **SeabedAI**, with the steps from raw data to an approved release, its six modules and the data it reads. |
 | `sgr.html` | **Smart GeoRisk**, with its six modules. |
+| `about.html` | **About**, under construction: a gantry builds the letters ASH layer by layer, over *Under construction* and a button back to the home page. |
 
 **Every page is ASH, and every product header is the product's.** The header, the menus, the type, the button and the footer are ASH's on every page. The band at the top of a product page is the brand panel of that product's login page, only wider: the same drawing, motion, ground, light and colours, by day and at night. Below it the page is ASH's again.
 
@@ -25,8 +28,9 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 **The header** is the same on every page: one pill, as wide as the content of the page and 56px high on desktop (48px below 1024px), with the ASH logo on the left, the nav and the light and dark switch in the middle, and *Talk to an expert* at the right end. The pill is white in light mode; in dark mode it is the navy of the menus (`--color-hull`), with white words. In the switch, the icon of the mode you are in has the accent colour. It moves out of the way when you scroll down and comes back when you scroll up; at the top of the page, and while a menu is open, it is always there. The strip around it has no colour; the pill has no outline and is solid, so nothing shows through it. It has no Sign in button: people sign in from the product pages.
 
 - The nav has no Home link: the ASH logo goes to the home page.
-- **Solutions** opens a small dropdown under the word, its symbols centred one under the other and the widest in line with the S of the word: the four products, one below the other, each its symbol and its name. The symbols are always in their own colours. The row under the mouse and the page you are on have the same light grey, and the rows stand 1px apart. It opens on a click, and when the mouse rests on it. Each one goes to its product page.
-- **About** and **Talk to an expert** have no link yet, because their pages aren't made. When you make `about.html` and `contact.html`, give each an `href` in `index.html` (header and small-screen menu, and *About* and *Contact* in the footer), take off its `role` and `aria-disabled`, and run `build/sync-shared.py`.
+- **Solutions** opens a small dropdown under the word, its symbols centred one under the other and the widest in line with the S of the word: the four products, one below the other, each its symbol and its name. The symbols are always in their own colours. The row under the mouse and the page you are on have the same light grey, and the rows stand 1px apart. It opens on a click, and when the mouse rests on it. Each one goes to its product page. On the four product pages *Solutions* is in its active state, an outline round the word, the same line and height as the light and dark switch, with no fill. It comes from `aria-current="true"` on the button, which `build/sync-shared.py` sets; the home page doesn't have it. *About* has the same outline on its own page.
+- **About** goes to `about.html`, in the header, the small-screen menu and the footer. The page is under construction: when its words are ready, replace the section between the `app-under-construction` comments.
+- **Talk to an expert** has no link yet, because its page isn't made. When you make `contact.html`, give it an `href` in `index.html` (header and small-screen menu, and *Contact* in the footer), take off its `role` and `aria-disabled`, add the page to `PAGES` in `build/sync-shared.py`, and run that script. Until the page is written it can use the same *Under construction* section.
 - Below 768px wide, About, Solutions and Talk to an expert are in one menu behind the button on the right.
 
 **The footer** is the same on every page: the ASH logo with the address and email under it, and right beside it the sitemap in two columns, each under its heading: *Company* (Home, About, Contact, and AFED Digital, which opens in a new tab) and *Solutions* (the four product pages). Under the mouse a link turns brand blue and an arrow comes in at the right end of its column. The copyright line is below. It stands on the same ground as the hero, with the same survey grid, and the section above it is always white. Below 1224px wide the sitemap goes under the address. When you add a page, give it a line in the sitemap.
@@ -55,6 +59,8 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 | Explore … | each solution on the home page | that product's page |
 | A symbol, or anywhere on its depth | the block in the hero | that product's page |
 | Explore | each product page | that product's own login page, in a new tab. It always opens in dark |
+| About | header, small-screen menu, footer | the About page |
+| Back to home | About page | the home page |
 | Get directions | footer | ARAH's login page, in a new tab, until ARAH has a page that can open a route to ASH |
 
 ## Where the sign-in links go
@@ -67,6 +73,8 @@ Each link to a login page (*Explore* on the product pages, *Get directions* in t
 | AIROV | `../../airov/platform/login.html` | https://limptat.github.io/AIROV/login.html#dark |
 | SeabedAI | `../../seabedAI/platform/login.html` | https://limptat.github.io/SeabedAI/login.html#dark |
 | Smart GeoRisk | `../../SmartGeoRisk/platform/login.html` | https://limptat.github.io/SmartGeoRisk/login.html#dark |
+
+Online, `app.js` takes `.html` off these addresses (`/Arah/login#dark`).
 
 The local links need the five folders side by side, as they are on the Desktop. If you rename or move one, change its `data-local`. For production, replace each `href` with the product's real address.
 
@@ -85,13 +93,14 @@ ASH/
 ├─ website/                 this folder
 │  ├─ index.html            home
 │  ├─ arah.html, airov.html, seabedai.html, sgr.html    the product pages
+│  ├─ about.html            About, under construction
 │  ├─ src/styles.css        ← the single source of styles (design tokens + shared components)
 │  ├─ build/
 │  │  ├─ sync-logins.py     copies the drawings from the login pages into the product pages
 │  │  ├─ extend-graphics.py draws what lies to the right of ARAH's city (mountains, a lake, an airport) and more of AIROV's contours
 │  │  ├─ draw-platforms.py  draws the four pictures of the platforms on the home page
 │  │  ├─ block-data.py      makes assets/js/block-data.js for the block in the hero from the same drawings
-│  │  ├─ sync-shared.py     copies the header and footer from index.html into the product pages
+│  │  ├─ sync-shared.py     copies the header and footer from index.html into the other pages
 │  │  ├─ draw-steps.py      draws the three survey pictures on SeabedAI's and Smart GeoRisk's pages
 │  │  └─ logins.json        which version of each login graphic is in the page
 │  ├─ assets/
@@ -102,7 +111,7 @@ ASH/
 │  │  │                     block-home.webp and block-home-dark.webp, stills of the block for browsers without WebGL 2
 │  │  └─ js/
 │  │     ├─ theme.js           light and dark mode, and taking it along; load it in <head>
-│  │     ├─ app.js             where the sign-in links go, the header that moves away, and its menus
+│  │     ├─ app.js             where the sign-in links go, addresses without .html, the header that moves away, and its menus
 │  │     ├─ block.js           the picture in the hero: the 3D block
 │  │     ├─ block-data.js      ← ARAH's city and AIROV's contours for the block, made by build/block-data.py (don't edit by hand)
 │  │     ├─ bands.js           is a product header on screen? Its graphic starts and rests in time
@@ -119,7 +128,7 @@ ASH/
 
 ## Changing the header or the footer
 
-They are the same on every page. Change them in `index.html`, then run this. It copies them into the four product pages, points their links at the home page and marks which page you are on:
+They are the same on every page. Change them in `index.html`, then run this. It copies them into the four product pages and the About page, points their links at the home page and marks which page you are on:
 
 ```bash
 python3 website/build/sync-shared.py
@@ -239,6 +248,7 @@ Checked in the three browser engines, Chromium (Chrome, Edge, Samsung Internet),
 | `index.html` | `HomePage` |
 | hero and `block.js` | `<app-hero>` with `<app-ground-block>` |
 | `arah.html`, `airov.html`, `seabedai.html`, `sgr.html` | `ProductPage`, one route per product, over a `PRODUCTS` array (key, name, about, url) |
+| `about.html` | `AboutPage`, with `<app-under-construction>` until it is written |
 | the header of a product page | `<app-product-header [product]>` |
 | `bands.js` | `@defer (on viewport)` around the graphic, and an `IntersectionObserver` in its directive |
 | header, footer | `<app-site-header>` with `<app-products-menu>` and `<app-site-menu>`; `<app-site-footer>` |

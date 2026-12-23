@@ -870,7 +870,9 @@
   .nav-chevron { @apply size-4 transition-transform motion-reduce:transition-none; }
   .nav-link[aria-expanded="true"] { @apply text-ice; }
   .nav-link[aria-expanded="true"] .nav-chevron { @apply rotate-180; }
-  .nav-link[aria-current="true"] { @apply text-ice; }   /* you are in this part of the site */
+  /* The active state: you are on this page (About), or on the page of one of the solutions. Only an outline round the word, the same line and the same
+     height (38px) as the colour mode switch (at night 11%: its 8% line on its 3% ground), and the word at full strength */
+  .site-nav .nav-link:is([aria-current="page"], [aria-current="true"]) { @apply text-ice before:absolute before:inset-x-0 before:-inset-y-px before:rounded-full before:border before:border-ice/[0.11] lg:before:inset-y-px light:before:border-ice/12; }
 
   /* The Solutions menu: a small dropdown under its word, with the widest symbol in line with the S of the word (left: the padding of .nav-link, less what lies between the edge of the menu and a symbol), with the four products one below the other, each its symbol and its
      name. --s is the height of each symbol, so the four look the same size. The
@@ -1081,7 +1083,7 @@
   .site-footer :is(.foot-map, .way-stops, .foot-legal, address) { --halo: 0 0 3px var(--color-abyss); text-shadow: var(--halo), var(--halo); }   /* keeps the lines off the letters */
   /* Every title on the website has this one size: 48px on a desktop, 32px on a phone. Change it here and it changes on every page.
      Only the headline of the home page is larger: 72px on a desktop, 40px on a phone */
-  .hero h1, .sheet h2 { @apply font-semibold tracking-[-0.022em] text-balance [font-stretch:112%]; font-size: clamp(2rem, 1.5rem + 1.7vw, 3rem); line-height: 1.06; }
+  .hero h1, .sheet h2, .soon h1 { @apply font-semibold tracking-[-0.022em] text-balance [font-stretch:112%]; font-size: clamp(2rem, 1.5rem + 1.7vw, 3rem); line-height: 1.06; }
   .hero h1 { font-size: clamp(2.5rem, 1.55rem + 3.1vw, 4.5rem); line-height: 1; }
   .hero-lead { @apply mt-6 max-w-[27rem] text-lg leading-[1.55] text-pretty; color: color-mix(in oklab, var(--color-ice) 80%, var(--color-abyss)); --halo: 0 0 4px var(--color-abyss); text-shadow: var(--halo), var(--halo), var(--halo), var(--halo), var(--halo), var(--halo); }   /* the halo keeps the grid's lines off the letters, as on a map */
   .hero-actions { @apply mt-8 flex flex-wrap gap-3; }
@@ -1171,6 +1173,47 @@
   [data-color-mode="dark"] .compass-south { fill: #3C5478; } [data-color-mode="dark"] .compass-south-lit { fill: #587196; }
   .compass-pin { fill: var(--color-hull); stroke: color-mix(in srgb, var(--color-ice) 30%, transparent); stroke-width: 0.8; }
   .compass-heading { @apply whitespace-nowrap text-[10px] font-medium text-ice/65 tabular-nums lg:text-[11px]; }
+}
+
+/* ── Under construction ─────────────────────────────────────────────────────
+   For a page that isn't written yet (about.html). A gantry builds the letters of the logo in six layers. Three numbers drive the
+   whole drawing: --course is the layer it is on (6: done, and the beam stands clear), --sweep where the head is on the beam, from
+   0 at the left to 1 at the right, and --solid how much of the built letters you see. Their first values are the picture
+   that stands still with Reduce Motion on. */
+@property --course { syntax: "<number>"; inherits: true; initial-value: 3; }
+@property --sweep { syntax: "<number>"; inherits: true; initial-value: 0.36; }
+@property --solid { syntax: "<number>"; inherits: true; initial-value: 1; }
+@layer components {
+  .soon { @apply relative isolate z-[1] grid min-h-[calc(100dvh-var(--header))] content-center justify-items-center bg-abyss px-5 pt-10 pb-24 text-center text-ice sm:px-10; }
+  .soon-art { @apply mb-9 block h-auto w-full max-w-[36rem] overflow-visible lg:mb-11; --steel: color-mix(in srgb, var(--color-ice) 50%, var(--color-abyss)); --build: var(--color-sea); --spark: #00CCFF; animation: soon-build 13s ease-in-out -4s infinite; }
+  [data-color-mode="dark"] .soon-art { --build: var(--color-electric); --spark: #FFFFFF; }
+  .soon-art :is(path, rect) { vector-effect: non-scaling-stroke; }
+  .soon-line, .soon-lace, .soon-hatch { fill: none; stroke: var(--steel); stroke-width: 1.5; }
+  .soon-lace, .soon-hatch { stroke-width: 1; opacity: 0.55; }
+  .soon-steel { fill: var(--color-abyss); stroke: var(--steel); stroke-width: 1.5; stroke-linejoin: round; }
+  .soon-plan { fill: color-mix(in srgb, var(--build) 5%, transparent); stroke: color-mix(in srgb, var(--build) 60%, transparent); stroke-width: 2; stroke-dasharray: 4 3; }   /* cut to the letters: half the line shows, and the layers cover it */
+  .soon-built { opacity: var(--solid); }
+  .course { fill: var(--build); transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(clamp(0, (var(--course) - var(--k)) * 1000 + var(--sweep), 1)); }
+  .course-back { transform-origin: 100% 50%; transform: scaleX(clamp(0, (var(--course) - var(--k)) * 1000 + 1 - var(--sweep), 1)); }
+  .soon-seams { fill: none; stroke: var(--color-abyss); stroke-width: 1.5; opacity: calc(clamp(0, 6 - var(--course), 1) * 0.6); }   /* the joints between the layers. They close when the letters are done */
+  .soon-beam { transform: translateY(calc(var(--course) * -31.3px)); }
+  .soon-head { transform: translateX(calc(var(--sweep) * 625px)); }
+  .soon-glow, .soon-spark { fill: var(--spark); opacity: calc(var(--solid) * clamp(0, 6 - var(--course), 1)); }
+  .soon-glow { opacity: calc(var(--solid) * clamp(0, 6 - var(--course), 1) * 0.28); }
+  .soon .hero-lead { @apply mt-4; }
+  .soon .btn { @apply mt-8; }
+  @media (prefers-reduced-motion: reduce) { .soon-art { animation: none; } }
+  @keyframes soon-build {
+    0% { --course: 0; --sweep: 0; --solid: 1; }  10.5% { --course: 0; --sweep: 1; --solid: 1; }
+    12.5% { --course: 1; --sweep: 1; --solid: 1; }  23% { --course: 1; --sweep: 0; --solid: 1; }
+    25% { --course: 2; --sweep: 0; --solid: 1; }  35.5% { --course: 2; --sweep: 1; --solid: 1; }
+    37.5% { --course: 3; --sweep: 1; --solid: 1; }  48% { --course: 3; --sweep: 0; --solid: 1; }
+    50% { --course: 4; --sweep: 0; --solid: 1; }  60.5% { --course: 4; --sweep: 1; --solid: 1; }
+    62.5% { --course: 5; --sweep: 1; --solid: 1; }  73% { --course: 5; --sweep: 0; --solid: 1; }
+    75%, 90% { --course: 6; --sweep: 0; --solid: 1; }
+    95% { --course: 6; --sweep: 0; --solid: 0; }
+    100% { --course: 0; --sweep: 0; --solid: 0; }
+  }
 }
 
 /* ── The sections under the hero ─────────────────────────────────────────── */

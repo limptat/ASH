@@ -97,7 +97,7 @@
     let url;
     try { url = new URL(href, location.href); } catch { return href; }
     const family = !own && /^https:\/\/claude\.ai\/(code\/)?artifact\//.test(url.href);
-    const page = url.protocol === location.protocol && url.host === location.host && url.pathname + url.search !== location.pathname + location.search && /(\/|\.html)$/.test(url.pathname);
+    const page = url.protocol === location.protocol && url.host === location.host && url.pathname + url.search !== location.pathname + location.search && /(\/|\.html|\/[^/.]+)$/.test(url.pathname);   // a page: a folder, page.html, or page (online, see app.js)
     if (!family && !page) return href;
     if (!chosen && !family && !always && !opens) return href;
     const place = url.hash.slice(1).replace(/(^|~)(dark|light)$/, '');

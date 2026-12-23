@@ -8,6 +8,10 @@
                          (~/Desktop/ASH, arah, airov, seabedAI, SmartGeoRisk), so the
                          whole set works offline
 
+   The address has no .html online (/ASH/arah, not /ASH/arah.html). The files and the links in the pages keep it, so the
+   website also opens from disk; on the hosts in CLEAN the script takes it off the links, and off the address when you
+   arrive on an old link. A host belongs in CLEAN only if it opens /arah as arah.html. GitHub Pages does.
+
    The menus in the header. A button with data-opens="<id>" opens the menu with that id:
      #products-menu      the four products, under the word. It also opens when the mouse
                          rests on Solutions, and closes when it leaves
@@ -22,11 +26,22 @@
 
    Angular mapping
      A PRODUCTS array (key, name, about, url), with the urls taken from
-     environment.ts; data-local goes away. The open menu and data-away are
+     environment.ts; data-local and CLEAN go away, because routes have no .html. The open menu and data-away are
      signals in <app-site-header>, with <app-products-menu> and <app-site-menu>.
    ────────────────────────────────────────────────────────────────────────── */
 (() => {
   if (location.protocol === 'file:') document.querySelectorAll('a[data-local]').forEach((link) => { link.href = link.dataset.local; });
+
+  // Addresses without .html, online. When the website gets its own domain, add it here
+  const CLEAN = ['limptat.github.io'];
+  if (CLEAN.includes(location.hostname)) {
+    const tidy = (url) => { url.pathname = url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, ''); return url.href; };
+    if (location.pathname.endsWith('.html')) history.replaceState(history.state, '', tidy(new URL(location.href)));
+    document.querySelectorAll('a[href*=".html"]').forEach((link) => {
+      const url = new URL(link.getAttribute('href'), location.href);
+      if (CLEAN.includes(url.hostname)) link.setAttribute('href', tidy(url));
+    });
+  }
 
   // The way to ASH, in the footer: the route is drawn and driven only while you can see it
   const way = document.querySelector('.foot-way');
