@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Draw the four pictures of the platforms on the home page, one for each, as one set.
 
+Not in use: the home page now shows the login graphics themselves (build/soundings-data.py). Kept for its drawings.
+
     python3 website/build/draw-platforms.py
 
   arah       a street map from above: a route that goes round the traffic, to a pin with the time of arrival

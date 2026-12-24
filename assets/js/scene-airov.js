@@ -8,7 +8,7 @@
    Changes for the header: the parts of a contact are added here, so airov.html only
    holds the positions, the contours are revealed from the first contact, a contact
    behind the logo or the words is left out, and it waits while the header is off
-   screen (bands.js).
+   screen (bands.js). It also draws AIROV's card on the home page (.tile).
    When the login page changes, build/sync-logins.py says so.
 
    Angular mapping
@@ -35,7 +35,8 @@
   });
 
   const clear = (el) => {                // room for the dot and its ship beside the logo and the words
-    const c = el.getBoundingClientRect(), w = ASH.bands.words(scene);
+    const c = el.getBoundingClientRect(), w = ASH.bands.words(scene), card = scene.closest('.tile')?.getBoundingClientRect();
+    if (card) return c.top < card.top + card.height * 0.74;       // in a card: above the fade that its logo stands on
     return c.left < w.left - 64 || c.left > w.right + 24 || c.top < w.top - 32 || c.top > w.bottom + 32;
   };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {   // the contacts then show still, all but the ones behind the words

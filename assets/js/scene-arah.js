@@ -7,6 +7,7 @@
    (inView); the traffic, the train and the ships go on into the part of the picture that
    build/extend-graphics.py draws to the right (more); the words are in the
    middle, so routes keep clear of them; and it waits while the header is off screen (bands.js).
+   It also draws ARAH's card on the home page (.tile): a smaller part of the city, without the harbour.
    When the login page changes, build/sync-logins.py says so.
 
    Angular mapping
@@ -198,15 +199,17 @@
   // The header shows a part of the city, so only the routes that lie in it are driven: below the site header,
   // inside the edges, and clear of the logo and the words
   function inView(r, loose = false) {
-    const b = svg.getBoundingClientRect(), f = scene.getBoundingClientRect(), band = scene.closest('.band').getBoundingClientRect();
+    const b = svg.getBoundingClientRect(), f = scene.getBoundingClientRect(), card = scene.closest('.tile'), band = (card || scene.closest('.band')).getBoundingClientRect();
     const x0 = (f.left + 8 - b.left) / k, x1 = (f.right - 8 - b.left) / k;
     const words = ASH.bands.words(scene);
     const w = [words.left - 24, words.top - 24, words.right + 24, words.bottom + 48].map((v, i) => (v - (i % 2 ? b.top : b.left)) / k);
-    const y0 = (band.top + 90 - b.top) / k, y1 = (band.bottom - 26 - b.top) / k;
+    const y0 = (band.top + (card ? 48 : 90) - b.top) / k, y1 = (band.bottom - (card ? 12 : 26) - b.top) / k;   // a card has no site header over it, and no wave at its foot
     const end = r.l.P[r.l.P.length - 1];
+    const side = !card ? 38 : innerWidth < 1024 ? 16 : 45;       // room beside the end for the pin and, on wide screens, its time
+    const ends = end.X > (f.left + side - b.left) / k && end.X < (f.right - side - b.left) / k;
     const seen = (p) => p.X > x0 && p.X < x1 && p.Y > y0 && p.Y < y1;
-    if (loose) return r.l.P.filter(seen).length > r.l.P.length * 0.4 && !r.l.P.some((p) => p.X > w[0] && p.X < w[2] && p.Y > w[1] && p.Y < w[3]);
-    return r.l.P.every((p) => seen(p) && !(p.X > w[0] && p.X < w[2] && p.Y > w[1] && p.Y < w[3])) && end.Y > y0 + 40 / k && end.X > x0 + 30 / k && end.X < x1 - 30 / k;   // room for the pin and its time
+    if (loose) return (!card || (ends && seen(end))) && r.l.P.filter(seen).length > r.l.P.length * 0.4 && !r.l.P.some((p) => p.X > w[0] && p.X < w[2] && p.Y > w[1] && p.Y < w[3]);
+    return r.l.P.every((p) => seen(p) && !(p.X > w[0] && p.X < w[2] && p.Y > w[1] && p.Y < w[3])) && end.Y > y0 + (card ? 0 : 40) / k && ends;
   }
   // On a very wide screen no whole route may fit: then the ones that show for a good part
   const inViewAll = () => { const whole = routes.filter((r) => inView(r)); return whole.length ? whole : routes.filter((r) => inView(r, true)); };

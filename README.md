@@ -14,7 +14,7 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 
 | Page | What is on it |
 | --- | --- |
-| `index.html` | **Home.** The hero, with one block cut out of the coast, modelled in 3D: each depth is drawn in the style of its product's login page and carries that product's brand symbol, which is the link to its product page. Then the four solutions, two by two: what each one is worth and its main features. |
+| `index.html` | **Home.** The hero, with one block cut out of the coast, modelled in 3D: each depth is drawn in the style of its product's login page and carries that product's brand symbol, which is the link to its product page. Then the four solutions, one card each, side by side. They hang from one line, each a step deeper than the last: on the road, in the water, on the seabed, under the seabed. Each card shows a moving part of its product's graphic. |
 | `arah.html` | **ARAH**, road navigation and live traffic. |
 | `airov.html` | **AIROV**, remote operations from shore. |
 | `seabedai.html` | **SeabedAI**, seabed surveys read by AI. |
@@ -23,7 +23,7 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 
 **Every page is ASH, and every product header is the product's.** The header, the menus, the type, the button and the footer are ASH's on every page. The band at the top of a product page is the brand panel of that product's login page, only wider: the same drawing, motion, ground, light and colours, by day and at night. Below it the page is ASH's again.
 
-**A product page** opens with that band, with the product's logo, one line (no full stop) and *Explore* in the middle of the page. Under it is one section, then the footer, the same on all four pages: what the product does, who it is built for and its three main features. Each feature has an outline icon at the left of its title, on a rounded tile (`.feature-icon`). By day the section is white (`trench`) and the tile has the colour of the footer (`abyss`); at night the section has the colour of the footer and the tile is `trench` (`.sheet-intro`). The icon is Sea Blue by day and at night, the same as the buttons. The icons are Material Symbols, Rounded, outline (Google, Apache 2.0).
+**A product page** opens with that band, with the product's logo, one line (no full stop) and *Explore* with the product's name (*Explore ARAH*) in the middle of the page. Under it is one section, then the footer, the same on all four pages: what the product does, who it is built for and its three main features. Each feature has an outline icon at the left of its title, on a rounded tile (`.feature-icon`). By day the section is white (`trench`) and the tile has the colour of the footer (`abyss`); at night the section has the colour of the footer and the tile is `trench` (`.sheet-intro`). The icon is Sea Blue by day and at night, the same as the buttons. The icons are Material Symbols, Rounded, outline (Google, Apache 2.0).
 
 **The header** is the same on every page: one pill, as wide as the content of the page and 56px high on desktop (48px below 1024px), with the ASH logo on the left, the nav and the light and dark switch in the middle, and *Talk to an expert* at the right end. The pill is white in light mode; in dark mode it is the navy of the menus (`--color-hull`), with white words. In the switch, the icon of the mode you are in has the accent colour. It moves out of the way when you scroll down and comes back when you scroll up; at the top of the page, and while a menu is open, it is always there. The strip around it has no colour; the pill has no outline and is solid, so nothing shows through it. It has no Sign in button: people sign in from the product pages.
 
@@ -56,16 +56,16 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 | --- | --- | --- |
 | Solutions | header | the menu with the four product pages |
 | Learn more | hero | the four solutions, further down the page |
-| Explore … | each solution on the home page | that product's page |
+| Learn more | each solution on the home page | that product's page. Screen readers hear the product's name too (*Learn more about ARAH*) |
 | A symbol, or anywhere on its depth | the block in the hero | that product's page |
-| Explore | each product page | that product's own login page, in a new tab. It always opens in dark |
+| Explore ARAH, Explore AIROV, Explore SeabedAI, Explore Smart GeoRisk | each product page | that product's own login page, in a new tab. It always opens in dark |
 | About | header, small-screen menu, footer | the About page |
 | Back to home | About page | the home page |
 | Get directions | footer | ARAH's login page, in a new tab, until ARAH has a page that can open a route to ASH |
 
 ## Where the sign-in links go
 
-Each link to a login page (*Explore* on the product pages, *Get directions* in the footer) has two addresses. `assets/js/app.js` picks one. The link opens in a new tab (`target="_blank"`), and `data-own-mode` on it keeps the website's light or dark mode from going along: the login page always opens in dark (`#dark` on the address). Online, every link goes to the products' git pages (GitHub Pages, from the `limptat` repositories), never to a Claude artifact.
+Each link to a login page (*Explore ARAH* and the others on the product pages, *Get directions* in the footer) has two addresses. `assets/js/app.js` picks one. The link opens in a new tab (`target="_blank"`), and `data-own-mode` on it keeps the website's light or dark mode from going along: the login page always opens in dark (`#dark` on the address). Online, every link goes to the products' git pages (GitHub Pages, from the `limptat` repositories), never to a Claude artifact.
 
 | Product | Opened from this folder (`data-local`) | Online (`href`) |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Online, `app.js` takes `.html` off these addresses (`/Arah/login#dark`).
 The local links need the five folders side by side, as they are on the Desktop. If you rename or move one, change its `data-local`. For production, replace each `href` with the product's real address.
 
 **Assumptions to confirm**
-- The pages use the words of the portfolio deck and of the four login pages. The titles and value lines of the four solutions on the home page are new; the features under them come from the deck, the login pages and the prototypes.
+- The pages use the words of the portfolio deck and of the four login pages. The titles and value lines of the four solutions on the home page are new.
 - *Fewer people travel offshore* (AIROV, home page) is the usual gain of remote operating centres in the industry, not a figure measured for AIROV.
 - ARAH is not in the deck: its words come from its login page, where they are still placeholders.
 - The deck gives AIROV's status as "verified scope being established". Check `airov.html` once the scope is agreed.
@@ -97,7 +97,8 @@ ASH/
 │  ├─ build/
 │  │  ├─ sync-logins.py     copies the drawings from the login pages into the product pages
 │  │  ├─ extend-graphics.py draws what lies to the right of ARAH's city (mountains, a lake, an airport) and more of AIROV's contours
-│  │  ├─ draw-platforms.py  draws the four pictures of the platforms on the home page
+│  │  ├─ soundings-data.py  makes assets/js/soundings-data.js for the four cards on the home page from the same drawings
+│  │  ├─ draw-platforms.py  not in use: drew the four pictures that were on the home page
 │  │  ├─ block-data.py      makes assets/js/block-data.js for the block in the hero from the same drawings
 │  │  ├─ sync-shared.py     copies the header and footer from index.html into the other pages
 │  │  ├─ draw-steps.py      not in use: drew the survey pictures that were on SeabedAI's and Smart GeoRisk's pages
@@ -113,7 +114,9 @@ ASH/
 │  │     ├─ app.js             where the sign-in links go, addresses without .html, the header that moves away, and its menus
 │  │     ├─ block.js           the picture in the hero: the 3D block
 │  │     ├─ block-data.js      ← ARAH's city and AIROV's contours for the block, made by build/block-data.py (don't edit by hand)
-│  │     ├─ bands.js           is a product header on screen? Its graphic starts and rests in time
+│  │     ├─ bands.js           is a product header or card on screen? Its graphic starts and rests in time
+│  │     ├─ soundings.js       the four cards on the home page: puts the drawings in and starts the graphics when they come near
+│  │     ├─ soundings-data.js  ← the drawings for the four cards, made by build/soundings-data.py (don't edit by hand)
 │  │     ├─ scene-arah.js      ARAH's city: the harbour, the train, traffic and routes
 │  │     ├─ scene-airov.js     AIROV's sonar contacts
 │  │     ├─ scene-seabedai.js  SeabedAI's floor, light, snow and the shapes that rise
@@ -187,7 +190,7 @@ The footer has the same grid, on every page: `.foot-grid` on top of `.hero-grid`
 - **The city and the contours are the login drawings**, in `assets/js/block-data.js`. After `sync-logins.py` copies a new drawing in, run `python3 website/build/block-data.py` and the block shows it too. `ROUTE` in that script is the route that is driven. The seabed and the ground are drawn by code in `block.js`.
 - **In dark mode the block has the exact colours of the four login pages in dark mode**, drawing and movement alike: ARAH's `#040C17` ground with its lines in ice white and its water in Sea Blue; AIROV's `#020A1C` sea with contours in Sea Blue and Electric Cyan; SeabedAI's `#0B4F79`, `#073B60` and `#03253F` with pale crests and cyan glints; Smart GeoRisk's `#100A07` with ice-white relief. Everything that moves is Electric Cyan, except ARAH's traffic, which is ice white. The ships and the platform are drawn like the ships in ARAH's harbour. They are the constants at the top of the shaders in `block.js` (`ARAH`, `AIROV`, `SAND1` to `SAND3`, `ROCK`). When a login page changes its dark colours, change them there and make `block-home-dark.webp` again. Light mode has its own colours.
 - **The symbols** are the links in `.block-marks` in `index.html`, each to its product's page. With nothing picked they stand a little lower, all one size; the one that is picked rises to its full height and size, and the other three go down (`--lift` and `scale` on `.block-mark`). `MARKS` in `block.js` says where each one stands and how long its pole is.
-- **`VIEW`** is the view it loads with and turns back to: 30° round and 31° up. `SHAPE` is the outline of the block in that view. `SITES` are the places where Smart GeoRisk's light stops, and `ROOM` is the space between ARAH's buildings (more room, fewer buildings); the smallest 18% of what is left are taken out as well. On phones and tablets the block fills the width.
+- **`VIEW`** is the view it loads with and turns back to: 43° round and 20° up, so the compass reads 317° NW. `SHAPE` is the outline of the block in that view. `SITES` are the places where Smart GeoRisk's light stops, and `ROOM` is the space between ARAH's buildings (more room, fewer buildings); the smallest 18% of what is left are taken out as well. On phones and tablets the block fills the width.
 - **It stands over the edge of the hero.** The hero ends 5.5rem under the button; `.block-stage` reaches further down, so the foot of the block and its shadow lie over the section below.
 - **The compass** (`.compass`) gets its angle from the block. North on it is north on the survey grid. It is in `.block-tools`, which `block.js` keeps with the picture.
 - Pointing at a depth, or reaching its symbol with the keyboard, fades the others, with their symbols: `step_` in the shaders for the land, the water and the ground, `stepSea` for the seabed, which goes pale blue. On top of that `fade` takes all of them 20% further into the page in light mode and 40% in dark mode; the symbols fade as much (`.is-picking` in `src/styles.css`). `depthAt` in `block.js` finds the depth under the mouse.
@@ -208,12 +211,13 @@ The header of each product page carries the graphic behind the headline of that 
 | SeabedAI | none, code draws it | `scene-seabedai.js` | "SeabedAI's login graphic" |
 | Smart GeoRisk | copied into `sgr.html` | `scene-sgr.js` | "Smart GeoRisk's login graphic" |
 
-**When a login graphic changes**, run these from anywhere. The first copies the graphic and only reads the product folders; the second draws what lies to the right of it (look at the seam afterwards: ARAH's roads are placed by hand in that script); the third brings ARAH's city and AIROV's contours to the block on the home page:
+**When a login graphic changes**, run these from anywhere. The first copies the graphic and only reads the product folders; the second draws what lies to the right of it (look at the seam afterwards: ARAH's roads are placed by hand in that script); the third brings ARAH's city and AIROV's contours to the block on the home page, and the fourth brings the drawings to the four cards there:
 
 ```bash
 python3 website/build/sync-logins.py
 python3 website/build/extend-graphics.py
 python3 website/build/block-data.py
+python3 website/build/soundings-data.py
 ```
 
 If the code or the styles of a graphic changed too, it says which one: bring that over by hand, then run it again with `--accept`. The top of each `scene-*.js` file lists what differs from the login page.
@@ -225,9 +229,18 @@ If the code or the styles of a graphic changed too, it says which one: bring tha
 - **SeabedAI's header moves at the pace of its login page**: the light, the shapes that rise and the snow. `PACE` in `scene-seabedai.js` and `SPEED` in the login page's `login.js` are both 1.3, which is 30% faster than the original pace (1). Change one, change the other. (The block on the home page has a `PACE` of its own.)
 - With reduced motion turned on, every graphic holds still.
 
-## The pictures of the platforms
+## The four solutions on the home page
 
-The four pictures on the home page are one set, made by `python3 website/build/draw-platforms.py`. Change the script and run it again; don't edit the drawings in the page.
+The section is `app-solutions` in `index.html`; its styles are *The four solutions* in `src/styles.css`.
+
+- **The graphics follow the mode of the page:** light on the light page, dark on the dark page, the same as in the headers of the product pages. They turn when the mode is switched.
+- **With the pointer or the keyboard on it, a card turns to the other mode:** dark on the light page, light on the dark page, all of it: the graphic, the logo, the copy and the ground behind them. `soundings.js` gives the card that mode in `data-color-mode`. For this the product graphics in `src/styles.css` write their dark colours with the `night` variant (`SELECTOR { @variant night { … } }`), not with `[data-color-mode="dark"]`: do the same in new ones. *Learn more* shows only then; its place is kept, so nothing moves. On phones and tablets, and in a window narrower than 1024px, a card doesn't turn, *Learn more* always shows and a tap goes straight to the page.
+- **Each card (`.tile`) is a part of the graphic in the header of that product's page**, moved by the same `scene-*.js`: a route is driven, a ship is pinged, a shape rises under the sand, a light builds a structure. A change to a graphic shows in both places. What differs in a card is small: ARAH's part has no harbour, SeabedAI has one large shape at a time, and the fine lines of ARAH and AIROV are a little stronger.
+- `--map`, `--left` and `--top` (`.tile .scene-arah` and so on) say how large the drawing is and which part of it shows. If you move one, change `SHOWN` in `build/soundings-data.py` as well and run it: it leaves out what a card doesn't show, so the file stays about a third of the size.
+- The drawings are not in the page. `soundings.js` loads them just before the cards come into the window, so the home page opens as fast as before. A card that is off screen rests, and with reduced motion they hold still.
+- From 1024px wide the four stand side by side and each hangs deeper: `--step` is how much, 20px to 64px with the width of the window. Below that they stand two by two, and on phones one under the other, all with a short line.
+- The product's logo stands in the graphic, bottom left (`.tile-name`), on a fade of the ground. What moves keeps clear of it.
+- The whole card is the link to the product's page.
 
 ## Browsers and devices
 
@@ -249,6 +262,7 @@ Checked in the three browser engines, Chromium (Chrome, Edge, Samsung Internet),
 | `arah.html`, `airov.html`, `seabedai.html`, `sgr.html` | `ProductPage`, one route per product, over a `PRODUCTS` array (key, name, about, url) |
 | `about.html` | `AboutPage`, with `<app-under-construction>` until it is written |
 | the header of a product page | `<app-product-header [product]>` |
+| the four solutions and `soundings.js` | `<app-solutions>`, with the four graphic components in `@defer (on viewport)` |
 | `bands.js` | `@defer (on viewport)` around the graphic, and an `IntersectionObserver` in its directive |
 | header, footer | `<app-site-header>` with `<app-products-menu>` and `<app-site-menu>`; `<app-site-footer>` |
 | `theme.js` | `ThemeService` and `<app-mode-switch>` |

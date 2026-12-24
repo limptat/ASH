@@ -5,6 +5,7 @@
    The relief is in sgr.html, its styles are in src/styles.css.
    Changes for the header: the lights use the part of the terrain that shows, and stop clear of the logo, the words and each other.
    Every profile goes on to the right, as far as a wide header needs (extend). They wait while the header is off screen (bands.js).
+   It also draws Smart GeoRisk's card on the home page (.tile), which shows a part of the terrain.
    When the login page changes, build/sync-logins.py says so.
 
    Angular mapping
@@ -23,10 +24,11 @@
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.querySelector('svg.relief'), scene = svg?.parentElement;
   if (!svg) return;
+  const card = scene.closest('.tile');
 
   // The login drawing stops at 1075 of its 1000 units, and the header is wider. So every profile goes on with the same
   // relief: from FROM it turns smoothly into its own mirror image, and the nearer ones still hide the ones behind
-  (function extend() {
+  if (!card) (function extend() {
     const FROM = 930, TO = 1070, MIRROR = 1660, END = 1570;
     svg.querySelectorAll('.profile').forEach((line) => {
       const n = line.getAttribute('d').slice(1).trim().split(/\s+/).map(Number), pts = [];
@@ -46,12 +48,14 @@
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   // Each profile's points, length along the line, and height at the centre, read once
+  const box = svg.getBoundingClientRect(), shown = scene.getBoundingClientRect();
+  const MID = card ? (1000 * (shown.left + shown.width / 2 - box.left)) / box.width : 500;   // the middle of what shows
   const lines = [...svg.querySelectorAll('.profile')].map((el) => {
     const n = el.getAttribute('d').slice(1).trim().split(/\s+/).map(Number);
     const x = [], y = [], len = [0];
     for (let i = 0; i < n.length; i += 2) { x.push(n[i]); y.push(n[i + 1]); }
     for (let i = 1; i < x.length; i++) len.push(len[i - 1] + Math.hypot(x[i] - x[i - 1], y[i] - y[i - 1]));
-    return { el, x, y, len, mid: at(x, y, 500), busy: false };
+    return { el, x, y, len, mid: at(x, y, MID), busy: false };
   });
   function at(xs, vs, x) { // value of vs where xs crosses x (xs rises left to right)
     let i = 1;
@@ -204,10 +208,10 @@
     const x0 = (f.left - r.left) / s, x1 = (f.right - r.left) / s;
     const y0 = (f.top - r.top) / s, h = f.height / s;
     const words = ASH.bands.words(scene);
-    const y1 = y0 + h * 0.94;
-    // A free profile with room above it for the structure (44 px, under the 25 px of the wavy edge), spread evenly over the height of the terrain,
+    const y1 = y0 + h * (card ? 0.76 : 0.94);      // in a card: above the fade that its logo stands on
+    // A free profile with room above it for the structure (44 px, in a header under the 25 px of the wavy edge), spread evenly over the height of the terrain,
     // not over the profiles (the far ones are close together)
-    const pool = lines.filter((l) => !l.busy && l.mid > y0 + 69 / s && l.mid < y1);
+    const pool = lines.filter((l) => !l.busy && l.mid > y0 + (card ? 48 : 69) / s && l.mid < y1);
     if (!pool.length) return false;
     const lo = Math.min(...pool.map((p) => p.mid)), hi = Math.max(...pool.map((p) => p.mid));
     const want = lo + Math.random() * (hi - lo);

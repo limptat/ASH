@@ -700,7 +700,7 @@
             block turns back to it when you let go
      SHAPE  the outline of the block in that view, in units: its width and height, and where the middle of the world
             falls in it, from its left and its top. With it frame() can place the block exactly */
-  const VIEW = { yaw: 30, pitch: 31, dist: 11.24 }, SHAPE = { w: 3.962, h: 3.062, x: 1.993, y: 1.034 };
+  const VIEW = { yaw: 43, pitch: 20, dist: 11.24 }, SHAPE = { w: 3.892, h: 2.806, x: 1.886, y: 0.855 };
   const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
   /* box: where the middle of the world falls in a w × h canvas, and how many pixels one unit takes there: {cx, cy, unit} */
   function camera(v, w, h, box) {

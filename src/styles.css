@@ -30,8 +30,11 @@
 @source "../*.html";
 @source "../assets/js";
 
-/* light: applies in light mode, but not inside an element forced to dark. */
-@custom-variant light (&:where([data-color-mode="light"], [data-color-mode="light"] *):not(:where([data-color-mode="dark"], [data-color-mode="dark"] *)));
+/* light: applies in light mode, but not inside an element forced to dark. It does inside one forced to light on the dark page.
+   night: the same for dark mode, for the product graphics: write SELECTOR { @variant night { … } } there, not [data-color-mode="dark"] SELECTOR,
+   so a graphic is right in either mode on either page (the cards on the home page turn under the pointer). */
+@custom-variant light (&:where([data-color-mode="light"], [data-color-mode="light"] *):not(:where([data-color-mode="dark"], [data-color-mode="dark"] *):not(:where([data-color-mode="dark"] [data-color-mode="light"], [data-color-mode="dark"] [data-color-mode="light"] *))));
+@custom-variant night (&:is([data-color-mode="dark"] *):not(:where([data-color-mode="dark"] [data-color-mode="light"] *)));
 
 /* Fonts are self-hosted so the prototype works offline. Paths are relative to assets/css/. */
 @font-face {
@@ -530,12 +533,12 @@
   /* The ground and the light behind the drawing: --sky, the product's own. --line and --accent are the colours it is drawn in:
      --line for what is there, --accent for what moves. */
   .band-view { @apply absolute inset-0 block; background: var(--sky); --line: var(--color-signature); --accent: var(--color-sea); }
-  [data-color-mode="dark"] .band-view { --line: var(--color-ice); --accent: var(--color-electric); }
+  .band-view { @variant night { --line: var(--color-ice); --accent: var(--color-electric); } }
 
   .band-arah { --color-abyss: #EFF4F8; --color-ice: #0A1A2C;
     --sky: radial-gradient(80% 26% at 55% 0%, rgb(2 107 227 / 0.08), transparent 75%), radial-gradient(90% 50% at 0% 110%, rgb(0 51 143 / 0.06), transparent 70%); }
-  [data-color-mode="dark"] .band-arah { --color-abyss: #040C17; --color-ice: #EDF3F8;
-    --sky: radial-gradient(80% 26% at 55% 0%, rgb(2 107 227 / 0.22), transparent 75%), radial-gradient(90% 50% at 0% 110%, rgb(0 51 143 / 0.3), transparent 70%); }
+  .band-arah { @variant night { --color-abyss: #040C17; --color-ice: #EDF3F8;
+    --sky: radial-gradient(80% 26% at 55% 0%, rgb(2 107 227 / 0.22), transparent 75%), radial-gradient(90% 50% at 0% 110%, rgb(0 51 143 / 0.3), transparent 70%); } }
 
   /* AIROV: the light lies on the first contact. From lg up it and the blue at the floor have the size they have on the login page,
      where they are measured on its panel: the page less 34rem wide, the window high. The floor is mostly under the next section then.
@@ -545,19 +548,19 @@
     --sky: radial-gradient(var(--floor), var(--depth-floor), transparent 70%),
       radial-gradient(var(--light) at var(--ping-x) calc(var(--header) + (100% - var(--header) - var(--foot)) * var(--ping-down)), var(--depth-ping), transparent 70%);
     --ping-down: 0.14; }
-  [data-color-mode="dark"] .band-airov { --color-abyss: #020A1C; --color-ice: #EAF2F5; --depth-floor: rgb(0 51 143 / 0.65); --depth-ping: rgb(2 107 227 / 0.18); }
+  .band-airov { @variant night { --color-abyss: #020A1C; --color-ice: #EAF2F5; --depth-floor: rgb(0 51 143 / 0.65); --depth-ping: rgb(2 107 227 / 0.18); } }
   @media (min-width: 64rem) { .band-airov { --ping-x: 72%; --ping-y: 38%; --ping-down: 0.38; --light: max(20rem, 50vw - 17rem) max(18rem, 40svh);
     --floor: max(27rem, 90vw - 30.6rem) max(31.5rem, 70svh) at calc(10vw - 3.4rem) max(49.5rem, 110svh); } }
 
   .band-seabedai { --color-abyss: #EEF4F7; --color-ice: #0A1A25;
     --sky: radial-gradient(60% 40% at 55% -8%, rgb(255 255 255 / 0.9), transparent 70%), radial-gradient(80% 45% at 50% 30%, rgb(2 107 227 / 0.05), transparent 70%), radial-gradient(100% 60% at 30% 115%, rgb(0 51 143 / 0.08), transparent 70%); }
-  [data-color-mode="dark"] .band-seabedai { --color-abyss: #03253F; --color-ice: #E8F2F6;
-    --sky: radial-gradient(60% 40% at 55% -8%, rgb(0 204 255 / 0.14), transparent 70%), linear-gradient(to bottom, #0B4F79 0%, #073B60 38%, #03253F 78%); }
+  .band-seabedai { @variant night { --color-abyss: #03253F; --color-ice: #E8F2F6;
+    --sky: radial-gradient(60% 40% at 55% -8%, rgb(0 204 255 / 0.14), transparent 70%), linear-gradient(to bottom, #0B4F79 0%, #073B60 38%, #03253F 78%); } }
 
   .band-sgr { --color-abyss: #F2F5F8; --color-ice: #0E1726;
     --sky: radial-gradient(70% 45% at 60% 28%, rgb(2 107 227 / 0.1), transparent 70%), radial-gradient(90% 55% at 0% 110%, rgb(0 51 143 / 0.08), transparent 70%); }
-  [data-color-mode="dark"] .band-sgr { --color-abyss: #100A07; --color-ice: #EEF2F6;
-    --sky: radial-gradient(70% 45% at 60% 28%, rgb(2 107 227 / 0.22), transparent 70%), radial-gradient(90% 55% at 0% 110%, rgb(0 51 143 / 0.35), transparent 70%); }
+  .band-sgr { @variant night { --color-abyss: #100A07; --color-ice: #EEF2F6;
+    --sky: radial-gradient(70% 45% at 60% 28%, rgb(2 107 227 / 0.22), transparent 70%), radial-gradient(90% 55% at 0% 110%, rgb(0 51 143 / 0.35), transparent 70%); } }
 
   .band-body { @apply relative z-10 flex flex-col items-center; }
   .band-name { @apply font-semibold tracking-[-0.022em] [font-stretch:112%]; font-size: clamp(2.5rem, 1.7rem + 2.3vw, 3.75rem); line-height: 1; }
@@ -602,17 +605,17 @@
 /* The login drawing stops at 1030 of its 1000 units, and .roads-more goes on from there, over the ends of its roads */
 .roads-more { clip-path: inset(-6% -145% -6% 102.85%); }
 .roads, .roads-live { --roads-line: var(--line); --roads-accent: var(--accent); --roads-glow: rgb(2 107 227 / 0.45); font-family: var(--font-mono); }
-[data-color-mode="dark"] :is(.roads, .roads-live) { --roads-glow: #026BE3; }
-[data-color-mode="dark"] .roads .river { fill-opacity: 0.16; }
-[data-color-mode="dark"] .roads .channel { fill-opacity: 0.04; }
-[data-color-mode="dark"] .roads .ripple { stroke-opacity: 0.3; }
-[data-color-mode="dark"] .roads .pond { fill-opacity: 0.2; }
-[data-color-mode="dark"] .roads .glow { stroke-opacity: 0.03; }
-[data-color-mode="dark"] .roads .wall { fill: color-mix(in srgb, var(--roads-line) 2%, var(--color-abyss)); }
-[data-color-mode="dark"] .roads .roof { fill: color-mix(in srgb, var(--roads-line) 5.5%, var(--color-abyss)); stroke-opacity: 0.11; }
-[data-color-mode="dark"] .roads .minor { stroke-opacity: 0.16; }
-[data-color-mode="dark"] .roads .road { stroke-opacity: 0.34; }
-[data-color-mode="dark"] .roads .express { stroke-opacity: 0.5; }
+:is(.roads, .roads-live) { @variant night { --roads-glow: #026BE3; } }
+.roads .river { @variant night { fill-opacity: 0.16; } }
+.roads .channel { @variant night { fill-opacity: 0.04; } }
+.roads .ripple { @variant night { stroke-opacity: 0.3; } }
+.roads .pond { @variant night { fill-opacity: 0.2; } }
+.roads .glow { @variant night { stroke-opacity: 0.03; } }
+.roads .wall { @variant night { fill: color-mix(in srgb, var(--roads-line) 2%, var(--color-abyss)); } }
+.roads .roof { @variant night { fill: color-mix(in srgb, var(--roads-line) 5.5%, var(--color-abyss)); stroke-opacity: 0.11; } }
+.roads .minor { @variant night { stroke-opacity: 0.16; } }
+.roads .road { @variant night { stroke-opacity: 0.34; } }
+.roads .express { @variant night { stroke-opacity: 0.5; } }
 .roads :where(.city path) { vector-effect: non-scaling-stroke; fill: none; stroke: var(--roads-line); stroke-linejoin: round; stroke-linecap: round; stroke-width: 0; }
 .roads .river { fill: #026BE3; fill-opacity: 0.1; }
 .roads .bank { stroke: #026BE3; stroke-opacity: 0.5; stroke-width: 0.8; }
@@ -653,8 +656,8 @@
 .roads .runway-line { stroke-opacity: 0.5; stroke-width: 1.2; } .roads .runway-mark { stroke-opacity: 0.5; stroke-width: 1.4; stroke-linecap: butt; }
 .roads .plane { fill: color-mix(in srgb, #026BE3 78%, var(--color-abyss)); stroke: var(--color-abyss); stroke-opacity: 0.9; stroke-width: 0.5; }
 .roads .cable.mill { stroke-opacity: 0.6; stroke-width: 1.3; } .roads .pylon.mill { stroke-opacity: 0.5; stroke-width: 1.2; }
-[data-color-mode="dark"] .roads .hill { stroke-opacity: 0.4; } [data-color-mode="dark"] .roads .hill-dim { stop-color: color-mix(in srgb, var(--roads-line) 9%, var(--color-abyss)); }
-[data-color-mode="dark"] .roads .plane { fill: #00CCFF; }
+.roads .hill { @variant night { stroke-opacity: 0.4; } } .roads .hill-dim { @variant night { stop-color: color-mix(in srgb, var(--roads-line) 9%, var(--color-abyss)); } }
+.roads .plane { @variant night { fill: #00CCFF; } }
 .roads .zebra { stroke-opacity: 0.28; stroke-width: 3; stroke-linecap: butt; stroke-dasharray: 1.2 1.3; }
 .roads .rail { stroke-opacity: 0.3; stroke-width: 0.8; }
 .roads .rail-ties { stroke-opacity: 0.22; stroke-width: 3; stroke-linecap: butt; stroke-dasharray: 0.8 3; }
@@ -674,7 +677,7 @@
 .roads-live .hull { fill: color-mix(in srgb, var(--roads-line) 16%, var(--color-abyss)); }
 .roads-live .deck-side { fill: color-mix(in srgb, var(--roads-line) 10%, var(--color-abyss)); }
 .roads-live .deck-top { fill: #FBFDFF; }
-[data-color-mode="dark"] .roads-live .deck-top { fill: color-mix(in srgb, var(--roads-line) 24%, var(--color-abyss)); }
+.roads-live .deck-top { @variant night { fill: color-mix(in srgb, var(--roads-line) 24%, var(--color-abyss)); } }
 .roads-live .ferry .hull { fill: #026BE3; }
 .roads-live .wake { fill: none; stroke: var(--roads-line); stroke-width: 0.8; vector-effect: non-scaling-stroke; stroke-linecap: round; }
 .roads-live .traffic { fill: var(--roads-line); }
@@ -682,8 +685,8 @@
 .roads-live .here { fill: var(--roads-accent); stroke: var(--color-abyss); opacity: 0; }
 .roads-live .here-ring { fill: none; stroke: var(--roads-accent); opacity: 0; }
 .roads-live .pin { fill: var(--roads-accent); stroke: var(--color-abyss); stroke-width: 2; paint-order: stroke; }
-.roads-live .pin-hole { fill: #FFFFFF; } [data-color-mode="dark"] .roads-live .pin-hole { fill: var(--color-abyss); }
-.roads-live .pin-up { fill: #026BE3; } [data-color-mode="dark"] .roads-live .pin-up { fill: #F7F7F7; }   /* the ARAH symbol in the pin, as on its login page */
+.roads-live .pin-hole { fill: #FFFFFF; } .roads-live .pin-hole { @variant night { fill: var(--color-abyss); } }
+.roads-live .pin-up { fill: #026BE3; } .roads-live .pin-up { @variant night { fill: #F7F7F7; } }   /* the ARAH symbol in the pin, as on its login page */
 .roads-live .pin-down { fill: #00CCFF; }
 .roads-live .eta { fill: var(--roads-accent); font-size: 9.5px; letter-spacing: 0.06em; opacity: 0;
   paint-order: stroke; stroke: var(--color-abyss); stroke-width: 3px; stroke-linejoin: round; }
@@ -724,8 +727,8 @@
 .sonar-field { position: absolute; inset: var(--header) 0 var(--foot); }
 .bathymetry .contour-minor { stroke: #026BE3; stroke-opacity: 0.26; }
 .bathymetry .contour-major { stroke: #00338F; stroke-opacity: 0.32; }
-[data-color-mode="dark"] .bathymetry .contour-minor { stroke-opacity: 0.32; }
-[data-color-mode="dark"] .bathymetry .contour-major { stroke: #00CCFF; stroke-opacity: 0.42; }
+.bathymetry .contour-minor { @variant night { stroke-opacity: 0.32; } }
+.bathymetry .contour-major { @variant night { stroke: #00CCFF; stroke-opacity: 0.42; } }
 @property --reveal { syntax: "<length>"; inherits: false; initial-value: 400vmax; }
 .scene-airov .bathymetry {
   mask-image: radial-gradient(circle at var(--sweep-x, 45%) var(--sweep-y, 35%), #000 calc(var(--reveal) - 160px), transparent var(--reveal));
@@ -754,15 +757,15 @@
 /* The dot is Sea Blue by day and Electric Cyan at night, with a glow to match */
 .sonar-dot-pulse, .sonar-dot-core { width: 0.75rem; height: 0.75rem; background: #026BE3; }
 .sonar-dot-core { box-shadow: 0 0 0 6px rgb(2 107 227 / 0.16), 0 0 28px 6px rgb(2 107 227 / 0.4); }
-[data-color-mode="dark"] :is(.sonar-dot-pulse, .sonar-dot-core) { background: #00CCFF; }
-[data-color-mode="dark"] .sonar-dot-core { box-shadow: 0 0 0 6px rgb(0 204 255 / 0.16), 0 0 28px 6px rgb(0 204 255 / 0.45); }
+:is(.sonar-dot-pulse, .sonar-dot-core) { @variant night { background: #00CCFF; } }
+.sonar-dot-core { @variant night { box-shadow: 0 0 0 6px rgb(0 204 255 / 0.16), 0 0 28px 6px rgb(0 204 255 / 0.45); } }
 /* The ship is a plain line, without a shadow in either mode (the login page has a soft glow around it at night) */
 .sonar-dot-vehicle {
   position: absolute; top: 0; left: 0; width: 1.625rem; height: 1.625rem; translate: calc(-50% + 1.75rem) -50%; overflow: visible;
   fill: none; stroke: #026BE3; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0;
 }
-[data-color-mode="dark"] .sonar-dot-vehicle { stroke: #00CCFF; }
+.sonar-dot-vehicle { @variant night { stroke: #00CCFF; } }
 .sonar-dot.is-pinging > .sonar-dot-vehicle { animation: vehicle-draw 1.5s ease-out both; }
 .is-pinging > .sonar-dot-ring  { animation-name: sonar-spread; animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1); }
 .is-pinging > .sonar-dot-pulse { animation-name: dot-ping; animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1); }
@@ -793,13 +796,13 @@
   --floor-snow: var(--line); --floor-snow-alpha: 0.22;
   --floor-form-alpha: 0.85;
 }
-[data-color-mode="dark"] .scene-seabedai {
+.scene-seabedai { @variant night {
   --floor-line-alpha: 0.24;
   --floor-glint-alpha: 1;
   --floor-wash: 0.08;
   --floor-snow-alpha: 0.32;
   --floor-form-alpha: 0.9;
-}
+} }
 .floor-lines, .floor-light { opacity: 0; transition: opacity 1.6s ease-out; }
 .is-ready > :is(.floor-lines, .floor-light) { opacity: 1; }
 
@@ -809,22 +812,57 @@
 .scene-sgr { --pan-x: 12; --pan-y: 8; }
 @media (min-width: 64rem) { .scene-sgr { --pan-x: 0; --pan-y: 6; } }
 .relief { --relief-line: var(--line); --relief-light: var(--accent); --relief-glow: none; }
-[data-color-mode="dark"] .relief { --relief-glow: drop-shadow(0 0 3px #026BE3); }
+.relief { @variant night { --relief-glow: drop-shadow(0 0 3px #026BE3); } }
 .relief .occlude { fill: var(--color-abyss); }
 .relief .profile {
   fill: none; stroke: var(--relief-line); stroke-opacity: calc(var(--o) * 0.8); stroke-width: 1; vector-effect: non-scaling-stroke;
   animation: relief-in 0.9s ease-out backwards; animation-delay: calc(0.1s + var(--k) * 16ms);   /* backwards, not both: a finished animation then costs nothing */
 }
-[data-color-mode="dark"] .relief .profile { stroke-opacity: var(--o); }
+.relief .profile { @variant night { stroke-opacity: var(--o); } }
 .relief .glint, .relief .glint-glow, .relief .glint-wake { fill: none; stroke-linecap: round; opacity: 0; }
 .relief .glint-grad stop { stop-color: var(--relief-light); }
 .relief .glint-dot { fill: var(--relief-light); opacity: 0; filter: drop-shadow(0 0 3px rgb(2 107 227 / 0.5)); }
-[data-color-mode="dark"] .relief .glint-dot { filter: drop-shadow(0 0 4px #026BE3); }
+.relief .glint-dot { @variant night { filter: drop-shadow(0 0 4px #026BE3); } }
 .relief .glint-build {
   fill: none; stroke: var(--relief-light); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; filter: var(--relief-glow);
 }
 @keyframes relief-in { from { opacity: 0; } }
+
+/* ── The four solutions: a login graphic in a card on the home page ──────────
+   A card (.tile) takes the ground, the light and the colours of its product's header (.band-arah and so on) and shows a part of the
+   same drawing, moved by the same script. Like the headers, it follows the mode of the page: light by day, dark at night.
+   build/soundings-data.py knows which part of each drawing shows (SHOWN): change it there when you move a drawing here. */
+@property --ground { syntax: "<color>"; inherits: true; initial-value: transparent; }   /* a colour, so it can fade from day to night */
+.tile { position: absolute; inset: 0; display: block; --ground: var(--color-abyss); background: var(--ground); --header: 0px; --foot: 0px; }
+@media (prefers-reduced-motion: no-preference) { .tile { transition: --ground 0.3s; } }
+/* --map is the width of the whole drawing, in percent of the card; --left and --top say which point of it is in the top left corner,
+   in percent of the drawing */
+.tile .scene > svg, .tile .scene-airov .bathymetry {
+  top: 0; bottom: auto; left: 0; width: var(--map); height: auto; transform: translate(calc(var(--left) * -1%), calc(var(--top) * -1%));
+}
+.tile .scene-arah { --map: 280%; --left: 14.5; --top: 23.5; }
+.tile .scene-airov { --map: 176%; --left: 17; --top: 5; }
+.tile .scene-sgr { --map: 218%; --left: 56; --top: 30; }
+.tile .scene-seabedai { inset: 0 auto auto 0; width: 200%; height: 200%; transform: scale(0.5); transform-origin: 0 0; --zoom: 0.5; }
+.tile.band-airov { --ping-x: 46%; --ping-y: 56%; --ping-down: 0.4; --light: 80% 60%; --floor: 90% 60% at 10% 110%; }
+.tile .sonar-dot { left: var(--x); top: var(--y); }
+.tile .depth-fade { display: none; }
+/* The product's logo stands in the bottom left corner, on a fade of the ground, so it reads on every drawing. The scene-*.js files keep
+   what moves clear of it (ASH.bands.words) */
+.tile::after { content: ""; position: absolute; inset: auto 0 0; height: 46%; background: linear-gradient(to top, var(--ground) 14%, transparent); }
+.tile-name { position: absolute; bottom: 1.25rem; left: 1.25rem; z-index: 1; display: block; }
+.tile-name img { width: auto; height: var(--h); }
+/* A card is small, so its fine lines are drawn a little stronger than in the header */
+.tile .bathymetry .contour-minor { stroke-opacity: 0.4; } .tile .bathymetry .contour-minor { @variant night { stroke-opacity: 0.55; } }
+.tile .bathymetry .contour-major { stroke-opacity: 0.48; } .tile .bathymetry .contour-major { @variant night { stroke-opacity: 0.7; } }
+.tile .roads .river { fill-opacity: 0.17; } .tile .roads .river { @variant night { fill-opacity: 0.16; } }
+.tile .roads :is(.road, .express) { stroke-opacity: 0.5; } .tile .roads .minor { stroke-opacity: 0.26; }
+.tile .roads :is(.wall, .roof) { stroke-opacity: 0.2; } .tile .roads .wall { fill: color-mix(in srgb, var(--roads-line) 13%, var(--color-abyss)); }
+.tile .roads .wall { @variant night { fill: color-mix(in srgb, var(--roads-line) 2%, var(--color-abyss)); stroke-opacity: 0.09; } }
+.tile .roads .roof { @variant night { stroke-opacity: 0.11; } } .tile .roads .minor { @variant night { stroke-opacity: 0.16; } }
+.tile .roads .road { @variant night { stroke-opacity: 0.34; } }
+.tile svg.roads { @variant night { filter: brightness(1.4); } }
 
 /* ── The site: header, menu and footer, on every page ─────────────────────── */
 @layer components {
@@ -1088,7 +1126,7 @@
   .hero-lead { @apply mt-6 max-w-[27rem] text-lg leading-[1.55] text-pretty; color: color-mix(in oklab, var(--color-ice) 80%, var(--color-abyss)); --halo: 0 0 4px var(--color-abyss); text-shadow: var(--halo), var(--halo), var(--halo), var(--halo), var(--halo), var(--halo); }   /* the halo keeps the grid's lines off the letters, as on a map */
   .hero-actions { @apply mt-8 flex flex-wrap gap-3; }
 
-  .block-shot { --foot: min(36.5vw, 30dvh); @apply relative z-0 -mx-5 aspect-[1/1.12] max-h-[92dvh] sm:-mx-10 lg:mx-0 lg:aspect-auto lg:h-[78dvh]; margin-bottom: calc(var(--foot) * -1); }
+  .block-shot { --foot: min(41.6vw, 30dvh); @apply relative z-0 -mx-5 aspect-[1/1.12] max-h-[92dvh] sm:-mx-10 lg:mx-0 lg:aspect-auto lg:h-[78dvh]; margin-bottom: calc(var(--foot) * -1); }
   @media (max-width: 63.98rem) {   /* phones and tablets: the words and the block stand in the centre. The block takes the full width, so it stays centred when its height is capped */
     .hero-words { text-align: center; }
     .hero-lead { margin-inline: auto; }
@@ -1128,8 +1166,8 @@
     background: radial-gradient(circle closest-side at 50% calc(100% - 6.5px), var(--pole) 0 3.5px, rgb(255 255 255 / 0.9) 4px 5.5px, transparent 6.5px) bottom / 13px 13px no-repeat,
       linear-gradient(var(--pole), var(--pole)) top / 1.5px calc(100% - 8px) no-repeat;
   }
-  .mark-arah { --mark: 2rem; --x: 41.4%; --y: 18.3%; } .mark-airov { --mark: 1.65rem; --x: 64.9%; --y: 27.5%; }
-  .mark-seabedai { --mark: 2.3rem; --x: 64.8%; --y: 53.7%; } .mark-sgr { --mark: 2.6rem; --x: 22.6%; --y: 50.1%; }
+  .mark-arah { --mark: 2rem; --x: 42.8%; --y: 17.3%; } .mark-airov { --mark: 1.65rem; --x: 64%; --y: 25.7%; }
+  .mark-seabedai { --mark: 2.3rem; --x: 59%; --y: 51.3%; } .mark-sgr { --mark: 2.6rem; --x: 17.2%; --y: 45.6%; }
   :is(.mark-seabedai, .mark-sgr) { --pole: #8DB9CA; }
   :root:not(.has-block) .block-shot { container-type: size; }
   :root:not(.has-block) .block-marks { inset: auto; top: 50%; left: 50%; translate: -50% -50%; width: min(100cqw, 125cqh); aspect-ratio: 5 / 4; }   /* the box of the still picture */
@@ -1160,7 +1198,7 @@
   /* Top right in the hero: the compass */
   .block-tools { @apply pointer-events-none absolute top-2 right-5 flex flex-col items-center gap-2.5 max-sm:left-5 max-sm:flex-row-reverse max-sm:items-start max-sm:justify-between sm:right-10 lg:top-6 lg:right-14 lg:gap-3.5 xl:right-20; }
   /* The dial of the compass turns with the block; its letters stay upright */
-  .compass { @apply pointer-events-none flex w-[1.8rem] flex-col items-center gap-1 sm:w-[2.32rem] lg:w-[2.8rem]; --north: 30deg; }
+  .compass { @apply pointer-events-none flex w-[1.8rem] flex-col items-center gap-1 sm:w-[2.32rem] lg:w-[2.8rem]; --north: 43deg; }
   .compass > svg { @apply block w-full; filter: drop-shadow(0 6px 14px rgb(10 38 70 / 0.14)); }
   .compass-face { fill: var(--color-hull); stroke: color-mix(in srgb, var(--color-ice) 12%, transparent); }
   .compass-dial { transform: rotate(var(--north)); transform-origin: 48px 48px; }
@@ -1188,8 +1226,8 @@
   .sheet { @apply relative px-5 py-20 sm:px-10 lg:px-14 lg:py-28 xl:px-20; }
   .sheet h3 { @apply text-xl leading-snug font-semibold; }
 
-  /* The four platforms, two by two: the picture, then the logo, what it is worth and its main features. The foot of the
-     block stands over the top right of this section, so the heading keeps to the left half and the cards start below it. */
+  /* The four solutions, one card each. The foot of the block stands over the top right of this section, so the heading keeps
+     to the left half and the cards start below it. */
   .sheet-platforms { @apply scroll-mt-0 bg-trench; padding-top: calc(min(15vw, 12.5dvh) + 5.5rem); }
   @media (min-width: 64rem) { .sheet-platforms { @apply pt-24; } }
   .platforms-head { @apply lg:w-[min(46%,42rem)]; }
@@ -1197,61 +1235,39 @@
   /* Two lines from sm up. Beside the block the title gets a little smaller where the left half is narrow, so it stays two */
   @media (min-width: 40rem) { .platforms-head { container-type: inline-size; } .platforms-head h2 { max-width: 24ch; font-size: min(clamp(2rem, 1.5rem + 1.7vw, 3rem), 7.2cqw); } }
   .platforms-head p { @apply mt-5 max-w-[32rem] text-lg text-pretty text-ice/80; }
-  .platforms { @apply mt-12 grid gap-x-10 gap-y-16 md:grid-cols-2 lg:mt-20 lg:gap-x-12 lg:gap-y-20 xl:gap-x-16; }
-  .platform { @apply flex flex-col; }
-  .platform > svg { @apply block h-auto w-full rounded-2xl bg-abyss light:bg-ground; }
-  .platform-words { @apply mt-7 grid flex-1 content-start gap-x-10 gap-y-6 xl:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]; }
-  .platform-logo { @apply w-auto; height: var(--h); margin-block: calc((2.25rem - var(--h)) / 2); }
-  .platform-words > div:first-child { @apply flex flex-col items-start; }
-  .platform-words h3 { @apply mt-4 text-2xl leading-[1.18] text-balance; }
-  .platform-words p { @apply mt-3 text-pretty text-ice/80; }
-  .platform-more { @apply flex flex-col xl:pt-13; }
-  .platform-more li { @apply relative border-t border-ice/12 py-2.5 pl-7 leading-snug text-pretty first:border-t-0 xl:first:pt-1; }
-  .platform-more li::before { content: ""; @apply absolute top-3.5 left-0 size-4 bg-sea xl:top-[calc(50%-0.5rem)]; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.6 4.8L19 7'/%3E%3C/svg%3E") center / contain no-repeat; }
-  [data-color-mode="dark"] .platform-more li::before { @apply bg-electric; }
+  /* The cards hang from one line, each a step deeper than the last, like soundings: on the road, in the water, on the seabed and
+     under it. --step is how much deeper, from 1024px wide, where the four stand side by side. Below that they stand two by two, or
+     one under the other, and every line has the same length. */
+  .soundings { --step: 0rem; @apply mt-12 grid gap-x-9 gap-y-14 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4 lg:border-t lg:border-ice/30; }
+  @media (min-width: 64rem) { .soundings { --step: clamp(1.25rem, (100vw - 54rem) * 0.12, 4rem); } }
+  .sounding { @apply relative flex flex-col items-start border-t border-ice/30 pt-3.5 lg:border-t-0; }
+  .sounding-depth { @apply font-medium text-ice/80; }
+  .sounding-line { @apply relative mt-3 ml-[3px] block w-px bg-signature; height: calc(1.75rem + var(--i) * var(--step)); }
+  .sounding-line::after { content: ""; @apply absolute -bottom-1 -left-[3px] size-[7px] rounded-full bg-inherit; }
+  [data-color-mode="dark"] .sounding-line { @apply bg-electric; }
+  /* The card: the graphic and its copy. It has no ground of its own. With the pointer or the keyboard on it, soundings.js gives it the
+     other mode than the page's in data-color-mode, so all of it turns: dark on the light page, light on the dark page. */
+  .sounding-card { @apply relative mt-5 w-full rounded-[12px] text-ice transition-colors duration-300 motion-reduce:transition-none; }
+  .sounding-card[data-color-mode] { @apply bg-trench; }
+  .sounding-copy { @apply flex flex-col items-start px-5 pt-5 pb-3.5; }   /* 20px all round (the link has 6px of its own), in line with the logo in the graphic */
+  .sounding-view { @apply relative block aspect-[5/4] w-full overflow-clip rounded-[12px] sm:aspect-[302/360]; }
+  .sounding h3 { @apply text-[1.0625rem] leading-snug font-medium tracking-[-0.01em] text-balance [font-stretch:106%]; }
+  .sounding h3 + p { @apply mt-1.5 text-balance text-ice/80 transition-colors duration-300 motion-reduce:transition-none; }
+  .sounding .arrow-link { @apply static mt-3; }
+  .sounding .arrow-link::after { content: ""; @apply absolute inset-0; }   /* the whole card is the link */
+  /* Learn more shows with the pointer or the keyboard on the card. Its place is kept, so nothing moves. On phones and tablets,
+     and in a window as narrow as theirs, a card doesn't turn and Learn more always shows (HOVERS in soundings.js is the same) */
+  @media (hover: hover) and (min-width: 64rem) {
+    .sounding .arrow-link { opacity: 0; transition: color 0.3s, opacity 0.3s; }
+    .sounding-card:hover .arrow-link, .sounding .arrow-link:focus-visible { opacity: 1; }
+  }
   .arrow-link { @apply mt-4 inline-flex items-center gap-2 self-start rounded py-1.5 font-semibold text-signature outline-offset-4 transition-colors hover:text-sea focus-visible:outline-2 focus-visible:outline-electric; }
   .arrow-link > svg { @apply transition-transform motion-reduce:transition-none; }
   .arrow-link:hover > svg { @apply translate-x-1; }
-  [data-color-mode="dark"] .arrow-link { @apply text-electric hover:text-white; }
-
-  /* The street map in ARAH's picture. The other three use the classes of the drawings below (.step-*, .pic-*) */
-  .map-street { fill: none; stroke: #fff; stroke-linecap: round; } .map-minor { stroke-width: 3.5; stroke-opacity: 0.75; }
-  .map-river { fill: none; stroke: #9FD8F2; stroke-width: 30; } .map-park { fill: #C9E4D3; }
-  .map-slow { fill: none; stroke: #F59E0B; stroke-width: 6; stroke-linecap: round; }
-  .map-route-edge { fill: none; stroke: #fff; stroke-width: 9.5; stroke-linejoin: round; stroke-linecap: round; }
-  .map-route { fill: none; stroke: #026BE3; stroke-width: 5.5; stroke-linejoin: round; stroke-linecap: round; }
-  .map-here { fill: #fff; stroke: #026BE3; stroke-width: 4; }
-  .map-arrow { fill: #00338F; stroke: #fff; stroke-width: 2.4; stroke-linejoin: round; paint-order: stroke; }
-  .map-pin > path { fill: #026BE3; stroke: #fff; stroke-width: 2.4; paint-order: stroke; } .map-pin > circle { fill: #fff; }
-  .map-pin > .map-pin-0 { fill: #026BE3; stroke: none; } .map-pin > .map-pin-1 { fill: #00CCFF; stroke: none; }
-  :is(.map-chip, .pic-live) rect { fill: #fff; } :is(.map-chip, .pic-live) text { fill: #0A1A25; font-size: 14px; font-weight: 600; } .pic-live circle { fill: #DC2626; }
-  .pic-pipe { fill: none; stroke: #7A8CA3; stroke-width: 6; stroke-linecap: round; }
-  .step-scan { fill: none; stroke: var(--color-sea); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
-  .platform > svg { --line: var(--color-sea); --thing: #00338F; }
-  [data-color-mode="dark"] .platform > svg { --line: var(--color-electric); --thing: var(--color-ice); }
-  [data-color-mode="dark"] .map-street { stroke: #17396E; } [data-color-mode="dark"] .map-river { stroke: #0B4C80; } [data-color-mode="dark"] .map-park { fill: #0C3A45; }
-  [data-color-mode="dark"] :is(.map-route-edge, .map-arrow) { stroke: #020A1C; } [data-color-mode="dark"] :is(.map-route) { stroke: #00CCFF; } [data-color-mode="dark"] .map-arrow { fill: #EAF2F5; }
-  [data-color-mode="dark"] .map-here { fill: #020A1C; stroke: #00CCFF; }
-  [data-color-mode="dark"] :is(.map-chip, .pic-live) rect { fill: #0A2049; } [data-color-mode="dark"] :is(.map-chip, .pic-live) text { fill: #EAF2F5; }
+  .arrow-link { @variant night { @apply text-electric hover:text-white; } }
 
   /* The height of each product's logo in a card */
   .step-logo-arah { --h: 1.95rem; } .step-logo-airov { --h: 1.1rem; } .step-logo-seabedai { --h: 1.3rem; } .step-logo-sgr { --h: 2.2rem; }
-
-  .step-trace { fill: none; stroke: var(--color-ice); stroke-width: 1; stroke-opacity: 0.6; stroke-linejoin: round; }
-  .step-trace-read { stroke-opacity: 0.2; }
-  .step-pick { fill: none; stroke: var(--color-electric); stroke-width: 2.4; }
-  .step-dot { fill: var(--color-electric); }
-  .step-find { fill: color-mix(in srgb, var(--color-warn-mark) 16%, transparent); stroke: var(--color-warn-mark); stroke-width: 1.8; }
-  .step-ok circle { fill: var(--color-ok-mark); } .step-ok path { fill: none; stroke: var(--color-on-mark); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-  .step-text { fill: var(--color-ice); font-size: 14px; font-weight: 600; paint-order: stroke; stroke: #E6F1F8; stroke-width: 4px; stroke-linejoin: round; }
-  [data-color-mode="dark"] .step-text { stroke: var(--color-abyss); }
-  .step-text.step-on { fill: #2A1A10; stroke: none; }
-  .step-water { fill: #9FD8F2; } [data-color-mode="dark"] .step-water { fill: #0B4C80; }
-  .step-sand { fill: #DDBC8E; } .step-clay { fill: #A87B52; } .step-rock { fill: #5E4029; } .step-gas { fill: #FFB627; }
-  .step-risk { fill: none; stroke-width: 6; } .step-risk-high { stroke: #DC2626; } .step-risk-mid { stroke: #F59E0B; } .step-risk-low { stroke: #16A34A; }
-  .step-line { fill: none; stroke: #00338F; stroke-width: 1.6; } [data-color-mode="dark"] .step-line { stroke: var(--color-ice); }
-  .step-anchor { fill: #00338F; } [data-color-mode="dark"] .step-anchor { fill: var(--color-ice); }
-  .step-rig { fill: #026BE3; } [data-color-mode="dark"] .step-rig { fill: #00CCFF; }
 }
 
 /* ── The rest of a product page ───────────────────────────────────────────── */
@@ -1270,15 +1286,6 @@
      The icon is Sea Blue by day and at night, the same as the buttons */
   .feature-icon { @apply absolute top-6 left-0 size-12 rounded-xl bg-trench p-[0.73rem] text-sea light:bg-abyss; }
   .features dd { @apply mt-1 text-pretty text-ice/80; }
-
-  /* The ROV, the vessel, the satellite and HQ in AIROV's picture on the home page */
-  .pic-path path { fill: none; stroke: var(--line); stroke-width: 2; stroke-opacity: 0.35; }
-  .pic-move path { fill: none; stroke: var(--line); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0.1 34; animation: pic-move 1.6s linear infinite; }
-  @keyframes pic-move { to { stroke-dashoffset: -34.1; } }
-  :is(.pic-rov, .pic-ship, .pic-sat, .pic-hq) :is(path, rect, circle) { fill: var(--thing); stroke: var(--thing); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-  .pic-rov path, .pic-sat path, .pic-ship .pic-thin, .pic-hq .pic-thin { fill: none; }
-  .pic-hq .pic-win { fill: none; stroke: var(--color-trench); }
-  .pic-beam { fill: #FFB627; fill-opacity: 0.35; }
 }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -1288,7 +1295,7 @@ html { scroll-behavior: smooth; }
 
 /* Reduced motion: every graphic holds still, as on the login pages */
 @media (prefers-reduced-motion: reduce) {
-  .pic-move path, .roads .city, .scene-airov .bathymetry, .sonar-sweep > span, .relief .profile { animation: none; }
+  .roads .city, .scene-airov .bathymetry, .sonar-sweep > span, .relief .profile { animation: none; }
   .sonar-sweep, .relief :is(.glint, .glint-glow, .glint-wake, .glint-dot, .glint-build) { display: none; }
   .sonar-dot > .sonar-dot-core { opacity: 1; }
   .sonar-dot > .sonar-dot-vehicle { opacity: 1; stroke-dashoffset: 0; }

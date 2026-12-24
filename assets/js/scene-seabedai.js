@@ -9,6 +9,8 @@
    from there to the right edge of the page; shapes rise clear
    of the logo and the words (measureRoom); it follows ASH's colour mode (theme.js); it
    waits while the header is off screen (bands.js); its pace is PACE, the same as SPEED on the login page.
+   It also draws SeabedAI's card on the home page (.tile): there the floor fills the card, and it is laid out larger and
+   shown smaller (--zoom in src/styles.css), so a whole shape fits.
    When the login page changes, build/sync-logins.py says so.
 
    Angular mapping
@@ -31,6 +33,7 @@
   if (!lines || !light) return;
   const panel = lines.parentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const card = panel.closest('.tile'), ZOOM = card ? parseFloat(getComputedStyle(panel).getPropertyValue('--zoom')) || 1 : 1;
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -78,12 +81,12 @@
   const ground = (x, z) => (1.6 * (noise(x * 0.09 + 3.1, z * 0.09) - 0.5) + 0.3 * Math.sin(x * 0.21 + z * 0.13)) * (1 - 0.6 * smooth(V * 0.7, V * 1.5, V / 2 + (f * x) / z));
   const screen = (x, z, y) => [V / 2 + (f * x) / z, hz + (f * (CAM - y)) / z];
 
-  const floorEdge = () => clamp(H * 0.24, 50, 100);   // how far down the last ripples lie
+  const floorEdge = () => (card ? H * 0.03 : clamp(H * 0.24, 50, 100));   // how far down the last ripples lie
   function layout() {
     W = panel.clientWidth; H = panel.clientHeight;
     // From 1024px the view is as wide as --view in src/styles.css; the rest is more floor
-    V = innerWidth < 1024 ? W : W - 15.5 * parseFloat(getComputedStyle(panel.closest('.band').querySelector('.band-about')).fontSize) - (innerWidth < 1280 ? 40 : 64);
-    dpr = Math.min(2, devicePixelRatio || 1);
+    V = card || innerWidth < 1024 ? W : W - 15.5 * parseFloat(getComputedStyle(panel.closest('.band').querySelector('.band-about')).fontSize) - (innerWidth < 1280 ? 40 : 64);
+    dpr = Math.max(1, Math.min(2, devicePixelRatio || 1) * ZOOM);
     f = Math.max(H * 0.9, V * 0.55);           // the header can be wide and low, so the view follows its width
     zFar = Math.sqrt((f * CAM * LAM) / 3);     // past here two ripples are under 3px apart: deep water takes over
     hz = floorEdge() - (f * CAM) / zFar;       // the horizon itself lies above the last ripple, out of sight
@@ -218,7 +221,8 @@
      over, and it all settles back flat while another rises somewhere else. Five shapes take turns: a knoll, a ridge
      (a buried pipeline), a pair of mounds, a hull and a pockmark. Nothing is laid on top of the floor: no labels, no
      boxes, no markers. The places come from a fixed seed and repeat, clear of the logo and the words. */
-  const EVERY = 3.4, RISE = 3, HOLD = 1.8, SINK = 3.4, LIFE = RISE + HOLD + SINK;   // seconds
+  const RISE = 3, HOLD = card ? 3.2 : 1.8, SINK = 3.4, LIFE = RISE + HOLD + SINK;    // seconds
+  const EVERY = card ? LIFE : 3.4, BIG = card ? 1.3 : 1;                             // in a card one shape at a time, and larger
   const PLACES = 20;                                       // then round again
   const ease = (v) => { const t = clamp(v); return t * t * t * (t * (6 * t - 15) + 10); };
   const bell = (v, w) => Math.exp(-((v / w) ** 2));
@@ -238,7 +242,7 @@
   const up = new Set();                                    // the places where the ripples are lifted now
   function measureRoom() {
     const p = panel.getBoundingClientRect(), w = ASH.bands.words(panel);
-    words = [w.left - p.left - 16, w.top - p.top - 12, w.right - p.left + 16, w.bottom - p.top + 12];
+    words = [w.left - p.left - 16, w.top - p.top - 12, w.right - p.left + 16, w.bottom - p.top + 12].map((v) => v / ZOOM);
     foot = H * 0.86;
     up.forEach((q) => { lift(lines, q, 0); lift(mask, q, 0); });
     up.clear(); places = null;
@@ -258,15 +262,15 @@
   }
   const meet = (a, b, m = 0) => a[2] + m > b[0] && a[0] - m < b[2] && a[3] + m > b[1] && a[1] - m < b[3];
   function makePlaces() {
-    const r = rng(2611), back = Math.ceil(LIFE / EVERY);     // how many others can be up at the same time
+    const r = rng(2611), back = card ? 0 : Math.ceil(LIFE / EVERY);     // how many others can be up at the same time
     places = [];
     for (let k = 0; k < PLACES; k++) {
       const shape = SHAPES[k % SHAPES.length];
       let hit = null;
       for (let tries = 0; tries < 600 && !hit; tries++) {
-        const fr = 0.15 + 0.47 * r(), z = 1 / (1 / zFar + ((H - hz) / (f * CAM) - 1 / zFar) * fr);   // even steps down the screen
+        const fr = card ? 0.3 + 0.36 * r() : 0.15 + 0.47 * r(), z = 1 / (1 / zFar + ((H - hz) / (f * CAM) - 1 / zFar) * fr);   // even steps down the screen
         const x = ((W * (0.06 + 0.88 * r()) - V / 2) * z) / f;
-        const R = Math.min(1.5, (0.23 * Math.min(V * 1.4, H * 2) * z) / f) * (0.85 + 0.25 * r()) * (tries < 200 ? 1 : tries < 400 ? 0.6 : 0.4);   // smaller where there's little room
+        const R = BIG * Math.min(1.5, (0.23 * Math.min(V * 1.4, H * 2) * z) / f) * (0.85 + 0.25 * r()) * (tries < 200 ? 1 : tries < 400 ? 0.6 : 0.4);   // smaller where there's little room
         const p = { shape, x, z, Rx: R, Rz: Math.min(R * 0.8, z * 0.3), A: shape.h * R, a: 0.4 + 0.6 * fadeAt(z) };
         const [cx, cy] = screen(x, z, ground(x, z)), half = (0.6 * f * R) / z;   // a quick look first, then the real outline
         if (cx - half < 0 || cx + half > W || cy > foot) continue;
@@ -409,6 +413,7 @@
 
   // Colour mode: recolour the floor where it is
   window.ASH?.colorMode?.subscribe(() => requestAnimationFrame(build));
+  if (card) panel.addEventListener('modechange', build);    // a card on the home page turns to the other mode under the pointer (soundings.js)
 
   // A new size: lay the floor out again (after the window settles)
   let size = [panel.clientWidth, panel.clientHeight], timer = 0;
