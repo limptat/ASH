@@ -37,7 +37,7 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 
 **The way to ASH** is in the footer, with ARAH: a route along the lines of the survey grid, from the MEX expressway to CoPlace 8, and *Get directions*, which opens ARAH. It is the same drawing at every width, in four shapes: from 1224px wide it stands right of the sitemap, all in one row (from 1680px its first stretch is longer); below that the address and the sitemap stand in one column with the route beside them; on phones it is under the sitemap. The names of the roads are small captions, so they stay under the headings and the sitemap; only *CoPlace 8* is strong. When the footer comes into view the route is drawn and an arrow drives it. With Reduce Motion on, it stands still. The stops are a guide, not a live route: check them if the office moves or the roads change. The measures are in `src/styles.css` (*The way to ASH, with ARAH*); the drawing is in `index.html`, so run `build/sync-shared.py` after a change.
 
-**Light and dark.** Every page has the switch. The website opens in light every time. What you choose stays while you look around: on every page, after a reload and with Back, until you change it again. It lasts for that visit: open the website again, or in another tab, and it is light. The Design Docs link here in the mode they are in. The four platforms keep a mode of their own: their login pages always open in dark, whatever mode the website is in. `assets/js/theme.js` is the same script in all five projects (only the name, the default and two colours differ), except that the website's has `VISIT`: with `true` every visit opens in light, with `false` the last choice is kept for good, as in the Design Docs. It keeps the choice in `sessionStorage` (`ash.colorMode`), and every link also takes it along (`sgr.html#dark`), because on claude.ai each project has an address of its own, and browsers don't share storage between addresses.
+**Light and dark.** Every page has the switch. The website opens in light every time. What you choose stays while you look around: on every page, after a reload and with Back, until you change it again. It lasts for that visit: open the website again, or in another tab, and it is light. The Design Docs link here in the mode they are in. The four platforms keep a mode of their own, whatever mode the website is in: ARAH's login page opens in light, the other three in dark. `assets/js/theme.js` is the same script in all five projects (only the name, the default and two colours differ), except that the website's has `VISIT`: with `true` every visit opens in light, with `false` the last choice is kept for good, as in the Design Docs. It keeps the choice in `sessionStorage` (`ash.colorMode`), and every link also takes it along (`sgr.html#dark`), because on claude.ai each project has an address of its own, and browsers don't share storage between addresses.
 
 **Things to try**
 - Over the block the mouse becomes a move icon, four arrows. Drag the block to turn and tilt it: the hand closes while you hold it. The compass turns with it. Let go, and it turns back to the view it loads with.
@@ -58,23 +58,23 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 | Learn more | hero | the four solutions, further down the page |
 | Learn more | each solution on the home page | that product's page. Screen readers hear the product's name too (*Learn more about ARAH*) |
 | A symbol, or anywhere on its depth | the block in the hero | that product's page |
-| Explore ARAH, Explore AIROV, Explore SeabedAI, Explore Smart GeoRisk | each product page | that product's own login page, in a new tab. It always opens in dark |
+| Explore ARAH, Explore AIROV, Explore SeabedAI, Explore Smart GeoRisk | each product page | that product's own login page, in a new tab. It opens in its own mode: ARAH in light, the other three in dark |
 | About | header, small-screen menu, footer | the About page |
 | Back to home | About page | the home page |
 | Get directions | footer | ARAH's login page, in a new tab, until ARAH has a page that can open a route to ASH |
 
 ## Where the sign-in links go
 
-Each link to a login page (*Explore ARAH* and the others on the product pages, *Get directions* in the footer) has two addresses. `assets/js/app.js` picks one. The link opens in a new tab (`target="_blank"`), and `data-own-mode` on it keeps the website's light or dark mode from going along: the login page always opens in dark (`#dark` on the address). Online, every link goes to the products' git pages (GitHub Pages, from the `limptat` repositories), never to a Claude artifact.
+Each link to a login page (*Explore ARAH* and the others on the product pages, *Get directions* in the footer) has two addresses. `assets/js/app.js` picks one. The link opens in a new tab (`target="_blank"`), and `data-own-mode` on it keeps the website's light or dark mode from going along: each login page opens in its own mode (`data-own-mode` on its `<html>`), so when a platform changes that, nothing here needs to change. Online, every link goes to the products' git pages (GitHub Pages, from the `limptat` repositories), never to a Claude artifact.
 
 | Product | Opened from this folder (`data-local`) | Online (`href`) |
 | --- | --- | --- |
-| ARAH | `../../arah/platform/login.html` | https://limptat.github.io/Arah/login.html#dark |
-| AIROV | `../../airov/platform/login.html` | https://limptat.github.io/AIROV/login.html#dark |
-| SeabedAI | `../../seabedAI/platform/login.html` | https://limptat.github.io/SeabedAI/login.html#dark |
-| Smart GeoRisk | `../../SmartGeoRisk/platform/login.html` | https://limptat.github.io/SmartGeoRisk/login.html#dark |
+| ARAH | `../../arah/platform/login.html` | https://limptat.github.io/Arah/login.html |
+| AIROV | `../../airov/platform/login.html` | https://limptat.github.io/AIROV/login.html |
+| SeabedAI | `../../seabedAI/platform/login.html` | https://limptat.github.io/SeabedAI/login.html |
+| Smart GeoRisk | `../../SmartGeoRisk/platform/login.html` | https://limptat.github.io/SmartGeoRisk/login.html |
 
-Online, `app.js` takes `.html` off these addresses (`/Arah/login#dark`).
+Online, `app.js` takes `.html` off these addresses (`/Arah/login`).
 
 The local links need the five folders side by side, as they are on the Desktop. If you rename or move one, change its `data-local`. For production, replace each `href` with the product's real address.
 
@@ -83,7 +83,7 @@ The local links need the five folders side by side, as they are on the Desktop. 
 - *Fewer people travel offshore* (AIROV, home page) is the usual gain of remote operating centres in the industry, not a figure measured for AIROV.
 - ARAH is not in the deck: its words come from its login page, where they are still placeholders.
 - The deck gives AIROV's status as "verified scope being established". Check `airov.html` once the scope is agreed.
-- The product platforms start in dark, also when you come from the website in light mode.
+- AIROV, SeabedAI and Smart GeoRisk start in dark, and ARAH in light, whatever mode the website is in.
 
 ## Folder structure
 

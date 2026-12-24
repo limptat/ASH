@@ -220,10 +220,10 @@
 
   /* Status pills */
   .pill { @apply inline-flex h-7 items-center gap-2 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap; }
-  .pill-live { @apply border-ok/30 bg-ok/10 text-ok; }
+  .pill-live { @apply border-ok/30 bg-ok/10 text-ok light:text-[color-mix(in_oklab,var(--color-ok)_88%,var(--color-ice))]; }
   .pill-idle { @apply border-ice/12 bg-ice/[0.04] text-ice/70 light:text-ice/80; }
-  .pill-warn { @apply border-warn/30 bg-warn/10 text-warn; }
-  .pill-alert { @apply border-alert/30 bg-alert/10 text-alert; }
+  .pill-warn { @apply border-warn/30 bg-warn/10 text-warn light:text-[color-mix(in_oklab,var(--color-warn)_88%,var(--color-ice))]; }
+  .pill-alert { @apply border-alert/30 bg-alert/10 text-alert light:text-[color-mix(in_oklab,var(--color-alert)_88%,var(--color-ice))]; }
 
 
   /* Live dot with beacon ring */
@@ -289,7 +289,7 @@
   .switch[aria-checked="true"]::after { @apply left-[16px] bg-white; }
 
   /* Small uppercase label over a group of rows in a panel or menu. */
-  .group-label { @apply text-[11px] font-semibold text-ice/45 uppercase; }
+  .group-label { @apply text-[11px] font-semibold text-ice/56 light:text-ice/66 uppercase; }
 
   /* Progress bar. The fill width is set inline (style="width: 62%"); data-tone="done" (ok), "warn" or "alert" recolour it. */
   .progress { @apply relative h-1.5 w-full overflow-hidden rounded-full bg-ice/10 light:bg-ice/12; }
@@ -376,7 +376,7 @@
   /* Page heading: eyebrow, title, one sentence on what the page is for, actions on the right */
   .page-eyebrow { @apply text-[13px] font-medium text-ice/55 light:text-ice/65; }
   .page-title { @apply text-[1.75rem] leading-tight font-semibold tracking-[-0.01em] [font-stretch:112%]; }
-  .page-lede { @apply mt-2 max-w-3xl text-[15px] leading-relaxed text-pretty text-ice/60; }
+  .page-lede { @apply mt-2 max-w-3xl text-[15px] leading-relaxed text-pretty text-ice/60 light:text-ice/72; }
 
   /* State marks for checks and tasks: the same four everywhere. Colour is never the only cue: each has its own shape. */
   .state-mark { @apply inline-grid size-4 shrink-0 place-items-center rounded-full; }
@@ -398,7 +398,7 @@
 
   /* Panel header with a title and optional actions */
   .panel-head { @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-ice/[0.07] px-5 py-4 light:border-ice/10; }
-  .panel-sub { @apply mt-0.5 text-sm text-ice/55; }
+  .panel-sub { @apply mt-0.5 text-sm text-ice/55 light:text-ice/69; }
 
   /* Tables */
   .tbl { @apply w-full border-collapse text-left text-sm; }
@@ -455,16 +455,16 @@
   .stat > dt { @apply flex items-center justify-between gap-2 text-[13px] font-medium text-ice/60 light:text-ice/70; }
   .stat-icon { @apply shrink-0 text-ice/45; }
   .stat > .stat-value { @apply mt-2 font-sans text-[1.75rem] leading-none font-semibold tracking-[-0.01em] tabular-nums [font-stretch:112%]; }
-  .stat-of { @apply text-base font-medium tracking-normal text-ice/45; }
+  .stat-of { @apply text-base font-medium tracking-normal text-ice/56 light:text-ice/66; }
   .stat > .stat-bar { @apply mt-3; }
-  .stat > .stat-note { @apply mt-auto pt-2 text-xs text-ice/55; }
+  .stat > .stat-note { @apply mt-auto pt-2 text-xs text-ice/55 light:text-ice/69; }
   .stat[data-tone="alert"] .stat-num { @apply text-alert; }
   .stat[data-tone="warn"] .stat-num { @apply text-warn; }
 
   /* Note: one line of information that isn't an action, written "Note: …". Standard caption size and
      colour (text-xs, ice/55) like every other caption; only "Note:" is medium weight. Used for who does something when it
      isn't you, when something becomes available, and short hints. Not a callout: callouts are for what blocks the work. */
-  .note { @apply text-xs leading-relaxed text-ice/55; }
+  .note { @apply text-xs leading-relaxed text-ice/55 light:text-ice/69; }
   .note-label { @apply font-medium; }
 
   /* Inline link */
@@ -508,6 +508,11 @@
   :where([data-color-mode="light"]) [class~="text-ice/60"]:not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-ice) 72%, transparent); }
   :where([data-color-mode="light"]) [class~="text-ice/65"]:not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-ice) 75%, transparent); }
   :where([data-color-mode="light"]) [class~="text-ice/70"]:not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-ice) 78%, transparent); }
+
+  /* Light mode: status words a little deeper, so small ones keep 4.5:1 on tinted panels and selected rows as well as on white. */
+  :where([data-color-mode="light"]) [class~="text-ok"]:not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-ok) 88%, var(--color-ice)); }
+  :where([data-color-mode="light"]) [class~="text-warn"]:not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-warn) 88%, var(--color-ice)); }
+  :where([data-color-mode="light"]) [class~="text-alert"]:not(:where([data-color-mode="dark"] *)) { color: color-mix(in oklab, var(--color-alert) 88%, var(--color-ice)); }
 }
 
 /* Light mode: live dots are graphics, not text, so they take the brighter mark green rather than the text-safe --color-ok. */

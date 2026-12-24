@@ -17,8 +17,8 @@
 
    The four platforms keep a mode of their own, apart from the website's:
      <html data-own-mode>         a platform page: its choice is remembered for that platform only
-     <html data-own-mode="dark">  the login page: always opens in dark. A switch made there
-                                  holds in that tab, and goes along when you sign in
+     <html data-own-mode="dark">  the login page: always opens in this mode (ARAH's in light). A switch
+                                  made there holds in that tab, and goes along when you sign in
      <a data-own-mode …>          a link to such a page: it does not take the mode along
 
    Markup for the switch (any number per page):

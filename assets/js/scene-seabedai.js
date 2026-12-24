@@ -388,7 +388,7 @@
 
   /* Run */
   const PACE = 1.3;                                        // the light, the shapes and the snow: the same as SPEED in the login page's login.js. 1 is the original pace
-  let raf = 0, t0 = performance.now(), prev = t0;
+  let t0 = performance.now(), prev = t0;
   function build() {
     readColours();
     layout();
@@ -403,11 +403,11 @@
   function draw(t) { const now = active(t); moveFloor(now); drawLight(t); drawForms(now); drawSnow(t); }
   function frame(now) {
     if (ASH.bands.away(panel)) t0 += now - prev; else draw((PACE * (now - t0)) / 1000);   // off screen its clock stops
-    prev = now; raf = requestAnimationFrame(frame);
+    prev = now; requestAnimationFrame(frame);
   }
 
   build();
-  if (!still) raf = requestAnimationFrame(frame);
+  if (!still) requestAnimationFrame(frame);
   document.fonts?.ready.then(() => { measureRoom(); if (still) draw(stillTime()); });   // the words may move once the fonts load
   panel.classList.add('is-ready');
 

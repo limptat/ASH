@@ -33,7 +33,7 @@
   const stage = document.querySelector('.block-stage'), shot = document.querySelector('.block-shot'), marksBox = document.querySelector('.block-marks'), tools = document.querySelector('.block-tools'), compass = document.querySelector('.compass');
   const plan = window.ASH?.blockData;
   if (!stage || !shot || !marksBox || !plan) return;
-  const root = document.documentElement, hero = stage.closest('.hero'), lead = hero.querySelector('.hero-lead');
+  const root = document.documentElement, hero = stage.closest('.hero');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wide = matchMedia('(min-width: 64rem)');
 

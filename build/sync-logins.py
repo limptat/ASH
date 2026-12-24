@@ -28,12 +28,12 @@ args = [a for a in sys.argv[1:] if not a.startswith("--")]
 ROOT = Path(args[0]).expanduser() if args else SITE.parent.parent
 RECORD = SITE / "build" / "logins.json"
 
-# key: (folder, where the animation code starts and ends in login.js, where the graphic's styles start in styles.css)
+# key: (folder, where the animation code starts and ends in login.js, where the graphic's styles start and end in styles.css)
 PRODUCTS = {
-    "arah": ("arah", "(function city()", "const LABELS", "/* ── Login: the city"),
-    "airov": ("airov", "/* ── Sonar contacts", None, "/* Login: the depth gradient"),
-    "seabedai": ("seabedAI", "(function floor()", "/* ── Views", "/* ── Login: the seabed floor"),
-    "sgr": ("SmartGeoRisk", "(function glints()", "const LABELS", "/* ── Login: the seabed relief"),
+    "arah": ("arah", "(function city()", "const LABELS", "/* ── Login: the city", "/* Touch screens"),
+    "airov": ("airov", "/* ── Sonar contacts", None, "/* Login: the depth gradient", "/* Touch screens"),
+    "seabedai": ("seabedAI", "(function floor()", "/* ── The way in", "/* ── Login: the seabed floor", "/* ── Dashboard"),
+    "sgr": ("SmartGeoRisk", "(function glints()", "const LABELS", "/* ── Login: the seabed relief", "/* Touch screens"),
 }
 
 
@@ -74,7 +74,7 @@ def part(text, start, end, what):
 
 known = json.loads(RECORD.read_text()) if RECORD.exists() else {}
 now, notes = {}, []
-for key, (folder, start, end, styles) in PRODUCTS.items():
+for key, (folder, start, end, styles, styles_end) in PRODUCTS.items():
     base = ROOT / folder / "platform"
     page, code, css = ((base / f).read_text() for f in ("login.html", "assets/js/login.js", "src/styles.css"))
     if key != "seabedai":
@@ -87,7 +87,7 @@ for key, (folder, start, end, styles) in PRODUCTS.items():
         file.write_text(fresh)
     now[key] = {
         "code": hashlib.sha256(part(code, start, end, f"{folder}'s animation").encode()).hexdigest()[:16],
-        "styles": hashlib.sha256(part(css, styles, None, f"{folder}'s styles").encode()).hexdigest()[:16],
+        "styles": hashlib.sha256(part(css, styles, styles_end, f"{folder}'s styles").encode()).hexdigest()[:16],
     }
     for what, where in (("code", "assets/js/login.js"), ("styles", "src/styles.css")):
         if key in known and known[key][what] != now[key][what]:
