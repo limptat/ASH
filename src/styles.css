@@ -887,7 +887,7 @@
   }
   :root { --header: 4.25rem; }
   @media (min-width: 64rem) { :root { --header: 5.25rem; } }
-  .site-logo { @apply mr-auto ml-4 shrink-0 md:justify-self-start md:mr-3 md:ml-4.5 lg:mr-5 lg:ml-[1.375rem] rounded py-3 outline-offset-2 focus-visible:outline-2 focus-visible:outline-electric; }
+  .site-logo { @apply mr-auto ml-4 min-w-0 md:shrink-0 md:justify-self-start md:mr-3 md:ml-4.5 lg:mr-5 lg:ml-[1.375rem] rounded py-3 outline-offset-2 focus-visible:outline-2 focus-visible:outline-electric; }
   .site-logo img { @apply h-[1.2rem] w-auto sm:h-[1.4rem] lg:h-[1.7rem]; }
   .site-nav { @apply hidden items-center gap-0.5 md:flex; }
   .site-nav .nav-link { @apply h-9 rounded-full lg:h-10 px-3 outline-offset-0 lg:px-3.5 after:hidden; }
@@ -1126,8 +1126,8 @@
   .site-footer :is(.foot-map, .way-stops, .foot-legal, address) { --halo: 0 0 3px var(--color-abyss); text-shadow: var(--halo), var(--halo); }   /* keeps the lines off the letters */
   /* Every title on the website has this one size: 48px on a desktop, 32px on a phone. Change it here and it changes on every page.
      Only the headline of the home page is larger: 72px on a desktop, 40px on a phone */
-  .hero h1, .sheet h2, .soon h1 { @apply font-semibold tracking-[-0.022em] text-balance [font-stretch:112%]; font-size: clamp(2rem, 1.5rem + 1.7vw, 3rem); line-height: 1.06; }
-  .hero h1 { font-size: clamp(2.5rem, 1.55rem + 3.1vw, 4.5rem); line-height: 1; }
+  .hero h1, .sheet h2, .soon h1 { @apply font-semibold tracking-[-0.022em] text-balance [font-stretch:112%]; font-size: min(12.5vw, clamp(2rem, 1.5rem + 1.7vw, 3rem)); line-height: 1.06; }   /* the vw: with large text set in the browser, the longest word still fits a small phone */
+  .hero h1 { font-size: min(13vw, clamp(2.5rem, 1.55rem + 3.1vw, 4.5rem)); line-height: 1; }
   .hero-lead { @apply mt-6 max-w-[27rem] text-lg leading-[1.55] text-pretty; color: color-mix(in oklab, var(--color-ice) 80%, var(--color-abyss)); --halo: 0 0 4px var(--color-abyss); text-shadow: var(--halo), var(--halo), var(--halo), var(--halo), var(--halo), var(--halo); }   /* the halo keeps the grid's lines off the letters, as on a map */
   .hero-actions { @apply mt-8 flex flex-wrap gap-3; }
 
@@ -1313,3 +1313,12 @@ html { scroll-behavior: smooth; }
   .link, .toggle, .switch, .tap { position: relative; }
   .link::before, .toggle::before, .switch::before, .tap::before { content: ""; position: absolute; inset: -0.5rem -0.375rem; }
 }
+
+/* High contrast (Windows): the person's own colours replace these, on a black or a white ground, whichever mode the page is in.
+   Each logo then takes the version made for that ground, buttons get an edge, and the mode you are in the highlight colour. */
+@media (forced-colors: active) {
+  .btn { border: 1px solid currentColor; }
+  .mode-switch > [aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+@media (forced-colors: active) and (prefers-color-scheme: light) { img[src$="-reversed.svg"] { display: none; } img:has(+ img[src$="-reversed.svg"]), img[src$="-reversed.svg"] + img { display: block; } }
+@media (forced-colors: active) and (prefers-color-scheme: dark) { img[src$="-reversed.svg"] { display: block; } img:has(+ img[src$="-reversed.svg"]), img[src$="-reversed.svg"] + img { display: none; } }
