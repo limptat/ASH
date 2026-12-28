@@ -449,7 +449,7 @@ def arah():
         ("pylon mill", "".join(path(p) for p in mills)),
     ]
     svg = '<svg class="roads roads-more" viewBox="0 0 1000 1000">\n' \
-        + f'          <defs><mask id="roads-fog-more" maskUnits="userSpaceOnUse" x="{EDGE - 30}" y="-40" width="{FAR - EDGE + 60}" height="{LOW + 60}"><rect x="{EDGE - 30}" y="-40" width="{FAR - EDGE + 60}" height="{LOW + 60}" fill="url(#roads-fade)"/></mask><linearGradient id="hill-shade"><stop class="hill-lit" offset="0.1"/><stop class="hill-dim" offset="0.95"/></linearGradient></defs>\n' \
+        + f'          <defs><mask id="roads-fog-more" maskUnits="userSpaceOnUse" x="{EDGE - 1.5}" y="-40" width="{FAR - EDGE + 31.5}" height="{LOW + 60}"><rect x="{EDGE - 1.5}" y="-40" width="{FAR - EDGE + 31.5}" height="{LOW + 60}" fill="url(#roads-fade)"/></mask><linearGradient id="hill-shade"><stop class="hill-lit" offset="0.1"/><stop class="hill-dim" offset="0.95"/></linearGradient></defs>\n' \
         + '          <g class="city" mask="url(#roads-fog-more)">\n' \
         + "\n".join(q if isinstance(q, str) else f'          <path class="{q[0]}" d="{q[1]}"/>' for q in layers) + "\n        </g></svg>"
     # What drives and sails there: the login's lines that are cut off get a new end, and the new roads get lights

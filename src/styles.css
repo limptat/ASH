@@ -614,8 +614,8 @@
   .scene-arah { --view: var(--map); --least: 0rem; }
   .scene-arah > svg { top: auto; bottom: 0; transform: translateY(calc((1 - var(--shown)) * 100%)); }
 }
-/* The login drawing stops at 1030 of its 1000 units, and .roads-more goes on from there, over the ends of its roads */
-.roads-more { clip-path: inset(-6% -145% -6% 102.85%); }
+/* The login drawing stops at 1030 of its 1000 units, and .roads-more goes on from there, over the ends of its roads. Its own mask
+   starts it at 1028.5: a clip-path that reaches outside the box would do the same, but Safari then leaves the drawing out */
 .roads, .roads-live { --roads-line: var(--line); --roads-accent: var(--accent); --roads-glow: rgb(2 107 227 / 0.45); font-family: var(--font-mono); }
 :is(.roads, .roads-live) { @variant night { --roads-glow: #026BE3; } }
 .roads .river { @variant night { fill-opacity: 0.16; } }
@@ -1320,6 +1320,9 @@ html { scroll-behavior: smooth; }
   input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea { font-size: 1rem; }
   .link, .toggle, .switch, .tap { position: relative; }
   .link::before, .toggle::before, .switch::before, .tap::before { content: ""; position: absolute; inset: -0.5rem -0.375rem; }
+  /* the header's buttons and the footer's logo and email keep their looks and take a 44px tap */
+  .mode-switch > button, .site-nav .nav-link, .foot-logo, .foot-home address a { position: relative; }
+  .mode-switch > button::before, .site-nav .nav-link:not([aria-current])::before, .foot-logo::before, .foot-home address a::before { content: ""; position: absolute; inset: -0.4375rem 0; }
 }
 
 /* High contrast (Windows): the person's own colours replace these, on a black or a white ground, whichever mode the page is in.
