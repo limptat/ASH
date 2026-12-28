@@ -2,7 +2,7 @@
 
 This is a clickable prototype of the **ASH website**: a home page, a page for each of the four products, reached from the Solutions menu, and an About page that is still under construction. It is built with HTML and Tailwind CSS v4, the same way as ARAH, SeabedAI, Smart GeoRisk and AIROV, and is set up so the pages can be moved to Angular later.
 
-ASH, the Advanced Surveillance Hub, is the parent brand. This is a website, not a platform of its own, so it lives in `website/` rather than `platform/`: it has no login form and no workspace. You choose a product, and you sign in there.
+ASH, the Agentic Surveillance Hub, is the parent brand. This is a website, not a platform of its own, so it lives in `website/` rather than `platform/`: it has no login form and no workspace. You choose a product, and you sign in there.
 
 ## Open it
 
