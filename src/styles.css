@@ -984,7 +984,7 @@
        .way-wide     from 76.5rem up: right of the sitemap, all in one row. The spaces between the columns grow with the page
        .way-wider    from 105rem up: a longer first stretch
      The names of the roads are captions, smaller and lighter than the sitemap; only the door is strong. */
-  .site-footer { container-type: inline-size; --pad: 1.25rem; --pin: 9.75rem; --foot-cell: 5rem; }
+  .site-footer { --pad: 1.25rem; --pin: 9.75rem; --foot-cell: 5rem; }
   .foot-way { --way: var(--color-sea); --way-hole: #FFFFFF; --way-up: #026BE3; --drive: path("M-160 0V176A16 16 0 0 0-144 192H-96A16 16 0 0 1-80 208V336A16 16 0 0 0-64 352H0"); }
   [data-color-mode="dark"] .foot-way { --way: var(--color-electric); --way-hole: var(--color-abyss); --way-up: #F7F7F7; }
 
@@ -1044,8 +1044,9 @@
   @media (min-width: 64rem) { .site-footer { --pad: 3.5rem; --pin: 13rem; } }
   @media (min-width: 76.5rem) {
     /* --more: how much wider than 80rem the page is, up to 90rem. The spaces and the columns of the sitemap share it, so that at 90rem they
-       have their full size and the route never meets the words */
-    .foot-main { --more: clamp(0rem, 100cqw - 68.9375rem, 11.0625rem); grid-template-columns: auto auto 1fr; column-gap: calc(4rem + var(--more) * 0.3616); }
+       have their full size and the route never meets the words. Measured on the window, not on the footer with a container query: in
+       Safari that one keeps the whole page in the layout of the old width when the window gets wider, or an iPad is turned */
+    .foot-main { --more: clamp(0rem, 100vw - 2 * var(--pad) - 68.9375rem, 11.0625rem); grid-template-columns: auto auto 1fr; column-gap: calc(4rem + var(--more) * 0.3616); }
     .foot-map { grid-area: 1 / 2; grid-template-columns: calc(7.5rem + var(--more) * 0.2712) calc(8.625rem + var(--more) * 0.1695); column-gap: calc(2.5rem + var(--more) * 0.1356); }
     .foot-map a::after { margin-right: 0; }
     .foot-way { grid-area: 1 / 3; --drive: path("M-360 0V136A16 16 0 0 0-344 152H-136A16 16 0 0 1-120 168V256A16 16 0 0 0-104 272H0"); }

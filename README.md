@@ -248,6 +248,7 @@ Checked in the three browser engines, Chromium (Chrome, Edge, Samsung Internet),
 
 - **Touch screens** (`@media (pointer: coarse)`, at the end of `src/styles.css`): text fields are 16 px, so Safari doesn't zoom the page in when one is tapped, and small text links, switches and anything with the class `tap` take a finger-sized tap without looking any bigger.
 - Each page's `format-detection` meta tag stops phones turning numbers into phone links.
+- **No container query on the footer.** Its spaces are measured on the window (`100vw`). With `container-type` on it, Safari kept a product page in the layout of the old width when the window got wider or an iPad was turned on its side.
 
 ## Moving to Angular
 
