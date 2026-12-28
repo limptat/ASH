@@ -576,6 +576,13 @@
   .band-about > span { @apply block; }   /* always two rows, broken where the sentence pauses */
   .band .btn { @apply mt-7 px-8 lg:mt-9; }
 
+  /* ARAH only: the bridge of its city stands right behind the words, so the drawing fades a little there. The fade is the ground's
+     own colour, strongest in the middle and gone at the edges, and it hangs on the words, so it follows them at every size. */
+  .band-arah .band-body::before {
+    @apply pointer-events-none absolute -inset-x-24 -inset-y-10 -z-10; content: "";
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-abyss) 82%, transparent) 35%, color-mix(in srgb, var(--color-abyss) 55%, transparent) 65%, transparent);
+  }
+
   /* The box a login graphic lives in: the whole band. From lg up the login drawing keeps the size it has on the login page,
      about 70% of the band (--view), and more of the same drawing, made by build/extend-graphics.py, goes on to the right edge of the page. Below
      lg the login drawing is wider than the band by itself. --pan-x and --pan-y say which point of it sits in the top left
