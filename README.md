@@ -19,7 +19,7 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 | `airov.html` | **AIROV**, remote visibility for offshore ROV operations. |
 | `seabedai.html` | **SeabedAI**, seabed survey data interpreted by AI and validated by specialists. |
 | `sgr.html` | **Smart GeoRisk**, geospatial risk intelligence for offshore planning. |
-| `about.html` | **About**, under construction: a title, two sentences that say what ASH is, and a button back to the home page. |
+| `about.html` | **About**, under construction: a title, one line and a button back to the home page. |
 
 **Every page is ASH, and every product header is the product's.** The header, the menus, the type, the button and the footer are ASH's on every page. The band at the top of a product page is the brand panel of that product's login page, only wider: the same drawing, motion, ground, light and colours, by day and at night. Below it the page is ASH's again.
 
