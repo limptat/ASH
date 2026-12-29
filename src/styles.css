@@ -1243,10 +1243,9 @@
      to the left half and the cards start below it. */
   .sheet-platforms { @apply scroll-mt-0 bg-trench; padding-top: calc(min(15vw, 12.5dvh) + 5.5rem); }
   @media (min-width: 64rem) { .sheet-platforms { @apply pt-24; } }
-  .platforms-head { @apply lg:w-[min(46%,42rem)]; }
-  .platforms-head h2 { @apply max-w-[16ch]; }
-  /* Two lines from sm up. Beside the block the title gets a little smaller where the left half is narrow, so it stays two */
-  @media (min-width: 40rem) { .platforms-head { container-type: inline-size; } .platforms-head h2 { max-width: 24ch; font-size: min(clamp(2rem, 1.5rem + 1.7vw, 3rem), 7.2cqw); } }
+  .platforms-head { container-type: inline-size; @apply lg:w-[min(52%,47rem)]; }
+  /* Two lines on every screen, one for each sentence. The size follows the width of the column, so the longer sentence always fits */
+  .platforms-head h2 { @apply max-w-none whitespace-nowrap; font-size: min(clamp(2rem, 1.5rem + 1.7vw, 3rem), 6.6cqw); }
   .platforms-head p { @apply mt-5 max-w-[32rem] text-lg text-pretty text-ice/80; }
   /* The cards hang from one line, each a step deeper than the last, like soundings: on the road, in the water, on the seabed and
      under it. --step is how much deeper, from 1024px wide, where the four stand side by side. Below that they stand two by two, or
