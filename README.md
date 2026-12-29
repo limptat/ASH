@@ -84,7 +84,7 @@ The local links need the five folders side by side, as they are on the Desktop. 
 - Each product has its own subject: ARAH journeys, routes and delays; AIROV what the ROV sees, on shore; SeabedAI survey data and specialist validation; Smart GeoRisk ground conditions, sites and routes.
 
 **Assumptions to confirm**
-- The facts on the pages come from the portfolio deck and the four login pages; the wording is the website's own. The line under each product's logo is no longer the one on its login page, except SeabedAI's.
+- The facts on the pages come from the portfolio deck and the four login pages; the wording is the website's own. The line under each product's logo is also the first line on its login page: change both together.
 - ARAH is not in the deck: its words come from its login page, where they are still placeholders.
 - The deck gives AIROV's status as "verified scope being established". Check `airov.html` once the scope is agreed.
 - AIROV, SeabedAI and Smart GeoRisk start in dark, and ARAH in light, whatever mode the website is in.
@@ -170,7 +170,7 @@ The status colours (`ok`, `warn`, `alert`, `info`, the `-mark` values), `mist` a
 
 **Logo sizes.** The product logos and symbols have different shapes, so each has its own height, and the four look the same size: `.menu-arah` and so on for the logos at the top of the product pages, `.app-arah` and so on for the symbols in the menus. The ASH logo is 27px high in the header (22px below 1024px, 19px on phones) and 36px in the footer.
 
-**Titles.** Every title on the website but the home headline has one size: 48px on a desktop, 32px on a phone, line height 1.06, SemiBold at a width of 112%. It is set in one rule, `.hero h1, .sheet h2` in `src/styles.css`, so a new section with an `h2` in a `.sheet` gets it by itself. Only the headline of the home page is larger (`.hero h1`): 72px on a desktop, 40px on a phone, line height 1. *Four solutions. Different challenges.* is a little smaller where the space beside the block is narrow, so that it stays on two lines (`.platforms-head h2`). The product headers show the product's logo in its place.
+**Titles.** Every title on the website but the home headline has one size: 48px on a desktop, 32px on a phone, line height 1.06, SemiBold at a width of 112%. It is set in one rule, `.hero h1, .sheet h2` in `src/styles.css`, so a new section with an `h2` in a `.sheet` gets it by itself. Only the headline of the home page is larger (`.hero h1`): 72px on a desktop, 40px on a phone, line height 1. *Purpose-Built Solutions. Industry-Specific Intelligence.* is a little smaller where the space beside the block is narrow, and each of its two sentences starts on a line of its own (`.platforms-head h2`). The product headers show the product's logo in its place.
 
 The stylesheet also holds the family's shared component classes (buttons, fields, panels, pills, tables and so on), ready for ASH's next pages. The platforms' Design Docs show them.
 
