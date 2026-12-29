@@ -14,12 +14,12 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 
 | Page | What is on it |
 | --- | --- |
-| `index.html` | **Home.** The hero, with one block cut out of the coast, modelled in 3D: each depth is drawn in the style of its product's login page and carries that product's brand symbol, which is the link to its product page. Then the four solutions, one card each, side by side. They hang from one line, each a step deeper than the last: on the road, in the water, on the seabed, under the seabed. Each card shows a moving part of its product's graphic. |
-| `arah.html` | **ARAH**, road navigation and live traffic. |
-| `airov.html` | **AIROV**, remote operations from shore. |
-| `seabedai.html` | **SeabedAI**, seabed surveys read by AI. |
-| `sgr.html` | **Smart GeoRisk**, offshore geohazard risk. |
-| `about.html` | **About**, under construction: a title, one line and a button back to the home page. |
+| `index.html` | **Home.** The hero, with one block cut out of the coast, modelled in 3D: each depth is drawn in the style of its product's login page and carries that product's brand symbol, which is the link to its product page. Then the four solutions, one card each, side by side, under the field each one works in: transportation, offshore ROV operations, seabed survey, geospatial risk. Each card shows a moving part of its product's graphic. |
+| `arah.html` | **ARAH**, transportation intelligence. |
+| `airov.html` | **AIROV**, remote visibility for offshore ROV operations. |
+| `seabedai.html` | **SeabedAI**, seabed survey data interpreted by AI and validated by specialists. |
+| `sgr.html` | **Smart GeoRisk**, geospatial risk intelligence for offshore planning. |
+| `about.html` | **About**, under construction: a title, two sentences that say what ASH is, and a button back to the home page. |
 
 **Every page is ASH, and every product header is the product's.** The header, the menus, the type, the button and the footer are ASH's on every page. The band at the top of a product page is the brand panel of that product's login page, only wider: the same drawing, motion, ground, light and colours, by day and at night. Below it the page is ASH's again.
 
@@ -55,7 +55,7 @@ Double-click `index.html`. Everything works offline from the folder. You don't n
 | Button | Where | Goes to |
 | --- | --- | --- |
 | Solutions | header | the menu with the four product pages |
-| Learn more | hero | the four solutions, further down the page |
+| Explore our solutions | hero | the four solutions, further down the page |
 | Learn more | each solution on the home page | that product's page. Screen readers hear the product's name too (*Learn more about ARAH*) |
 | A symbol, or anywhere on its depth | the block in the hero | that product's page |
 | Explore ARAH, Explore AIROV, Explore SeabedAI, Explore Smart GeoRisk | each product page | that product's own login page, in a new tab. It opens in its own mode: ARAH in light, the other three in dark |
@@ -78,9 +78,13 @@ Online, `app.js` takes `.html` off these addresses (`/Arah/login`).
 
 The local links need the five folders side by side, as they are on the Desktop. If you rename or move one, change its `data-local`. For production, replace each `href` with the product's real address.
 
+**The words**
+- **ASH is the parent company; the four products are independent.** Each has its own users, industry and direction. Nothing on the website says that they are connected, share data or work as one platform. Keep it that way in new copy.
+- *Intelligence beyond the surface* is the tagline of ASH and the headline of the home page. The title on each product page is that product's own tagline (*Every turn, made clear*, *Intelligence in motion*, *Know what lies below*, *Decide on solid ground*). Don't change these with the other copy.
+- Each product has its own subject: ARAH journeys, routes and delays; AIROV what the ROV sees, on shore; SeabedAI survey data and specialist validation; Smart GeoRisk ground conditions, sites and routes.
+
 **Assumptions to confirm**
-- The pages use the words of the portfolio deck and of the four login pages. The titles and value lines of the four solutions on the home page are new.
-- *Fewer people travel offshore* (AIROV, home page) is the usual gain of remote operating centres in the industry, not a figure measured for AIROV.
+- The facts on the pages come from the portfolio deck and the four login pages; the wording is the website's own. The line under each product's logo is no longer the one on its login page, except SeabedAI's.
 - ARAH is not in the deck: its words come from its login page, where they are still placeholders.
 - The deck gives AIROV's status as "verified scope being established". Check `airov.html` once the scope is agreed.
 - AIROV, SeabedAI and Smart GeoRisk start in dark, and ARAH in light, whatever mode the website is in.
@@ -166,7 +170,7 @@ The status colours (`ok`, `warn`, `alert`, `info`, the `-mark` values), `mist` a
 
 **Logo sizes.** The product logos and symbols have different shapes, so each has its own height, and the four look the same size: `.menu-arah` and so on for the logos at the top of the product pages, `.app-arah` and so on for the symbols in the menus. The ASH logo is 27px high in the header (22px below 1024px, 19px on phones) and 36px in the footer.
 
-**Titles.** Every title on the website but the home headline has one size: 48px on a desktop, 32px on a phone, line height 1.06, SemiBold at a width of 112%. It is set in one rule, `.hero h1, .sheet h2` in `src/styles.css`, so a new section with an `h2` in a `.sheet` gets it by itself. Only the headline of the home page is larger (`.hero h1`): 72px on a desktop, 40px on a phone, line height 1. *Four solutions, one view from road to seabed* is a little smaller where the space beside the block is narrow, so that it stays on two lines (`.platforms-head h2`). The product headers show the product's logo in its place.
+**Titles.** Every title on the website but the home headline has one size: 48px on a desktop, 32px on a phone, line height 1.06, SemiBold at a width of 112%. It is set in one rule, `.hero h1, .sheet h2` in `src/styles.css`, so a new section with an `h2` in a `.sheet` gets it by itself. Only the headline of the home page is larger (`.hero h1`): 72px on a desktop, 40px on a phone, line height 1. *Four solutions. Different challenges.* is a little smaller where the space beside the block is narrow, so that it stays on two lines (`.platforms-head h2`). The product headers show the product's logo in its place.
 
 The stylesheet also holds the family's shared component classes (buttons, fields, panels, pills, tables and so on), ready for ASH's next pages. The platforms' Design Docs show them.
 
